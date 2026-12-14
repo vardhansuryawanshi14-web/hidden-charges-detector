@@ -1,0 +1,12 @@
+# Research pipeline only. Backend packages are added when the backend is built.
+PyMuPDF                # PDF text extraction
+google-genai           # Gemini API (main LLM)
+groq                   # Groq API (comparison LLM)
+sentence-transformers  # local embeddings for experiments
+SQLAlchemy>=2.0        # database access
+psycopg[binary]        # PostgreSQL driver
+pgvector               # vector column type for SQLAlchemy
+python-dotenv          # loads .env
+pandas
+scikit-learn
+matplotlib
