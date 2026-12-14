@@ -1,0 +1,11 @@
+# secrets
+.env
+
+# generated / installed
+cache/
+__pycache__/
+.venv/
+node_modules/
+
+# bank PDFs stay local; sources.csv (tracked) lists where each came from
+data/raw_real/*.pdf

@@ -1,0 +1,12 @@
+# Render settings for the backend (CLAUDE.md section 16).
+# Secret environment variables are added in the Render dashboard, never here.
+services:
+  - type: web
+    name: hidden-charges-detector-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
