@@ -269,7 +269,10 @@ documents(id uuid PK, user_id uuid NULL → auth.users, file_name, storage_path,
 chunks(id bigserial PK, document_id → documents, chunk_index, page, text, embedding vector(768))
   -- deployed app (Gemini embeddings). HNSW index, cosine.
 
-research_chunks_minilm / research_chunks_bge (same columns, embedding vector(384))
+research_chunks_gemini(id bigserial PK, dataset 'real'|'synthetic', doc_id text, chunk_size, chunk_index,
+                       page, text, embedding vector(768))
+  -- research RAG only (E1-E3); exact search per document, RLS on with no policies
+research_chunks_minilm / research_chunks_bge (same columns as research_chunks_gemini, embedding vector(384))
 
 analyses(id uuid PK, document_id → documents, user_id → auth.users NULL, method, model,
          target_variant, status 'processing'|'done'|'failed', error, summary_text,
