@@ -480,7 +480,7 @@ cd frontend && npm install && npm run dev
 
 **Research (Module 2)**
 - [x] `config.py`, `fields.py`, text extraction
-- [ ] Draft answer key → verified by author
+- [x] Draft answer key → verified by author
 - [ ] Synthetic documents + ground truth
 - [ ] Method 1: Regex · Method 2: Prompting · Method 3: RAG with pgvector
 - [ ] Evaluation + E1–E3 (E4, E5 optional)
