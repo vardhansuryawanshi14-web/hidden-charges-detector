@@ -218,7 +218,14 @@ Temperature 0. Retry up to 3 times on invalid JSON. Never accept a RAG value wit
 ## 8. Datasets
 
 - **Real:** 30 public PDFs from 10 Indian banks (credit card MITC/KFS, loan KFS, schedules of charges), listed in `data/sources.csv`.
-- **Real ground truth:** drafted by AI into `real_ground_truth_DRAFT.csv` (value + page + quote, `UNSURE` when unsure, never guessed), then **verified line by line by the author** and copied into `real_ground_truth.csv`. The paper states: labels were AI-assisted and manually verified against the source documents.
+- **Real ground truth:** drafted by AI into `real_ground_truth_DRAFT.csv` (value + page + quote, `UNSURE` when unsure, never guessed), then **verified line by line by the author** and copied into `real_ground_truth.csv`. The paper states: labels were AI-assisted and manually verified against the source documents. Check quotes with `python -m src.verify_ground_truth [csv]`.
+- **Labelling conventions (real ground truth):**
+  1. Slab late fees → record the highest slab (e.g. `Rs. 1,300`).
+  2. `annual_fee` → the recurring annual fee; joining fee goes in `notes` when different.
+  3. `effective_apr` → filled only where the document itself says "APR" (even if it equals the annual interest rate); otherwise `NOT_PRESENT`.
+  4. `penal_charges` → includes "overdue interest" / "overdue finance charges" rates.
+  5. Ranges and tiered values → recorded exactly as written, with a note.
+  6. Values are copied exactly as extracted, including font substitutes such as `` ` `` for ₹.
 - **Synthetic:** 50–100 agreements made by `generate_synthetic.py`; values chosen first, LLM writes the document, a check confirms each value appears (regenerate if not); some fields deliberately `NOT_PRESENT`.
 
 ---
