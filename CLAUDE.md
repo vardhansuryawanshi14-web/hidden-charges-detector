@@ -92,7 +92,7 @@ hidden-charges-detector/
 ├── data/
 │   ├── raw_real/               # real public bank PDFs (not committed)
 │   ├── raw_real_text/          # extracted text, one .json per document (page-wise)
-│   ├── synthetic/              # generated agreements (.txt)
+│   ├── synthetic/              # generated agreements, page-wise .json (same schema as raw_real_text)
 │   ├── ground_truth/
 │   │   ├── real_ground_truth.csv          # verified by the author
 │   │   ├── real_ground_truth_DRAFT.csv    # AI-drafted, pending verification
