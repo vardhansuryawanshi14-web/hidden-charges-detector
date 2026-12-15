@@ -1,0 +1,14 @@
+run_id,dataset,scope,docs,cells,accuracy,precision,recall,f1,hallucination_rate,quote_faithfulness,avg_latency_s
+rag_bge_c1000_real,real,annual_fee,,28,0.7857,0.9375,0.75,0.8333,0.1875,1.0,
+rag_bge_c1000_real,real,interest_rate,,27,0.5926,1.0,0.4211,0.5926,0.0,1.0,
+rag_bge_c1000_real,real,processing_fee,,29,0.8276,0.4444,1.0,0.6154,0.5556,1.0,
+rag_bge_c1000_real,real,late_payment_fee,,27,0.5926,1.0,0.5,0.6667,0.0,1.0,
+rag_bge_c1000_real,real,penal_charges,,28,0.8214,0.75,0.375,0.5,0.0,1.0,
+rag_bge_c1000_real,real,interest_free_period,,29,0.7241,0.8571,0.6316,0.7273,0.0714,1.0,
+rag_bge_c1000_real,real,foreclosure_charge,,29,0.9655,1.0,0.8,0.8889,0.0,1.0,
+rag_bge_c1000_real,real,cash_advance_fee,,27,0.5185,0.6364,0.3889,0.4828,0.1818,1.0,
+rag_bge_c1000_real,real,overlimit_fee,,26,0.7692,0.8333,0.7143,0.7692,0.25,1.0,
+rag_bge_c1000_real,real,forex_markup,,27,0.7778,0.9286,0.6842,0.7879,0.0,1.0,
+rag_bge_c1000_real,real,bounce_charge,,28,0.6429,0.875,0.6087,0.7179,0.0625,1.0,
+rag_bge_c1000_real,real,effective_apr,,29,0.7241,0.5,0.625,0.5556,0.5,1.0,
+rag_bge_c1000_real,real,ALL,29,334,0.7305,0.8217,0.5922,0.6883,0.155,1.0,5.6683

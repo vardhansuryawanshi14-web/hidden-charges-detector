@@ -2,7 +2,11 @@
 
 Each text's vector is cached under a hash of model + dimensions + task + text, so re-running
 an experiment never re-embeds the same chunk. Calls go through llm_client.with_retry
-(free-tier delay + backoff). Local sentence-transformers models (E4) can be added here later.
+(free-tier delay + backoff).
+
+embed_bge(): local BAAI/bge-small-en-v1.5 (384 dims, sentence-transformers, GPU if available),
+used for E3 because the Gemini free tier allows only 1,000 embeddings per day. Local and
+deterministic, so it is not cached; queries get bge's recommended retrieval instruction.
 """
 import hashlib
 import json
@@ -10,7 +14,21 @@ import json
 from src import config
 from src.llm_client import with_retry
 
-BATCH = 20  # texts per API call
+BATCH = 100  # texts per API call (the API maximum)
+BGE_MODEL = "BAAI/bge-small-en-v1.5"
+BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+_bge = None
+
+
+def embed_bge(texts: list[str], query: bool = False) -> list[list[float]]:
+    """Local bge-small embeddings (normalised, 384 dims)."""
+    global _bge
+    if _bge is None:
+        import torch
+        from sentence_transformers import SentenceTransformer
+        _bge = SentenceTransformer(BGE_MODEL, device="cuda" if torch.cuda.is_available() else "cpu")
+    inputs = [BGE_QUERY_PREFIX + t for t in texts] if query else texts
+    return _bge.encode(inputs, batch_size=32, normalize_embeddings=True).tolist()
 
 
 def _cache_path(text: str, task: str):

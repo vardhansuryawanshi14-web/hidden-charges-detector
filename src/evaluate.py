@@ -20,7 +20,7 @@ import csv
 
 from src import config
 from src.fields import FIELD_KEYS, NOT_PRESENT
-from src.normalize import TOLERANCE, is_correct, numbers
+from src.normalize import TOLERANCE, is_correct, numbers, quote_matches
 from src.verify_ground_truth import UNSURE, load_pages, norm
 
 
@@ -39,7 +39,8 @@ def score(cells: list[dict]) -> dict:
             "quote_faithfulness": faithful / len(extracted) if extracted else 0.0}
 
 
-def evaluate(run_id: str, dataset: str) -> list[dict]:
+def evaluate(run_id: str, dataset: str, normalized_quotes: bool = False) -> list[dict]:
+    """normalized_quotes=True: quote_faithfulness uses normalize.quote_matches (additional analysis)."""
     truth = {r["doc_id"]: r for r in csv.DictReader(
         open(config.GROUND_TRUTH_DIR / f"{dataset}_ground_truth.csv", encoding="utf-8"))
         if r["target_variant"] != "PENDING"}
@@ -56,7 +57,8 @@ def evaluate(run_id: str, dataset: str) -> list[dict]:
         unsupported = p["value"] != NOT_PRESENT and not all(
             any(abs(n - d) <= TOLERANCE for d in doc_numbers[p["doc_id"]]) for n in numbers(p["value"]))
         page_text = doc_pages[p["doc_id"]].get(int(p["page"]), "") if p["page"].isdigit() else ""
-        quote_ok = bool(p["quote"]) and norm(p["quote"]) in page_text
+        quote_ok = quote_matches(p["quote"], page_text) if normalized_quotes \
+            else bool(p["quote"]) and norm(p["quote"]) in page_text
         cells.append({"field": p["field"], "pred": p["value"], "truth": row[p["field"]],
                       "correct": is_correct(p["value"], row[p["field"]]), "unsupported": unsupported,
                       "quote_ok": quote_ok})
@@ -67,6 +69,20 @@ def evaluate(run_id: str, dataset: str) -> list[dict]:
     return [{"run_id": run_id, "dataset": dataset, **r} for r in rows]
 
 
+def write_metrics(rows: list[dict], name: str):
+    """Save metric rows to results/metrics/<name>.csv and return the path."""
+    cols = ["run_id", "dataset", "scope", "docs", "cells", "accuracy", "precision", "recall", "f1",
+            "hallucination_rate", "quote_faithfulness", "avg_latency_s"]
+    out = config.RESULTS_DIR / "metrics" / f"{name}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=cols)
+        writer.writeheader()
+        writer.writerows({k: round(v, 4) if isinstance(v, float) else v for k, v in {**r, "run_id": name}.items()}
+                         for r in rows)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
@@ -74,16 +90,7 @@ def main() -> None:
     args = parser.parse_args()
     dataset = args.dataset or args.run_id.rsplit("_", 1)[-1]
     rows = evaluate(args.run_id, dataset)
-
-    cols = ["run_id", "dataset", "scope", "docs", "cells", "accuracy", "precision", "recall", "f1",
-            "hallucination_rate", "quote_faithfulness", "avg_latency_s"]
-    out = config.RESULTS_DIR / "metrics" / f"{args.run_id}.csv"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=cols)
-        writer.writeheader()
-        writer.writerows({k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in rows)
-
+    out = write_metrics(rows, args.run_id)
     print(f"{args.run_id} ({dataset})  ->  {out}")
     print(f"{'scope':22}{'cells':>6}{'acc':>7}{'prec':>7}{'rec':>7}{'f1':>7}{'halluc':>8}{'quote':>7}")
     for r in rows:

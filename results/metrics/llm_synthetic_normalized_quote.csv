@@ -1,0 +1,14 @@
+run_id,dataset,scope,docs,cells,accuracy,precision,recall,f1,hallucination_rate,quote_faithfulness,avg_latency_s
+llm_synthetic_normalized_quote,synthetic,annual_fee,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,interest_rate,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,processing_fee,,55,0.9818,1.0,0.963,0.9811,0.0,0.9615,
+llm_synthetic_normalized_quote,synthetic,late_payment_fee,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,penal_charges,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,interest_free_period,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,foreclosure_charge,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,cash_advance_fee,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,overlimit_fee,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,forex_markup,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,bounce_charge,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,effective_apr,,55,1.0,1.0,1.0,1.0,0.0,1.0,
+llm_synthetic_normalized_quote,synthetic,ALL,55,660,0.9985,1.0,0.9972,0.9986,0.0,0.9972,2.3047

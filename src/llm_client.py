@@ -3,17 +3,20 @@
 Every response is cached in cache/<hash>.json, keyed by model name + temperature + prompt
 (the prompt already contains the document), so re-running an experiment costs no API calls
 and gives the same answer. Between real API calls we wait LLM_DELAY_SECONDS to respect the
-free-tier rate limits, and on errors (e.g. HTTP 429) we retry with growing waits.
+free-tier rate limits, and on errors (e.g. HTTP 429) we wait (the server's retryDelay or a
+growing backoff) and retry.
 """
 import hashlib
 import json
 import logging
+import os
+import re
 import time
 
 from src import config
 
 log = logging.getLogger(__name__)
-MAX_TRIES = 5
+MAX_WAIT_HOURS = float(os.getenv("LLM_MAX_WAIT_HOURS", "48"))  # total waiting before a call gives up
 _last_call = 0.0
 last_latency = 0.0  # seconds the API took for the latest answer (also restored from cache)
 
@@ -46,10 +49,21 @@ PROVIDERS = {"gemini": (_call_gemini, lambda: config.GEMINI_MODEL),
              "groq": (_call_groq, lambda: config.GROQ_MODEL)}
 
 
+def _server_delay(error: Exception) -> float | None:
+    """Seconds the API asks us to wait (Gemini puts retryDelay: '123s' in 429 errors)."""
+    match = re.search(r"retryDelay'?\"?:\s*'?\"?(\d+(?:\.\d+)?)s", str(error))
+    return float(match.group(1)) if match else None
+
+
 def with_retry(fn, label: str):
-    """Run fn() after the free-tier delay; on errors (429 / 5xx / network) retry with growing waits."""
+    """Run fn() after the free-tier delay. On errors (429 / 5xx / network) wait and try again:
+    the server's own retryDelay when it gives one (e.g. a daily quota resets in ~23 h), otherwise
+    exponential backoff 10 s, 20 s, ... capped at 10 min. Gives up only after MAX_WAIT_HOURS of
+    waiting, so long unattended runs survive quota resets instead of crashing."""
     global _last_call
-    for attempt in range(1, MAX_TRIES + 1):
+    waited, attempt = 0.0, 0
+    while True:
+        attempt += 1
         wait = config.LLM_DELAY_SECONDS - (time.time() - _last_call)
         if wait > 0:
             time.sleep(wait)
@@ -57,12 +71,16 @@ def with_retry(fn, label: str):
         try:
             return fn()
         except Exception as error:
-            if attempt == MAX_TRIES:
+            if "INVALID_ARGUMENT" in str(error) or "400" in str(error)[:5]:
+                raise  # a bad request will not succeed by waiting
+            backoff = _server_delay(error) or min(10 * 2 ** (attempt - 1), 600)
+            backoff += 5
+            if waited + backoff > MAX_WAIT_HOURS * 3600:
                 raise
-            backoff = 10 * 2 ** (attempt - 1)
             log.warning("%s call failed (%s: %s); retry %d in %ds",
                         label, type(error).__name__, str(error)[:120], attempt, backoff)
             time.sleep(backoff)
+            waited += backoff
 
 
 def generate(prompt: str, provider: str = "gemini", temperature: float = config.LLM_TEMPERATURE) -> str:
