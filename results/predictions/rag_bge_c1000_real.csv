@@ -1,0 +1,352 @@
+doc_id,field,value,page,quote,latency_s
+R01,annual_fee,"9,999",2,"AURUM 9,999 9,999",5.47
+R01,interest_rate,3.75% per month [45% per annum],15,The current rate of finance charges is upto 3.75% per month [45% per annum] from effective date of the transaction* and is subject to change at the discretion of SBI Cards and Payment Services Limited (SBICPSL).,5.47
+R01,processing_fee,Rs.199,55,Processing Fee on Rs.199.,5.47
+R01,late_payment_fee,"Rs.1,300",26,"• Rs.1,300 for Outstanding Amount due greater than Rs.50,000",5.47
+R01,penal_charges,NOT_PRESENT,,,5.47
+R01,interest_free_period,NOT_PRESENT,,,5.47
+R01,foreclosure_charge,NOT_PRESENT,,,5.47
+R01,cash_advance_fee,"2.5% or Rs.500 whichever is higher at domestic ATMs and 2.5% or Rs.500, whichever is higher at international ATMs",14,"A transaction fee of 2.5% or Rs.500 whichever is higher at domestic ATMs and 2.5% or Rs.500, whichever is higher at international ATMs will be levied.",5.47
+R01,overlimit_fee,"2.5% of the overlimit amount that exceeds the credit limit or Rs.600, whichever is higher",29,"If the outstanding amount exceeds the credit limit, an Overlimit Fee equal to 2.5% of the overlimit amount that exceeds the credit limit or Rs.600, whichever is higher, will be levied.",5.47
+R01,forex_markup,1.99%,31,"Foreign Currency Transaction Fee: 3.5% (For all cards except AURUM, Elite, Prime NRI secured, Tata Neu Infinity SBI Credit Card, SBI Card Miles Elite/ Miles Prime/ Miles). 3% for SBI Card Miles, 2.5% for SBI Card Miles Primeand 1.99% (For AURUM, Elite, Prime NRI secured, Tata Neu Infinity SBI Credit Card and SBI Card Miles Elite).",5.47
+R01,bounce_charge,NOT_PRESENT,,,5.47
+R01,effective_apr,NOT_PRESENT,,,5.47
+R02,annual_fee,Rs. 0 - Rs. 9999,22,Annual Fee (one time) Rs. 0 - Rs. 9999,5.51
+R02,interest_rate,NOT_PRESENT,,,5.51
+R02,processing_fee,NOT_PRESENT,,,5.51
+R02,late_payment_fee,"Rs. 1300 for Total Amount due greater than Rs. 50,000",8,"Rs. 1300 for Total Amount due greater than Rs. 50,000",5.51
+R02,penal_charges,NOT_PRESENT,,,5.51
+R02,interest_free_period,20-50 days,22,Interest Free Credit Period 20-50 days (applicable only on retail purchases and if previous month’s out standing balance is paid in full),5.51
+R02,foreclosure_charge,NOT_PRESENT,,,5.51
+R02,cash_advance_fee,NOT_PRESENT,,,5.51
+R02,overlimit_fee,NOT_PRESENT,,,5.51
+R02,forex_markup,"3.5% (For All Cards Except Elite & Aurum)
+1.99% (For Elite & Aurum Cardholders Only)",24,"Foreign Currency Conversion mark up: 3.5% (For All Cards
+Transaction Except Elite & Aurum)
+1.99% (For Elite & Aurum Cardholders Only)",5.51
+R02,bounce_charge,NOT_PRESENT,,,5.51
+R02,effective_apr,NOT_PRESENT,,,5.51
+R03,annual_fee,NIL for Platinum and Virtual Card; Rs.499 for Signature,16,Annual Fee (p.a.) NIL Rs.499 NIL,5.4
+R03,interest_rate,NOT_PRESENT,,,5.4
+R03,processing_fee,NOT_PRESENT,,,5.4
+R03,late_payment_fee,NOT_PRESENT,,,5.4
+R03,penal_charges,NOT_PRESENT,,,5.4
+R03,interest_free_period,NOT_PRESENT,,,5.4
+R03,foreclosure_charge,NOT_PRESENT,,,5.4
+R03,cash_advance_fee,Upto 3% of withdrawal amount or upto Rs. 450 (WIH) per transaction,16,International ATMs Upto 3% of withdrawal amount or upto Rs. 450 (WIH) per transaction,5.4
+R03,overlimit_fee,NOT_PRESENT,,,5.4
+R03,forex_markup,Upto 3.5%,17,Foreign Currency Conversion mark up: Upto 3.5%,5.4
+R03,bounce_charge,2% of Payment amount (subject to a minimum of Rs. 450),16,Payment Dishonor fee 2% of Payment amount (subject to a minimum of Rs. 450),5.4
+R03,effective_apr,40.2% per annum,3,The service charge is currently Upto 3.35% per month [40.2% per annum] and is subject to change at the discretion of SBICPSL.,5.4
+R04,annual_fee,NIL,3,SBI Corporate Card NIL NIL,4.65
+R04,interest_rate,NOT_PRESENT,,,4.65
+R04,processing_fee,NOT_PRESENT,,,4.65
+R04,late_payment_fee,"Rs.750 for Outstanding Amount due greater than Rs.10,000",7,"Rs.750 for Outstanding Amount due greater than Rs.10,000",4.65
+R04,penal_charges,NOT_PRESENT,,,4.65
+R04,interest_free_period,20 to 50 days,4,The interest free credit period could range from 20 to 50 days subject to submission of claims by the merchant.,4.65
+R04,foreclosure_charge,NOT_PRESENT,,,4.65
+R04,cash_advance_fee,Upto 3% of withdrawal amount or upto Rs. 500 (WIH) per transaction,20,International ATMs Upto 3% of withdrawal amount or upto Rs. 500 (WIH) per transaction,4.65
+R04,overlimit_fee,Not Applicable for Corporate Card,21,Overlimit Not Applicable for Corporate Card,4.65
+R04,forex_markup,Upto3.5%,9,· Foreign Currency Transaction fee: Upto3.5%,4.65
+R04,bounce_charge,2% of Payment amount (subject to a minimum of Rs. 350),20,Payment Dishonor fee 2% of Payment amount (subject to a minimum of Rs. 350),4.65
+R04,effective_apr,40.2% p.a.,20,Finance Charges# Upto 3.35% p.m. (40.2% p.a.) from the transaction date (It is a charge card and does not offer revolving facility),4.65
+R05,annual_fee,NOT_PRESENT,,,6.16
+R05,interest_rate,NOT_PRESENT,,,6.16
+R05,processing_fee,NOT_PRESENT,,,6.16
+R05,late_payment_fee,NOT_PRESENT,,,6.16
+R05,penal_charges,NOT_PRESENT,,,6.16
+R05,interest_free_period,NOT_PRESENT,,,6.16
+R05,foreclosure_charge,NOT_PRESENT,,,6.16
+R05,cash_advance_fee,NOT_PRESENT,,,6.16
+R05,overlimit_fee,NOT_PRESENT,,,6.16
+R05,forex_markup,NOT_PRESENT,,,6.16
+R05,bounce_charge,NOT_PRESENT,,,6.16
+R05,effective_apr,NOT_PRESENT,,,6.16
+R06,annual_fee,Rs. 500/-,1,Swiggy ORNGE HDFC Bank Credit Rs. 500/-,4.46
+R06,interest_rate,3.75% per month (45% annually),2,Swiggy ORNGE HDFC Bank Credit 3.75% per month (45% annually),4.46
+R06,processing_fee,NOT_PRESENT,,,4.46
+R06,late_payment_fee,NOT_PRESENT,,,4.46
+R06,penal_charges,NOT_PRESENT,,,4.46
+R06,interest_free_period,20 to 50 days,2,• The interest free credit period could range from 20 to 50 days subject to the scheme applicable on the Credit Card,4.46
+R06,foreclosure_charge,NOT_PRESENT,,,4.46
+R06,cash_advance_fee,2.5% of amount withdrawn or Rs. 500 whichever is higher,1,iii. Cash advance fee: 2.5% of amount withdrawn or Rs. 500 whichever is higher,4.46
+R06,overlimit_fee,NOT_PRESENT,,,4.46
+R06,forex_markup,NOT_PRESENT,,,4.46
+R06,bounce_charge,NOT_PRESENT,,,4.46
+R06,effective_apr,NOT_PRESENT,,,4.46
+R07,annual_fee,NOT_PRESENT,,,4.35
+R07,interest_rate,"3.75% per month, 55.55% per annum",12,3.75% 55.55%,4.35
+R07,processing_fee,NOT_PRESENT,,,4.35
+R07,late_payment_fee,NOT_PRESENT,,,4.35
+R07,penal_charges,NOT_PRESENT,,,4.35
+R07,interest_free_period,20 to 50 days,33,"The interest - free credit period could range from 20 to 50 days, depending on the date of transaction.",4.35
+R07,foreclosure_charge,NOT_PRESENT,,,4.35
+R07,cash_advance_fee,NOT_PRESENT,,,4.35
+R07,overlimit_fee,2.5% of the over-limit amount (subject to a minimum of INR 500),22,over limit-fee of 2.5% of the over-limit amount (subject to a minimum of INR 500) will be levied.,4.35
+R07,forex_markup,3.50%,22,increased by a Currency Conversion Factor assessment (currently 3.50%) on such transactions.,4.35
+R07,bounce_charge,NOT_PRESENT,,,4.35
+R07,effective_apr,NOT_PRESENT,,,4.35
+R08,annual_fee,Nil,1,1 Joining Fee Nil Nil NA Rs. 3500,5.16
+R08,interest_rate,NOT_PRESENT,,,5.16
+R08,processing_fee,NOT_PRESENT,,,5.16
+R08,late_payment_fee,3% of the Total Amount Due (Min. Rs. 350),1,10 Late Payment Fees 3% of the Total Amount Due (Min. 3% of the Total Amount Due 3% of the Total Amount 3% of the Total Amount Due Rs. 350) (Min. Rs. 350) Due (Min. Rs. 350) (Min. Rs. 350),5.16
+R08,penal_charges,NOT_PRESENT,,,5.16
+R08,interest_free_period,NOT_PRESENT,,,5.16
+R08,foreclosure_charge,NOT_PRESENT,,,5.16
+R08,cash_advance_fee,2.5% of the Cash Withdrawal Amount (Min. Rs. 250),1,8 Cash Withdrawal Fee 2.5% of the Cash Withdrawal NA NA NA Amount (Min. Rs. 250),5.16
+R08,overlimit_fee,NIL,1,9 Over Limit Fee NILNA NILNA NILNA NILNA,5.16
+R08,forex_markup,3.50% of the transaction amount,1,5 Foreign Currency 3.50% of the transaction 3.50% of the transaction Transaction Fee 3.50% of the transaction amount amount amount 2% of the transaction value,5.16
+R08,bounce_charge,Rs. 100,1,6 Cheque Return or Dishonour Fee or Auto- debit Reversal Rs. 100 Rs. 100 Rs. 100 Rs. 100,5.16
+R08,effective_apr,NOT_PRESENT,,,5.16
+R09,annual_fee,NOT_PRESENT,,,6.0
+R09,interest_rate,NOT_PRESENT,,,6.0
+R09,processing_fee,2% of the transaction value,16,• Processing fee of up to 2% of the transaction value will be applicable on all ‘EMI on Call’ transactions,6.0
+R09,late_payment_fee,NOT_PRESENT,,,6.0
+R09,penal_charges,NOT_PRESENT,,,6.0
+R09,interest_free_period,18 to 48 days,27,a) The interest free period could range from 18 to 48 days and grace period will be given 3 days after the payment due date.,6.0
+R09,foreclosure_charge,NOT_PRESENT,,,6.0
+R09,cash_advance_fee,NOT_PRESENT,,,6.0
+R09,overlimit_fee,NOT_PRESENT,,,6.0
+R09,forex_markup,No Mark-up fee will be levied on 1838 Reserve ICICI Bank Credit Card.,10,5. No Mark-up fee will be levied on 1838 Reserve ICICI Bank Credit Card.,6.0
+R09,bounce_charge,NOT_PRESENT,,,6.0
+R09,effective_apr,NOT_PRESENT,,,6.0
+R10,annual_fee,NOT_PRESENT,,,5.39
+R10,interest_rate,NOT_PRESENT,,,5.39
+R10,processing_fee,NOT_PRESENT,,,5.39
+R10,late_payment_fee,NOT_PRESENT,,,5.39
+R10,penal_charges,NOT_PRESENT,,,5.39
+R10,interest_free_period,NOT_PRESENT,,,5.39
+R10,foreclosure_charge,NOT_PRESENT,,,5.39
+R10,cash_advance_fee,NOT_PRESENT,,,5.39
+R10,overlimit_fee,NOT_PRESENT,,,5.39
+R10,forex_markup,NOT_PRESENT,,,5.39
+R10,bounce_charge,NOT_PRESENT,,,5.39
+R10,effective_apr,NOT_PRESENT,,,5.39
+R11,annual_fee,NOT_PRESENT,,,9.19
+R11,interest_rate,NOT_PRESENT,,,9.19
+R11,processing_fee,One time,1,(i) Processing fees One time,9.19
+R11,late_payment_fee,NOT_PRESENT,,,9.19
+R11,penal_charges,NOT_PRESENT,,,9.19
+R11,interest_free_period,NOT_PRESENT,,,9.19
+R11,foreclosure_charge,NOT_PRESENT,,,9.19
+R11,cash_advance_fee,NOT_PRESENT,,,9.19
+R11,overlimit_fee,NOT_PRESENT,,,9.19
+R11,forex_markup,NOT_PRESENT,,,9.19
+R11,bounce_charge,NOT_PRESENT,,,9.19
+R11,effective_apr,NOT_PRESENT,,,9.19
+R12,annual_fee,NOT_PRESENT,,,4.47
+R12,interest_rate,NOT_PRESENT,,,4.47
+R12,processing_fee,NOT_PRESENT,,,4.47
+R12,late_payment_fee,NOT_PRESENT,,,4.47
+R12,penal_charges,5% per annum on the irregular portion for the period of irregularity,1,b) Continuous irregular for a period beyond 60 days: 5% per annum on the irregular portion for the period of irregularity.,4.47
+R12,interest_free_period,NOT_PRESENT,,,4.47
+R12,foreclosure_charge,2% on the prepaid amount,2,"1. Any prepayment of EMI in full or in part and closure of account before the end of term will attract the prepayment charges of 2% on the prepaid amount. However, no pre-payment charges to be levied if the Loan Account is closed after the completion of Loan tenure of 3 years;",4.47
+R12,cash_advance_fee,NOT_PRESENT,,,4.47
+R12,overlimit_fee,NOT_PRESENT,,,4.47
+R12,forex_markup,NOT_PRESENT,,,4.47
+R12,bounce_charge,NOT_PRESENT,,,4.47
+R12,effective_apr,NOT_PRESENT,,,4.47
+R13,annual_fee,₹499,1,Kotak Biz Credit Card ₹299 ₹499 NA NA NA,5.36
+R13,interest_rate,"Monthly Rate: 3.75%, Annual Rate (APR): 45.00%",1,Kotak Biz Credit Card 3.75% 45.00%,5.36
+R13,processing_fee,₹100 as applicable,1,Credit Limit Increase Processing ₹100 as applicable,5.36
+R13,late_payment_fee,"₹1,300",1,">₹50,000 ₹1,300",5.36
+R13,penal_charges,NOT_PRESENT,,,5.36
+R13,interest_free_period,up to 51 days,1,Interest free period can range up to 51 days depending on the Payment Due Date.,5.36
+R13,foreclosure_charge,NOT_PRESENT,,,5.36
+R13,cash_advance_fee,NOT_PRESENT,,,5.36
+R13,overlimit_fee,₹500 (if over limit amount is equal to or greater than ₹500),1,Over Limit Charges ₹500 (if over limit amount is equal to or greater than ₹500),5.36
+R13,forex_markup,3.50%,1,Foreign Currency Transaction 3.50%,5.36
+R13,bounce_charge,"2% on bounce amount, subject to minimum of ₹500",1,"Cheque Return Fee 2% on bounce amount, subject to minimum of ₹500",5.36
+R13,effective_apr,45.00%,1,Kotak Biz Credit Card 3.75% 45.00%,5.36
+R14,annual_fee,"₹49,000",1,"Kotak Private Credit Card NIL ₹49,000 NIL NA",7.88
+R14,interest_rate,"Monthly Rate: 3.50%, Annual Rate (APR): 42.00%",1,Kotak Private Credit Card 3.50% 42.00% 1% on advance amount,7.88
+R14,processing_fee,NOT_PRESENT,,,7.88
+R14,late_payment_fee,"₹1,300",1,">₹50,000 ₹1,300",7.88
+R14,penal_charges,NOT_PRESENT,,,7.88
+R14,interest_free_period,up to 51 days,1,Interest free period can range up to 51 days depending on the Payment Due Date.,7.88
+R14,foreclosure_charge,NOT_PRESENT,,,7.88
+R14,cash_advance_fee,1% on advance amount,1,Kotak Private Credit Card 3.50% 42.00% 1% on advance amount,7.88
+R14,overlimit_fee,NIL,1,Over Limit Charges NIL,7.88
+R14,forex_markup,NOT_PRESENT,,,7.88
+R14,bounce_charge,"2% on bounce amount, subject to minimum of ₹500",1,"Cheque Return Fee 2% on bounce amount, subject to minimum of ₹500 as applicable.",7.88
+R14,effective_apr,42.00%,1,Kotak Private Credit Card 3.50% 42.00% 1% on advance amount,7.88
+R15,annual_fee,₹750,1,Kotak Cashback+ Prime ₹750 ₹750 NIL NA ₹2 lakhs retail spends per annum,4.56
+R15,interest_rate,NOT_PRESENT,,,4.56
+R15,processing_fee,NOT_PRESENT,,,4.56
+R15,late_payment_fee,"₹1,300",1,">₹50,000 ₹1,300",4.56
+R15,penal_charges,NOT_PRESENT,,,4.56
+R15,interest_free_period,up to 51 days,1,Interest free period can range up to 51 days depending on the Payment Due Date.,4.56
+R15,foreclosure_charge,NOT_PRESENT,,,4.56
+R15,cash_advance_fee,Cash Advance facility not available,1,Kotak Cashback+ Prime Credit Card 3.75% 45.00% Cash Advance facility not available,4.56
+R15,overlimit_fee,₹500,1,Over Limit Charges ₹500 (if over limit amount is equal to or greater than ₹500),4.56
+R15,forex_markup,3.50%,1,Foreign Currency Transaction Mark-up fee 3.50%,4.56
+R15,bounce_charge,"2% on bounce amount, subject to minimum of ₹500",1,"Cheque Return Fee 2% on bounce amount, subject to minimum of ₹500",4.56
+R15,effective_apr,45.00%,1,Kotak Cashback+ Prime Credit Card 3.75% 45.00% Cash Advance facility not available,4.56
+R16,annual_fee,NIL,1,Fortune Credit Card NIL NIL ₹299 NA NA,5.4
+R16,interest_rate,"3.75% monthly, 45.00% annualized",1,Fortune Credit Card 3.75% 45.00%,5.4
+R16,processing_fee,NOT_PRESENT,,,5.4
+R16,late_payment_fee,"₹ 1,300",1,">₹50,000 ₹ 1,300",5.4
+R16,penal_charges,NOT_PRESENT,,,5.4
+R16,interest_free_period,NOT_PRESENT,,,5.4
+R16,foreclosure_charge,NOT_PRESENT,,,5.4
+R16,cash_advance_fee,NOT_PRESENT,,,5.4
+R16,overlimit_fee,₹500 (if over limit amount is equal to or greater than ₹500),1,Over Limit Charges ₹500 (if over limit amount is equal to or greater than ₹500),5.4
+R16,forex_markup,NOT_PRESENT,,,5.4
+R16,bounce_charge,"2% on bounce amount, subject to minimum of ₹500",1,"Cheque Return Fee 2% on bounce amount, subject to minimum of ₹500",5.4
+R16,effective_apr,45.00%,1,Fortune Credit Card 3.75% 45.00%,5.4
+R17,annual_fee,₹499,1,PVR Kotak Gold Credit Card NIL ₹499 ₹299 NA NA,4.9
+R17,interest_rate,"Monthly Rate: 3.75%, Annual Rate (APR): 45.00%",1,"PVR Gold & Platinum Credit Card 3.75% 45.00% 2.5% on advance amount, subject to minimum of ₹500",4.9
+R17,processing_fee,NOT_PRESENT,,,4.9
+R17,late_payment_fee,NOT_PRESENT,,,4.9
+R17,penal_charges,NOT_PRESENT,,,4.9
+R17,interest_free_period,up to 51 days,1,Interest free period can range up to 51 days depending on the Payment Due,4.9
+R17,foreclosure_charge,NOT_PRESENT,,,4.9
+R17,cash_advance_fee,"2.5% on advance amount, subject to minimum of ₹500",1,"PVR Gold & Platinum Credit Card 3.75% 45.00% 2.5% on advance amount, subject to minimum of ₹500",4.9
+R17,overlimit_fee,₹500,1,Over Limit Charges ₹500 (if over limit amount is equal to or greater than ₹500),4.9
+R17,forex_markup,3.50%,1,Foreign Currency Transaction Markup fee 3.50%,4.9
+R17,bounce_charge,"2% on bounce amount, subject to minimum fee of ₹450 and maximum fee of ₹5000",1,"Standing Instruction Failure / Auto-debit return fee (includes NACH, ECS, Auto Debit) 2% on bounce amount, subject to minimum fee of ₹450 and maximum fee of ₹5000",4.9
+R17,effective_apr,45.00%,1,"PVR Gold & Platinum Credit Card 3.75% 45.00% 2.5% on advance amount, subject to minimum of ₹500",4.9
+R18,annual_fee,NOT_PRESENT,,,5.59
+R18,interest_rate,NOT_PRESENT,,,5.59
+R18,processing_fee,NOT_PRESENT,,,5.59
+R18,late_payment_fee,"₹ 1,200",8,">₹50,000 ₹1,200",5.59
+R18,penal_charges,NOT_PRESENT,,,5.59
+R18,interest_free_period,48 days,3,48 days,5.59
+R18,foreclosure_charge,NOT_PRESENT,,,5.59
+R18,cash_advance_fee,Not Allowed,8,Not Allowed,5.59
+R18,overlimit_fee,Not Applicable,7,Not Applicable,5.59
+R18,forex_markup,1.99%,7,1.99%,5.59
+R18,bounce_charge,NOT_PRESENT,,,5.59
+R18,effective_apr,NOT_PRESENT,,,5.59
+R20,annual_fee,₹199,2,"Samman Credit Card NIL ₹199 Spend criteria of NIL ₹75,000 or more inand are to be read along with the terms and conditions of the Cardholder agreement of the bank. last anniversary year",5.54
+R20,interest_rate,NOT_PRESENT,,,5.54
+R20,processing_fee,NOT_PRESENT,,,5.54
+R20,late_payment_fee,NOT_PRESENT,,,5.54
+R20,penal_charges,NOT_PRESENT,,,5.54
+R20,interest_free_period,NOT_PRESENT,,,5.54
+R20,foreclosure_charge,NOT_PRESENT,,,5.54
+R20,cash_advance_fee,2.5% of the advance amount subject to a minimum of ₹300.,3,Cash Advance Charges 2.5% of the advance amount subject to a minimum of ₹300.,5.54
+R20,overlimit_fee,2.5% of Over Limit Amount subject to a minimum of `500.,3,Over Limit Charges 2.5% of Over Limit Amount subject to a minimum of `500.,5.54
+R20,forex_markup,NOT_PRESENT,,,5.54
+R20,bounce_charge,`250,3,"Returned Payments `250Platinum, Platinum RuPay & Legend, Platinum Select, Samman Credit Card, CRED IndusInd Bank RuPay & Cash Advance Charges 2.5% of the advance amount subject to a minimum of ₹300.",5.54
+R20,effective_apr,46.00%,3,3.83% 46.00%,5.54
+R21,annual_fee,Nil,2,"IndusInd Bank Nexxt Credit Card `10,000 Nil Nil",5.05
+R21,interest_rate,"3.83% monthly, 46% annual",2,For Nexxt Credit Card 3.83% 46%,5.05
+R21,processing_fee,NOT_PRESENT,,,5.05
+R21,late_payment_fee,NOT_PRESENT,,,5.05
+R21,penal_charges,NOT_PRESENT,,,5.05
+R21,interest_free_period,Up to 50 days,2,Up to 50 days; interest-free period is not applicable if Total Amount Due is not paid in full,5.05
+R21,foreclosure_charge,NOT_PRESENT,,,5.05
+R21,cash_advance_fee,2.5% of the advance amount subject to a minimum of `300,3,Cash Advance Charges 2.5% of the advance amount subject to a minimum of `300,5.05
+R21,overlimit_fee,2.5% of Over Limit Amount subject to a minimum of `500,2,2.5% of Over Limit Amount subject to a minimum of `500,5.05
+R21,forex_markup,3.5%,3,Foreign Currency Mark-up 3.5%,5.05
+R21,bounce_charge,`250,2,Returned Cheque `250,5.05
+R21,effective_apr,NOT_PRESENT,,,5.05
+R22,annual_fee,NOT_PRESENT,,,4.35
+R22,interest_rate,NOT_PRESENT,,,4.35
+R22,processing_fee,NOT_PRESENT,,,4.35
+R22,late_payment_fee,NOT_PRESENT,,,4.35
+R22,penal_charges,NOT_PRESENT,,,4.35
+R22,interest_free_period,NOT_PRESENT,,,4.35
+R22,foreclosure_charge,NOT_PRESENT,,,4.35
+R22,cash_advance_fee,NOT_PRESENT,,,4.35
+R22,overlimit_fee,NOT_PRESENT,,,4.35
+R22,forex_markup,NOT_PRESENT,,,4.35
+R22,bounce_charge,NOT_PRESENT,,,4.35
+R22,effective_apr,NOT_PRESENT,,,4.35
+R23,annual_fee,NOT_PRESENT,,,8.26
+R23,interest_rate,NOT_PRESENT,,,8.26
+R23,processing_fee,Up to 3.5% of loan amount + GST,1,Processing Fees Up to 3.5% of loan amount + GST,8.26
+R23,late_payment_fee,NOT_PRESENT,,,8.26
+R23,penal_charges,24% p.a. on total overdue (Principal + Interest) or Rs.100 whichever is higher,1,Penal Charges 24% p.a. on total overdue (Principal + Interest) or Rs.100 whichever is higher,8.26
+R23,interest_free_period,NOT_PRESENT,,,8.26
+R23,foreclosure_charge,"5% of Principal Outstanding + GST, post payment of 1st EMI up to 11 EMIs.",1,"Foreclosure Charges Allowed post 1st EMI – 5% of Principal Outstanding + GST, post payment of 1st EMI up to 11 EMIs.",8.26
+R23,cash_advance_fee,NOT_PRESENT,,,8.26
+R23,overlimit_fee,NOT_PRESENT,,,8.26
+R23,forex_markup,NOT_PRESENT,,,8.26
+R23,bounce_charge,Rs 450/- per instance + GST,1,Payment Dishonour Charges Rs 450/- per instance + GST,8.26
+R23,effective_apr,NOT_PRESENT,,,8.26
+R24,annual_fee,NOT_PRESENT,,,4.67
+R24,interest_rate,NOT_PRESENT,,,4.67
+R24,processing_fee,Up to 3.5% of loan amount + GST,1,Processing Fees Up to 3.5% of loan amount + GST,4.67
+R24,late_payment_fee,NOT_PRESENT,,,4.67
+R24,penal_charges,2% of EMI amount,1,Penal Charges 2% of EMI amount,4.67
+R24,interest_free_period,NOT_PRESENT,,,4.67
+R24,foreclosure_charge,2% of the Principal Outstanding +GST,1,Foreclosure Charges 2% of the Principal Outstanding +GST,4.67
+R24,cash_advance_fee,NOT_PRESENT,,,4.67
+R24,overlimit_fee,NOT_PRESENT,,,4.67
+R24,forex_markup,NOT_PRESENT,,,4.67
+R24,bounce_charge,399 + GST,1,Payment Dishonour charges 399 + GST,4.67
+R24,effective_apr,NOT_PRESENT,,,4.67
+R25,annual_fee,NOT_PRESENT,,,5.43
+R25,interest_rate,NOT_PRESENT,,,5.43
+R25,processing_fee,NOT_PRESENT,,,5.43
+R25,late_payment_fee,NOT_PRESENT,,,5.43
+R25,penal_charges,NOT_PRESENT,,,5.43
+R25,interest_free_period,Interest-free (grace) period shall not exceed 45 Days and will vary depending on the date of the transaction and statement date.,19,Interest-free (grace) period shall not exceed 45 Days and will vary depending on the date of the transaction and statement date.,5.43
+R25,foreclosure_charge,NOT_PRESENT,,,5.43
+R25,cash_advance_fee,NOT_PRESENT,,,5.43
+R25,overlimit_fee,NOT_PRESENT,,,5.43
+R25,forex_markup,NOT_PRESENT,,,5.43
+R25,bounce_charge,NOT_PRESENT,,,5.43
+R25,effective_apr,NOT_PRESENT,,,5.43
+R26,annual_fee,NIL,2,FIRST Corporate Credit Card NIL NIL,11.14
+R26,interest_rate,NOT_PRESENT,,,11.14
+R26,processing_fee,NOT_PRESENT,,,11.14
+R26,late_payment_fee,NOT_PRESENT,,,11.14
+R26,penal_charges,NOT_PRESENT,,,11.14
+R26,interest_free_period,shall not exceed 45 Days,8,Interest-free (grace) period shall not exceed 45 Days and will vary depending on the date of the trans- action and statement date.,11.14
+R26,foreclosure_charge,NOT_PRESENT,,,11.14
+R26,cash_advance_fee,NOT_PRESENT,,,11.14
+R26,overlimit_fee,NOT_PRESENT,,,11.14
+R26,forex_markup,0%,3,Markup Charges on foreign currency 0% transaction including DCC **,11.14
+R26,bounce_charge,"₹1,000",3,"Return of Cheque / Auto Debit / Payment ₹1,000",11.14
+R26,effective_apr,36% to 47.88%,2,Annual 36% Annual Rate 47.88%,11.14
+R27,annual_fee,"₹100 + GST; 2nd year onwards fee waived off on annual Prathama spends of ₹75,000 or more",2,"₹100 + GST; 2nd year onwards fee waived off on annual Prathama spends of ₹75,000 or more",4.85
+R27,interest_rate,NOT_PRESENT,,,4.85
+R27,processing_fee,NOT_PRESENT,,,4.85
+R27,late_payment_fee,NOT_PRESENT,,,4.85
+R27,penal_charges,NOT_PRESENT,,,4.85
+R27,interest_free_period,up to 50 days,6,"c. Illustration: AU Small Finance Bank Zenith Credit Card has an interest-free credit period of up to 50 days, which means that a customer who has a billing date of 15th of the month can spend on his Card from 16th April to 15th May, his bill will be generated on 15th May and his Payment Due Date will be 4th June. Hence a purchase made on 20th April will have a credit period of 46 days",4.85
+R27,foreclosure_charge,NOT_PRESENT,,,4.85
+R27,cash_advance_fee,NOT_PRESENT,,,4.85
+R27,overlimit_fee,"2.5% of overlimit amount, subject to minimum ₹500",3,"Overlimit Charges 2.5% of overlimit amount, subject to minimum ₹500",4.85
+R27,forex_markup,NOT_PRESENT,,,4.85
+R27,bounce_charge,NOT_PRESENT,,,4.85
+R27,effective_apr,NOT_PRESENT,,,4.85
+R28,annual_fee,₹ 100,2,Prathama ₹ 100,8.06
+R28,interest_rate,NOT_PRESENT,,,8.06
+R28,processing_fee,Up to 2% of the Loan amount,11,Processing Fees: Up to 2% of the Loan amount,8.06
+R28,late_payment_fee,NOT_PRESENT,,,8.06
+R28,penal_charges,NOT_PRESENT,,,8.06
+R28,interest_free_period,NOT_PRESENT,,,8.06
+R28,foreclosure_charge,NOT_PRESENT,,,8.06
+R28,cash_advance_fee,"2.5% of amount withdrawn, subject to a minimum of ₹ 500",10,"2.5% of amount withdrawn, subject to a minimum of ₹ 500",8.06
+R28,overlimit_fee,NOT_PRESENT,,,8.06
+R28,forex_markup,3.49%,12,"Altura, Altura Plus, LIT, Business Cashback, InstaPay, AU SPONT, SwipeUp-Xcite Series of Cards, AU KOSMO, Vetta, Prathama, 3.49% Foreign Currency",8.06
+R28,bounce_charge,"2% of total amount due or ₹ 500 (On Cheque, ECS/ NACH, Autopay Return)",11,"Payment Return 2% of total amount due or ₹ 500 (On Cheque, ECS/ NACH, Autopay Charges Return)",8.06
+R28,effective_apr,45% per annum,10,All AU Retail Credit Cards 3.75% per month (45% per annum),8.06
+R29,annual_fee,NOT_PRESENT,,,3.13
+R29,interest_rate,NOT_PRESENT,,,3.13
+R29,processing_fee,Up to 3% of loan amount,1,Loan processing charges Up to 3% of loan amount,3.13
+R29,late_payment_fee,2% of overdue amount,1,Late payment / Overdue charges 2% of overdue amount,3.13
+R29,penal_charges,NOT_PRESENT,,,3.13
+R29,interest_free_period,NOT_PRESENT,,,3.13
+R29,foreclosure_charge,4% of Principle outstanding within first 12 months,1,A. 4% of Principle outstanding within first 12 months,3.13
+R29,cash_advance_fee,NOT_PRESENT,,,3.13
+R29,overlimit_fee,NOT_PRESENT,,,3.13
+R29,forex_markup,NOT_PRESENT,,,3.13
+R29,bounce_charge,₹500,1,NACH Bounce or Failed SI charges ₹500,3.13
+R29,effective_apr,NOT_PRESENT,,,3.13
+R30,annual_fee,NOT_PRESENT,,,4.0
+R30,interest_rate,NOT_PRESENT,,,4.0
+R30,processing_fee,Upto 4% of Loan Amount,1,Processing Fees* Upto 4% of Loan Amount,4.0
+R30,late_payment_fee,500,1,10000+ 500 500 500,4.0
+R30,penal_charges,30 % per annum,1,"Penal charges, if any, in case 30 % per annum of delayed payment",4.0
+R30,interest_free_period,NOT_PRESENT,,,4.0
+R30,foreclosure_charge,NOT_PRESENT,,,4.0
+R30,cash_advance_fee,NOT_PRESENT,,,4.0
+R30,overlimit_fee,NOT_PRESENT,,,4.0
+R30,forex_markup,NOT_PRESENT,,,4.0
+R30,bounce_charge,INR 500 per Instance,1,E-Mandate Bounce Charges* INR 500 per Instance,4.0
+R30,effective_apr,NOT_PRESENT,,,4.0
