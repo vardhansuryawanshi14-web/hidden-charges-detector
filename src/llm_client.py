@@ -46,9 +46,28 @@ PROVIDERS = {"gemini": (_call_gemini, lambda: config.GEMINI_MODEL),
              "groq": (_call_groq, lambda: config.GROQ_MODEL)}
 
 
+def with_retry(fn, label: str):
+    """Run fn() after the free-tier delay; on errors (429 / 5xx / network) retry with growing waits."""
+    global _last_call
+    for attempt in range(1, MAX_TRIES + 1):
+        wait = config.LLM_DELAY_SECONDS - (time.time() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.time()
+        try:
+            return fn()
+        except Exception as error:
+            if attempt == MAX_TRIES:
+                raise
+            backoff = 10 * 2 ** (attempt - 1)
+            log.warning("%s call failed (%s: %s); retry %d in %ds",
+                        label, type(error).__name__, str(error)[:120], attempt, backoff)
+            time.sleep(backoff)
+
+
 def generate(prompt: str, provider: str = "gemini", temperature: float = config.LLM_TEMPERATURE) -> str:
     """Return the model's text reply to `prompt`, using the cache when possible."""
-    global _last_call, last_latency
+    global last_latency
     call, model_name = PROVIDERS[provider]
     path = _cache_path(model_name(), prompt, temperature)
     if path.exists():
@@ -56,23 +75,14 @@ def generate(prompt: str, provider: str = "gemini", temperature: float = config.
         last_latency = cached.get("latency_s", 0.0)
         return cached["response"]
 
-    for attempt in range(1, MAX_TRIES + 1):
-        wait = config.LLM_DELAY_SECONDS - (time.time() - _last_call)
-        if wait > 0:
-            time.sleep(wait)
-        _last_call = time.time()
-        try:
-            started = time.time()
-            text = call(prompt, temperature)
-            last_latency = round(time.time() - started, 2)
-            break
-        except Exception as error:  # 429 / 5xx / network: back off and retry
-            if attempt == MAX_TRIES:
-                raise
-            backoff = 10 * 2 ** (attempt - 1)
-            log.warning("%s call failed (%s: %s); retry %d in %ds",
-                        provider, type(error).__name__, str(error)[:120], attempt, backoff)
-            time.sleep(backoff)
+    started = {}
+
+    def timed_call() -> str:  # time only the successful API call, not waits or retries
+        started["t"] = time.time()
+        return call(prompt, temperature)
+
+    text = with_retry(timed_call, provider)
+    last_latency = round(time.time() - started["t"], 2)
 
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"model": model_name(), "temperature": temperature,

@@ -1,0 +1,14 @@
+run_id,dataset,scope,docs,cells,accuracy,precision,recall,f1,hallucination_rate,quote_faithfulness,avg_latency_s
+rag_real,real,annual_fee,,28,0.7143,0.8125,0.65,0.7222,0.125,1.0,
+rag_real,real,interest_rate,,27,0.7407,1.0,0.6316,0.7742,0.0,1.0,
+rag_real,real,processing_fee,,29,0.7931,0.4,1.0,0.5714,0.6,1.0,
+rag_real,real,late_payment_fee,,27,0.8889,1.0,0.8636,0.9268,0.0,1.0,
+rag_real,real,penal_charges,,28,0.8214,0.8,0.5,0.6154,0.2,1.0,
+rag_real,real,interest_free_period,,29,0.8621,0.9412,0.8421,0.8889,0.0588,1.0,
+rag_real,real,foreclosure_charge,,29,0.8966,0.625,1.0,0.7692,0.375,1.0,
+rag_real,real,cash_advance_fee,,27,0.7407,0.8125,0.7222,0.7647,0.125,1.0,
+rag_real,real,overlimit_fee,,26,0.8077,0.8,0.8571,0.8276,0.2667,1.0,
+rag_real,real,forex_markup,,27,0.8519,0.9375,0.7895,0.8571,0.0,1.0,
+rag_real,real,bounce_charge,,28,0.6786,0.8824,0.6522,0.75,0.0588,1.0,
+rag_real,real,effective_apr,,29,0.7931,0.5556,0.625,0.5882,0.3333,1.0,
+rag_real,real,ALL,29,334,0.7994,0.8313,0.743,0.7847,0.1437,1.0,5.3117

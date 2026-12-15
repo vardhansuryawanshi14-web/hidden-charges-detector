@@ -7,6 +7,8 @@ Skipped: PENDING rows and UNSURE cells (no trusted answer to compare with).
   f1                 = harmonic mean of precision and recall
   hallucination_rate = extracted values that are (a) for a NOT_PRESENT field or (b) contain a
                        number found nowhere in the document, / all extracted values
+  quote_faithfulness = extracted values whose quote appears word for word (whitespace ignored)
+                       on the page it cites, / all extracted values
   avg_latency_s      = mean seconds per document
 "Correct" uses src.normalize.is_correct (numbers compared after stripping Rs./₹/commas).
 
@@ -19,7 +21,7 @@ import csv
 from src import config
 from src.fields import FIELD_KEYS, NOT_PRESENT
 from src.normalize import TOLERANCE, is_correct, numbers
-from src.verify_ground_truth import UNSURE, load_pages
+from src.verify_ground_truth import UNSURE, load_pages, norm
 
 
 def score(cells: list[dict]) -> dict:
@@ -30,9 +32,11 @@ def score(cells: list[dict]) -> dict:
     p = hits / len(extracted) if extracted else 0.0
     r = hits / present if present else 0.0
     halluc = sum(c["truth"] == NOT_PRESENT or c["unsupported"] for c in extracted)
+    faithful = sum(c["quote_ok"] for c in extracted)
     return {"cells": len(cells), "accuracy": sum(c["correct"] for c in cells) / len(cells) if cells else 0.0,
             "precision": p, "recall": r, "f1": 2 * p * r / (p + r) if p + r else 0.0,
-            "hallucination_rate": halluc / len(extracted) if extracted else 0.0}
+            "hallucination_rate": halluc / len(extracted) if extracted else 0.0,
+            "quote_faithfulness": faithful / len(extracted) if extracted else 0.0}
 
 
 def evaluate(run_id: str, dataset: str) -> list[dict]:
@@ -40,19 +44,22 @@ def evaluate(run_id: str, dataset: str) -> list[dict]:
         open(config.GROUND_TRUTH_DIR / f"{dataset}_ground_truth.csv", encoding="utf-8"))
         if r["target_variant"] != "PENDING"}
     preds = list(csv.DictReader(open(config.RESULTS_DIR / "predictions" / f"{run_id}.csv", encoding="utf-8")))
-    doc_numbers, latency, cells = {}, {}, []
+    doc_pages, doc_numbers, latency, cells = {}, {}, {}, []
     for p in preds:
         row = truth.get(p["doc_id"])
         if row is None or row[p["field"]] == UNSURE:
             continue
         if p["doc_id"] not in doc_numbers:
-            text = " ".join(load_pages(row["file_name"], row["source"]).values())
-            doc_numbers[p["doc_id"]] = numbers(text)
+            doc_pages[p["doc_id"]] = load_pages(row["file_name"], row["source"])
+            doc_numbers[p["doc_id"]] = numbers(" ".join(doc_pages[p["doc_id"]].values()))
         latency[p["doc_id"]] = float(p["latency_s"] or 0)
         unsupported = p["value"] != NOT_PRESENT and not all(
             any(abs(n - d) <= TOLERANCE for d in doc_numbers[p["doc_id"]]) for n in numbers(p["value"]))
+        page_text = doc_pages[p["doc_id"]].get(int(p["page"]), "") if p["page"].isdigit() else ""
+        quote_ok = bool(p["quote"]) and norm(p["quote"]) in page_text
         cells.append({"field": p["field"], "pred": p["value"], "truth": row[p["field"]],
-                      "correct": is_correct(p["value"], row[p["field"]]), "unsupported": unsupported})
+                      "correct": is_correct(p["value"], row[p["field"]]), "unsupported": unsupported,
+                      "quote_ok": quote_ok})
 
     avg_latency = sum(latency.values()) / len(latency) if latency else 0.0
     rows = [{"scope": k, **score([c for c in cells if c["field"] == k])} for k in FIELD_KEYS]
@@ -69,7 +76,7 @@ def main() -> None:
     rows = evaluate(args.run_id, dataset)
 
     cols = ["run_id", "dataset", "scope", "docs", "cells", "accuracy", "precision", "recall", "f1",
-            "hallucination_rate", "avg_latency_s"]
+            "hallucination_rate", "quote_faithfulness", "avg_latency_s"]
     out = config.RESULTS_DIR / "metrics" / f"{args.run_id}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as f:
@@ -78,10 +85,10 @@ def main() -> None:
         writer.writerows({k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in rows)
 
     print(f"{args.run_id} ({dataset})  ->  {out}")
-    print(f"{'scope':22}{'cells':>6}{'acc':>7}{'prec':>7}{'rec':>7}{'f1':>7}{'halluc':>8}")
+    print(f"{'scope':22}{'cells':>6}{'acc':>7}{'prec':>7}{'rec':>7}{'f1':>7}{'halluc':>8}{'quote':>7}")
     for r in rows:
         print(f"{r['scope']:22}{r['cells']:>6}{r['accuracy']:>7.3f}{r['precision']:>7.3f}"
-              f"{r['recall']:>7.3f}{r['f1']:>7.3f}{r['hallucination_rate']:>8.3f}")
+              f"{r['recall']:>7.3f}{r['f1']:>7.3f}{r['hallucination_rate']:>8.3f}{r['quote_faithfulness']:>7.3f}")
 
 
 if __name__ == "__main__":
