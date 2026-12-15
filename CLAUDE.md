@@ -16,25 +16,28 @@ This file gives Claude Code the full context of this project. Read it before eve
 
 **What we build:**
 1. A **research pipeline** that extracts 12 fee fields from documents using three methods and compares them.
-2. A **website** where a user uploads a PDF and gets every charge, its source page and a plain-language "what you really pay" summary.
+2. A **multi-page website** (public, user and admin areas) where a user uploads a PDF and gets every charge, its source page, a plain-language cost summary, and can chat with the document.
 
 **Research question:** Which method extracts fee information most accurately and with the fewest hallucinations: rule-based regex, plain LLM prompting, or RAG?
 
 **Hypothesis:** RAG extracts fee clauses more accurately and with fewer hallucinations than plain LLM prompting on long financial documents.
 
+**Build order:** research pipeline (Module 2 experiments) → website → documentation (paper, report, slides) last.
+
 ---
 
-## 2. Non-Negotiable Rules (Research Integrity)
+## 2. Non-Negotiable Rules
 
 1. **Never invent data, results, metrics or references.** Every number in `results/` must come from code that was actually run.
-2. **Never edit ground-truth files** (`data/ground_truth/*.csv`) unless explicitly asked. They are hand-labelled by the author.
+2. **Never edit ground-truth files** (`data/ground_truth/real_ground_truth.csv`) unless explicitly asked. They are verified by the author. AI-drafted labels go only into `*_DRAFT.csv`.
 3. **Never change results by hand.** If a result looks wrong, fix the code and re-run.
-4. **Never hardcode or commit secrets.** All keys come from environment variables. `.env` is in `.gitignore`.
+4. **Never hardcode or commit secrets.** All keys come from environment variables. `.env` is in `.gitignore`. The Supabase service-role/secret key is used **only** in backend/research code, never in the frontend.
 5. **Synthetic data is always labelled as synthetic.** Keep real and synthetic results separate in every table.
-6. **Explain code simply.** The author must be able to explain every file in the viva. After writing code, give a short plain-language summary of what it does.
-7. **Work in small steps.** One feature per task. Suggest a git commit message after each completed step.
+6. **Explain code simply.** The author must be able to explain every file in the viva. After writing code, give a short plain-language summary.
+7. **Work in small steps.** One feature per task. Pause for the author's ok between steps. Suggest a commit message after each step.
 8. **Ask before** deleting files, changing the database schema, or changing the 12-field definition.
-9. **Git commits and PRs:** never add a `Co-Authored-By` trailer, a "Generated with Claude Code" line, or any other attribution. The only author is the repository owner (from `git config user.name` / `user.email`).
+9. **Git commits and PRs:** never add a `Co-Authored-By` trailer, a "Generated with Claude Code" line, or any other attribution. The only author is the repository owner.
+10. Bank PDFs in `data/raw_real/` are never committed (ignored in `.gitignore`); `data/sources.csv` records where each came from.
 
 ---
 
@@ -42,27 +45,31 @@ This file gives Claude Code the full context of this project. Read it before eve
 
 | Layer | Tool | Hosting |
 |---|---|---|
-| Research / backend language | Python 3.14 | - |
+| Research / backend language | Python (3.14 installed; fall back to 3.12 in the venv if a package fails) | - |
 | PDF text extraction | PyMuPDF (`fitz`) | - |
 | Main LLM | Google Gemini API (Flash model; name from `GEMINI_MODEL`) | Gemini free tier |
 | Second LLM (comparison) | Groq API (open model; name from `GROQ_MODEL`) | Groq free tier |
 | Local LLM (optional fallback only) | Ollama + Qwen 2.5 7B, only if free API limits block experiments | Author's laptop (RTX 4050) |
 | Embeddings (experiments) | sentence-transformers: `all-MiniLM-L6-v2`, `BAAI/bge-small-en-v1.5` | Laptop |
 | Embeddings (deployed app) | Gemini embedding API (`output_dimensionality=768`) | Gemini free tier |
-| Database + vector store | PostgreSQL + pgvector | Neon free plan |
-| ORM / DB access | SQLAlchemy 2.x + `pgvector` Python package + psycopg | - |
+| Database + vectors | **Supabase** PostgreSQL + pgvector | Supabase free plan (cloud) — used directly for development. Local Docker stack is optional, not required. |
+| Auth | **Supabase Auth**: email/password, Google sign-in, email OTP password reset | Supabase |
+| Email | **Brevo** configured as Supabase's custom SMTP (sends OTP / confirmation emails) | Brevo free plan |
+| File storage | **Supabase Storage** (uploaded PDFs, demo documents, generated reports) | Supabase |
+| DB access (Python) | SQLAlchemy 2.x + `pgvector` + psycopg; `supabase-py` for Storage | - |
 | Backend API | FastAPI + Uvicorn | Render free web service |
-| Auth | Google Sign-In (ID token) + email/password (bcrypt) + JWT | - |
-| Password-reset email | Brevo transactional email API | Brevo free plan |
-| Frontend | React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Recharts + Lucide icons | Vercel free (Hobby) |
+| Frontend | React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Recharts + Lucide + React Router + `@supabase/supabase-js` | Vercel free (Hobby) |
+| PDF report generation | ReportLab or WeasyPrint (backend) | - |
 | Evaluation | pandas, scikit-learn, matplotlib | - |
+| Viewing data | Supabase dashboard **Table Editor** (cloud). Optional: pgAdmin connected to the Supabase connection string | - |
 | Paper | Overleaf, IEEE conference template | - |
 
 **Free-tier constraints to respect in code:**
-- Gemini / Groq free tiers have low rate limits → add a configurable delay between calls, retry with backoff on HTTP 429, and **cache every LLM response** on disk (`cache/`, keyed by hash of model + prompt + document).
-- Free-tier Gemini data may be used by Google → only public bank documents are processed in research; the UI warns users to upload sample/public documents only.
-- Render free service sleeps after 15 min idle and has a temporary filesystem → never store anything on the server's disk; everything persistent goes to Neon.
-- Do **not** use Render Postgres (free DBs expire after 30 days). Use Neon.
+- Gemini / Groq free tiers have low rate limits → configurable delay between calls, retry with backoff on HTTP 429, and **cache every LLM response** on disk (`cache/`, key = hash of model + prompt + document).
+- Free-tier Gemini data may be used by Google → only public bank documents in research; the UI warns users to upload sample/public documents only.
+- **Supabase free projects pause after ~1 week of inactivity** → the author must open the dashboard and resume the project before any demo. Code should show a clear error if the database is unreachable.
+- Supabase free database is 500 MB → store chunks and results, never raw PDF bytes in tables (PDFs go to Storage).
+- Render free service sleeps after 15 min idle and has a temporary filesystem → never store anything on the server's disk; use Supabase Storage/DB.
 - Ollama is never used in the deployed app.
 
 ---
@@ -73,16 +80,22 @@ This file gives Claude Code the full context of this project. Read it before eve
 hidden-charges-detector/
 ├── CLAUDE.md
 ├── README.md
-├── .gitignore                  # .env, cache/, __pycache__, node_modules, data/raw_real/*.pdf (optional)
+├── .gitignore                  # .env, cache/, __pycache__, .venv/, node_modules/, data/raw_real/*.pdf
 ├── .env.example                # every variable name, no values
 ├── requirements.txt
 │
+├── supabase/                   # Supabase CLI project (SQL migrations)
+│   ├── config.toml
+│   ├── migrations/             # SQL migrations = single source of truth for the schema
+│   └── seed.sql                # local test data (one admin, one user, demo rows)
+│
 ├── data/
-│   ├── raw_real/               # real public bank PDFs
+│   ├── raw_real/               # real public bank PDFs (not committed)
 │   ├── raw_real_text/          # extracted text, one .json per document (page-wise)
 │   ├── synthetic/              # generated agreements (.txt)
 │   ├── ground_truth/
-│   │   ├── real_ground_truth.csv
+│   │   ├── real_ground_truth.csv          # verified by the author
+│   │   ├── real_ground_truth_DRAFT.csv    # AI-drafted, pending verification
 │   │   └── synthetic_ground_truth.csv
 │   └── sources.csv             # file name, bank, doc type, URL, download date
 │
@@ -91,9 +104,10 @@ hidden-charges-detector/
 │   ├── fields.py               # the 12 field definitions + retrieval queries
 │   ├── extract_text.py         # PDF -> page-wise text
 │   ├── normalize.py            # value normalisation (currency, %, p.m./p.a.)
-│   ├── llm_client.py           # Gemini / Groq / Ollama wrapper + cache + retry
+│   ├── llm_client.py           # Gemini / Groq (/ optional Ollama) wrapper + cache + retry
 │   ├── embeddings.py           # local + Gemini embedding wrapper
-│   ├── db.py                   # SQLAlchemy engine, session, models
+│   ├── db.py                   # SQLAlchemy engine/session (DATABASE_URL)
+│   ├── storage.py              # Supabase Storage helpers
 │   ├── generate_synthetic.py
 │   ├── baseline_regex.py       # Method 1
 │   ├── llm_prompting.py        # Method 2
@@ -107,23 +121,29 @@ hidden-charges-detector/
 │
 ├── backend/
 │   ├── main.py                 # FastAPI app, CORS, routers
-│   ├── auth.py                 # Google sign-in, register/login, JWT, OTP reset
-│   ├── email_service.py        # Brevo API calls
-│   ├── routes_analyze.py       # upload + analysis endpoints
-│   ├── routes_experiments.py   # serves research results to the frontend
+│   ├── auth.py                 # verifies Supabase JWT, loads profile + role, admin guard
+│   ├── routes_analyze.py       # upload, analyses, compare, chat, report
+│   ├── routes_public.py        # demo documents, experiments, health
+│   ├── routes_admin.py         # admin endpoints
 │   ├── schemas.py              # Pydantic models
 │   └── render.yaml
 │
 ├── frontend/                   # React + Vite app
 │   ├── src/
-│   │   ├── pages/              # Landing, Login, Register, ForgotPassword, ResetPassword,
-│   │   │                       # Dashboard, Upload, Results, Compare, History, Research
-│   │   ├── components/
-│   │   ├── lib/api.js          # API client, reads VITE_API_URL
-│   │   └── context/AuthContext.jsx
+│   │   ├── pages/public/       # Landing, Demo, Research, About, Login, Register,
+│   │   │                       # ForgotPassword, VerifyOtp, ResetPassword
+│   │   ├── pages/user/         # Dashboard, Upload, Results, AskDocument, Compare,
+│   │   │                       # Calculator, History, Profile
+│   │   ├── pages/admin/        # AdminDashboard, Users, AllAnalyses, ReviewCorrect,
+│   │   │                       # DemoLibrary, ResearchManager, Settings
+│   │   ├── components/         # shared UI (cards, charts, layout, sidebar, etc.)
+│   │   ├── layouts/            # PublicLayout, UserLayout, AdminLayout
+│   │   ├── lib/supabase.js     # supabase-js client (URL + anon/publishable key)
+│   │   ├── lib/api.js          # backend API client (VITE_API_URL, sends Supabase token)
+│   │   └── context/AuthContext.jsx   # session, profile, role
 │   └── vercel.json
 │
-└── paper/                      # IEEE paper drafts, figures exported from results/
+└── paper/                      # IEEE paper drafts (written last)
 ```
 
 ---
@@ -131,29 +151,28 @@ hidden-charges-detector/
 ## 5. System Architecture
 
 ```
-                ┌─────────────────────────── RESEARCH PIPELINE (laptop) ───────────────────────────┐
-                │                                                                                  │
- Real PDFs ──► extract_text ──┐                                                                    │
- Synthetic docs ──────────────┼──► Method 1: Regex baseline ──────┐                               │
-                              ├──► Method 2: Plain LLM prompting ─┼──► predictions ──► evaluate ──► metrics + charts
-                              └──► Method 3: RAG ─────────────────┘        ▲                       │      │
-                                     chunk → embed → pgvector → retrieve   │                       │      │
-                                     → LLM                         ground truth (hand-labelled)    │      │
-                └──────────────────────────────────────────────────────────────────────────────────┘      │
-                                                                                                           ▼
- ┌──────────── USER ────────────┐     ┌──────── BACKEND (Render) ────────┐     ┌──── Neon Postgres ────┐
- │ React app on Vercel           │ ──► │ FastAPI                          │ ──► │ users, otps           │
- │ Login / Google sign-in        │     │  auth (JWT, Google, bcrypt)      │     │ documents, chunks     │
- │ Upload PDF → Results          │ ◄── │  /analyze → RAG pipeline         │ ◄── │ (pgvector)            │
- │ History, Compare, Research    │     │  /experiments → research metrics │     │ analyses, fields      │
- └───────────────────────────────┘     └───────┬──────────────┬───────────┘     │ experiment_results    │
-                                               │              │                 └───────────────────────┘
-                                               ▼              ▼
-                                         Gemini API      Brevo API
-                                     (LLM + embeddings)  (OTP emails)
+            ┌──────────────────── RESEARCH PIPELINE (laptop) ────────────────────┐
+ Real PDFs ─► extract_text ─┐                                                      │
+ Synthetic ─────────────────┼─► Method 1: Regex ───────┐                          │
+                            ├─► Method 2: Prompting ───┼─► predictions ─► evaluate ─► metrics + charts ─┐
+                            └─► Method 3: RAG ─────────┘        ▲                                       │
+                                chunk → embed → pgvector → LLM   ground truth (verified by author)       │
+            └────────────────────────────────────────────────────────────────────┘                     │
+                                                                                                        ▼
+ ┌───── USER / ADMIN ─────┐    ┌──── BACKEND (Render) ────┐    ┌────────── SUPABASE ──────────┐
+ │ React app on Vercel    │──► │ FastAPI                  │──► │ Postgres + pgvector          │
+ │ supabase-js: login,    │    │  verifies Supabase JWT   │    │ Auth (email, Google, OTP)    │
+ │ Google, OTP reset      │◄── │  /analyze → RAG pipeline │◄── │ Storage (PDFs, reports)      │
+ │ public / user / admin  │    │  /chat, /compare, /admin │    │ Row Level Security           │
+ └────────────────────────┘    └──────┬───────────────────┘    └──────────────┬───────────────┘
+                                      ▼                                       ▼
+                                 Gemini API                         Brevo SMTP (auth emails)
+                             (LLM + embeddings)
 ```
 
-**Analyze flow (deployed):** upload PDF → validate (PDF only, max 10 MB, max 40 pages) → PyMuPDF text per page → chunk → Gemini embeddings → store in `chunks` (pgvector) → for each of 12 fields: field-specific query → top-k similar chunks → LLM returns JSON `{value, page, quote}` → verify the quote actually exists in the document text (else mark `UNVERIFIED`) → normalise → compute summary + red flags → save to `analyses` / `extracted_fields` → return to frontend.
+**Development:** we work directly against the Supabase **cloud** project (no Docker needed). Schema changes are SQL migrations in `supabase/migrations/`, applied with `npx supabase db push` (or pasted into the dashboard SQL editor). Running Supabase locally in Docker is optional and NOT set up unless the author asks.
+
+**Analyze flow:** upload PDF (frontend → Supabase Storage `user-uploads`, or via backend) → backend validates (PDF only, max 10 MB, max 40 pages) → PyMuPDF text per page → chunk → Gemini embeddings → `chunks` (pgvector) → for each of 12 fields: field-specific query → top-k chunks → LLM returns JSON `{value, page, quote}` → verify the quote exists in the document text (else `UNVERIFIED`) → normalise → summary + red flags → save to `analyses` / `extracted_fields` → return to frontend.
 
 ---
 
@@ -176,15 +195,15 @@ Defined once in `src/fields.py`. Each field has: `key`, `label`, `retrieval_quer
 | 11 | `bounce_charge` | Cheque / ECS / NACH bounce charge |
 | 12 | `effective_apr` | Effective annual cost (APR) if stated |
 
-If a field is not in the document, the correct answer is the string `NOT_PRESENT`. This is essential for measuring hallucination.
+If a field is not in the document, the correct answer is `NOT_PRESENT`. Documents listing many card variants are labelled for one `target_variant` (recorded in the ground truth); all methods are asked about that same variant.
 
 ---
 
 ## 7. The Three Methods
 
-**Method 1 — Regex baseline (`baseline_regex.py`):** keyword lists per field + regex for rupee amounts, percentages and `p.m.` / `p.a.` rates within a window around the keyword. No AI.
+**Method 1 — Regex baseline (`baseline_regex.py`):** keyword lists per field + regex for rupee amounts, percentages and `p.m.` / `p.a.` rates near the keyword. No AI.
 
-**Method 2 — Plain LLM prompting (`llm_prompting.py`):** the whole document (truncated to the model's context limit; truncation is logged) is sent with one fixed prompt asking for all 12 fields as strict JSON. Same prompt for every document and model.
+**Method 2 — Plain LLM prompting (`llm_prompting.py`):** the whole document (truncated to the model's context limit; truncation logged) with one fixed prompt asking for all 12 fields as strict JSON. Same prompt for every document and model.
 
 **Method 3 — RAG (`rag_pipeline.py`):** chunk (configurable size/overlap) → embed → store in pgvector → per-field retrieval of top-k chunks → LLM answers only from those chunks with value + page + supporting quote.
 
@@ -192,135 +211,169 @@ If a field is not in the document, the correct answer is the string `NOT_PRESENT
 ```json
 {"field": "late_payment_fee", "value": "Rs. 1,300", "page": 4, "quote": "exact sentence from the document"}
 ```
-Use temperature 0. Retry up to 3 times on invalid JSON. Never accept a value without a quote in the RAG method.
+Temperature 0. Retry up to 3 times on invalid JSON. Never accept a RAG value without a quote.
 
 ---
 
 ## 8. Datasets
 
-- **Real:** 30–40 public PDFs (credit card MITC, loan Key Fact Statements, sample agreements, schedules of charges) from Indian bank / NBFC websites. Every file is listed in `data/sources.csv` with its URL and download date.
-- **Real ground truth:** hand-labelled by the author in `real_ground_truth.csv` (12 fields + page for each).
-- **Synthetic:** 50–100 agreements made by `generate_synthetic.py`. Values are chosen first, then the LLM writes the document; a check confirms each value appears in the text (regenerate if not). Some fields are deliberately left out (`NOT_PRESENT`).
-- Columns of both ground-truth files: `doc_id, doc_type, source(real|synthetic), <field>, <field>_page …`
+- **Real:** 30 public PDFs from 10 Indian banks (credit card MITC/KFS, loan KFS, schedules of charges), listed in `data/sources.csv`.
+- **Real ground truth:** drafted by AI into `real_ground_truth_DRAFT.csv` (value + page + quote, `UNSURE` when unsure, never guessed), then **verified line by line by the author** and copied into `real_ground_truth.csv`. The paper states: labels were AI-assisted and manually verified against the source documents.
+- **Synthetic:** 50–100 agreements made by `generate_synthetic.py`; values chosen first, LLM writes the document, a check confirms each value appears (regenerate if not); some fields deliberately `NOT_PRESENT`.
 
 ---
 
 ## 9. Evaluation
 
-**Normalisation first (`normalize.py`):** strip `Rs.`, `INR`, `₹`, commas, spaces; unify `%`; convert `p.m.` ↔ `p.a.` only where the document states both; compare numbers with a small tolerance.
+**Normalisation first (`normalize.py`):** strip `Rs.`, `INR`, `₹`, commas, spaces; unify `%`; compare numbers with a small tolerance.
 
 | Metric | Definition |
 |---|---|
 | Field accuracy | % of fields where normalised prediction = ground truth (including correct `NOT_PRESENT`) |
-| Precision | correct extracted values / all values extracted (excluding `NOT_PRESENT` predictions) |
+| Precision | correct extracted values / all values extracted |
 | Recall | correct extracted values / all values actually present |
 | F1 | harmonic mean of precision and recall |
-| Hallucination rate | % of fields where ground truth is `NOT_PRESENT` but a value was returned, **plus** values not found anywhere in the document text |
-| Latency / cost | seconds per document, API calls per document |
+| Hallucination rate | % of fields with a returned value where ground truth is `NOT_PRESENT`, plus values not found anywhere in the document |
+| Latency / cost | seconds and API calls per document |
 
-Report overall, per field, and separately for real vs synthetic.
-
-**Experiments (`run_experiments.py`, config-driven):**
+**Experiments (`run_experiments.py`, config-driven, seed 42):**
 - **E1:** Regex vs Prompting vs RAG (main result)
 - **E2:** Real vs synthetic documents
 - **E3:** RAG chunk size 300 / 600 / 1000 tokens
 - **E4 (optional):** `all-MiniLM-L6-v2` vs `bge-small-en-v1.5`
 - **E5 (optional):** Gemini vs Groq (add local Ollama only if installed)
 
-Each run saves `results/predictions/<run_id>.csv` and `results/metrics/<run_id>.csv`, and a row in `experiment_results` with the full config as JSON.
+Each run saves `results/predictions/<run_id>.csv`, `results/metrics/<run_id>.csv`, and a row in `experiment_results`.
 
 ---
 
-## 10. Database Schema (Neon Postgres)
+## 10. Database Schema (Supabase Postgres)
 
-Run `CREATE EXTENSION IF NOT EXISTS vector;` once.
+Written as SQL migrations in `supabase/migrations/`. Enable `vector` and `pgcrypto` extensions. Users live in Supabase's `auth.users`; app data references `auth.users(id)`.
 
 ```
-users(id PK, name, email UNIQUE, password_hash NULL, google_id NULL UNIQUE,
-      auth_provider 'email'|'google', created_at)
+profiles(id uuid PK → auth.users.id, full_name, avatar_url, role 'user'|'admin' DEFAULT 'user',
+         is_blocked bool DEFAULT false, created_at)
+  -- created automatically by a trigger on new auth user
 
-password_reset_otps(id PK, user_id FK, otp_hash, expires_at, attempts INT DEFAULT 0,
-                    used BOOL DEFAULT false, created_at)
+documents(id uuid PK, user_id uuid NULL → auth.users, file_name, storage_path, doc_type,
+          bank, page_count, source 'upload'|'demo'|'research', is_public bool, created_at)
 
-documents(id PK, user_id FK NULL, file_name, doc_type, page_count, source 'upload'|'research',
-          created_at)
-
-chunks(id PK, document_id FK, chunk_index, page, text, embedding vector(768))
-  -- deployed app (Gemini embeddings, 768 dims). HNSW index on embedding (cosine).
+chunks(id bigserial PK, document_id → documents, chunk_index, page, text, embedding vector(768))
+  -- deployed app (Gemini embeddings). HNSW index, cosine.
 
 research_chunks_minilm / research_chunks_bge (same columns, embedding vector(384))
-  -- one table per local embedding model used in experiments
 
-analyses(id PK, document_id FK, user_id FK NULL, method, model, summary_text,
-         red_flags JSONB, created_at)
+analyses(id uuid PK, document_id → documents, user_id → auth.users NULL, method, model,
+         target_variant, status 'processing'|'done'|'failed', error, summary_text,
+         total_cost_estimate jsonb, red_flags jsonb, created_at)
 
-extracted_fields(id PK, analysis_id FK, field_key, value_raw, value_normalized, page,
-                 quote, verified BOOL)
+extracted_fields(id bigserial PK, analysis_id → analyses, field_key, value_raw, value_normalized,
+                 page, quote, verified bool,
+                 corrected_value NULL, corrected_by → auth.users NULL, corrected_at NULL)
 
-experiment_results(id PK, run_id, experiment, method, model, embedding_model, chunk_size,
-                   dataset 'real'|'synthetic', accuracy, precision, recall, f1,
-                   hallucination_rate, avg_latency_s, config JSONB, created_at)
+chat_messages(id bigserial PK, analysis_id → analyses, user_id → auth.users,
+              role 'user'|'assistant', content, citations jsonb, created_at)
+
+experiment_results(id bigserial PK, run_id, experiment, method, model, embedding_model,
+                   chunk_size, dataset 'real'|'synthetic', accuracy, precision, recall, f1,
+                   hallucination_rate, avg_latency_s, config jsonb, created_at)
+
+app_settings(key text PK, value jsonb, updated_by, updated_at)
+  -- e.g. active_llm, max_upload_mb, max_pages, maintenance_mode
+
+admin_audit_log(id bigserial PK, admin_id → auth.users, action, target_type, target_id,
+                details jsonb, created_at)
 ```
 
-Users may only read their own `documents` / `analyses` (check `user_id` on every query).
+**Row Level Security (RLS) on every table:**
+- Users: read/write only their own `documents`, `analyses`, `extracted_fields`, `chat_messages`, own `profiles` row (cannot change their own `role` or `is_blocked`).
+- Admins (`profiles.role = 'admin'`, via a `is_admin()` SQL function): read everything, update roles, block users, correct fields, manage demo documents and settings.
+- Public: read `documents` where `source = 'demo' AND is_public`, and `experiment_results`.
+- The backend uses the service-role/secret key and must still check ownership and role itself.
+
+**Storage buckets:** `user-uploads` (private, path `<user_id>/<document_id>.pdf`), `demo-documents` (public read, admin write), `reports` (private).
+
+**First admin:** created by running an SQL update on `profiles.role` for the author's account (documented in README; never hardcoded).
 
 ---
 
-## 11. Authentication
+## 11. Authentication (Supabase Auth)
 
-- **Email + password:** bcrypt hash (`passlib[bcrypt]` or `bcrypt`). Minimum 8 characters.
-- **Google Sign-In:** frontend uses Google Identity Services (`@react-oauth/google`) to get an ID token → `POST /auth/google` → backend verifies with `google.oauth2.id_token.verify_oauth2_token` against `GOOGLE_CLIENT_ID` → find or create user → return JWT.
-- **JWT:** HS256, signed with `JWT_SECRET`, expiry 24 h, sent as `Authorization: Bearer <token>`.
-- **Forgot password (Brevo):**
-  1. `POST /auth/forgot-password {email}` → if the user exists, create a 6-digit OTP (`secrets` module), store **only its hash**, expiry 10 min, send via Brevo. Always respond: *"If this email is registered, a code has been sent."*
-  2. `POST /auth/verify-otp {email, otp}` → max 5 attempts, then the OTP is invalid; returns a short-lived reset token.
-  3. `POST /auth/reset-password {reset_token, new_password}` → update hash, mark OTP used.
-  - Limit to 3 OTP requests per email per 15 minutes.
-- Google-only users who use "forgot password" get an email telling them to sign in with Google.
-- Brevo call: `POST https://api.brevo.com/v3/smtp/email` with header `api-key: BREVO_API_KEY`, sender from `BREVO_SENDER_EMAIL` / `BREVO_SENDER_NAME`.
+- **Frontend handles auth with `supabase-js`:** sign up / log in with email + password, "Continue with Google" (`signInWithOAuth`), log out, session refresh.
+- **Forgot password with 6-digit OTP:**
+  1. `resetPasswordForEmail(email)` — Supabase sends the email through **Brevo SMTP**; the "Reset password" email template shows the code `{{ .Token }}`.
+  2. User enters the code → `verifyOtp({ email, token, type: 'recovery' })`.
+  3. User sets a new password → `updateUser({ password })`.
+  - UI always says: *"If this email is registered, a code has been sent."*
+- **Backend (FastAPI):** every protected request sends `Authorization: Bearer <supabase access token>`. `backend/auth.py` verifies the token (Supabase JWKS / JWT secret), loads the user's `profiles` row, rejects blocked users, and provides `require_user` and `require_admin` dependencies.
+- **Google:** enabled in Supabase Auth providers with a Google Cloud OAuth client; redirect URLs = Vercel URL + `http://localhost:5173`.
+- **Brevo:** Supabase → Auth → SMTP settings: host `smtp-relay.brevo.com`, port 587, Brevo SMTP login and SMTP key, verified sender email.
 
 ---
 
 ## 12. API Endpoints (FastAPI)
 
-| Method | Path | Auth | Purpose |
+| Method | Path | Access | Purpose |
 |---|---|---|---|
-| GET | `/health` | no | Health check (used to wake Render) |
-| POST | `/auth/register` | no | Email sign-up |
-| POST | `/auth/login` | no | Email login → JWT |
-| POST | `/auth/google` | no | Google ID token → JWT |
-| POST | `/auth/forgot-password` | no | Send OTP via Brevo |
-| POST | `/auth/verify-otp` | no | Verify OTP → reset token |
-| POST | `/auth/reset-password` | no | Set new password |
-| GET | `/auth/me` | yes | Current user |
-| POST | `/analyze` | yes | Upload PDF → full analysis |
-| GET | `/analyses` | yes | User's history |
-| GET | `/analyses/{id}` | yes | One analysis (own only) |
-| DELETE | `/analyses/{id}` | yes | Delete own analysis |
-| POST | `/compare` | yes | Compare two analyses |
-| GET | `/experiments` | no | Research metrics for the Research page |
-| GET | `/demo-documents` | no | List of sample public documents to try |
+| GET | `/health` | public | Health check (wakes Render) |
+| GET | `/demo-documents` | public | Sample documents for the Demo page |
+| POST | `/demo/{document_id}/analyze` | public (rate-limited) | Analyze a demo document (cached result) |
+| GET | `/experiments` | public | Research metrics for the Research page |
+| POST | `/analyze` | user | Upload PDF → full analysis |
+| GET | `/analyses` | user | Own history (search, pagination) |
+| GET | `/analyses/{id}` | user (own) | One analysis with fields |
+| DELETE | `/analyses/{id}` | user (own) | Delete own analysis + file |
+| POST | `/compare` | user | Compare two own analyses |
+| POST | `/analyses/{id}/chat` | user (own) | Ask the Document (RAG Q&A with page citations) |
+| GET | `/analyses/{id}/chat` | user (own) | Chat history |
+| GET | `/analyses/{id}/report` | user (own) | Download one-page PDF report |
+| POST | `/analyses/{id}/calculate` | user (own) | Cost calculator scenarios |
+| GET | `/admin/stats` | admin | Totals, analyses per day, top red flags, API usage |
+| GET | `/admin/users` | admin | List / search users |
+| PATCH | `/admin/users/{id}` | admin | Change role, block / unblock |
+| GET | `/admin/analyses` | admin | All analyses, filter failed / unverified |
+| PATCH | `/admin/fields/{id}` | admin | Correct an extracted value (Review & Correct) |
+| GET/POST/DELETE | `/admin/demo-documents` | admin | Manage demo library |
+| POST | `/admin/experiments/import` | admin | Load results/metrics CSVs into `experiment_results` |
+| GET/PATCH | `/admin/settings` | admin | App settings (active model, limits, maintenance) |
 
-Errors return `{"detail": "..."}` with proper status codes. CORS allows only `FRONTEND_URL` (and `http://localhost:5173` in development).
+Every admin action writes a row to `admin_audit_log`. Errors return `{"detail": "..."}`. CORS allows only `FRONTEND_URL` and `http://localhost:5173`.
 
 ---
 
 ## 13. Frontend (React)
 
-**Design direction:** clean, modern fintech look. Light theme (optional dark mode), one accent colour (deep teal or indigo), neutral greys, generous white space, rounded-2xl cards, soft shadows, Inter font, subtle Framer Motion transitions, fully mobile responsive, accessible contrast. No clutter.
+**Design direction:** polished modern fintech look (inspired by Groww / CRED, lighter). Light theme + dark mode toggle, one accent colour (deep teal or indigo), neutral greys, generous white space, rounded-2xl cards, soft shadows, Inter font, smooth Framer Motion transitions and skeleton loaders, fully mobile responsive, accessible contrast, toast notifications, empty states with helpful text. Public pages use a top navbar; user and admin areas use a sidebar layout (admin sidebar visually distinct). Route guards: user pages need login; admin pages need `role = 'admin'`.
 
-**Pages:**
-1. **Landing:** hero ("Know what your loan really costs"), how it works in 3 steps, live research stats, call to action.
-2. **Login / Register:** email + password and "Continue with Google".
-3. **Forgot password → Verify OTP → Reset password.**
-4. **Dashboard:** recent analyses, quick upload.
-5. **Upload:** drag-and-drop PDF, privacy notice ("upload only sample or public documents"), animated progress steps (Reading → Finding clauses → Extracting → Checking). Explain that the first request may take up to a minute while the server wakes.
-6. **Results:** total-cost summary card, 12 charge cards (value, page badge, verified tick), red-flag badges, click a card to see the exact source quote.
-7. **Compare:** two analyses side by side, cheaper option highlighted.
-8. **History:** list of past analyses with delete.
-9. **Research:** charts (Recharts) of E1–E5 from `/experiments`: accuracy, F1 and hallucination rate by method; short plain-language findings.
+**Public pages**
+1. **Landing** — hero ("Know what your loan really costs"), how it works in 3 steps, live research stats, CTA.
+2. **Demo** — try sample bank documents without signing up.
+3. **Research** — charts (Recharts) of E1–E5 from `/experiments`: accuracy, F1, hallucination by method; plain-language findings.
+4. **About / How it works** — the 3 methods explained simply.
+5. **Login / Register / Forgot password → Verify OTP → Reset password** — with "Continue with Google".
 
-`VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` come from environment variables. JWT is stored in memory + `localStorage`; on 401 the user is logged out.
+**User pages**
+6. **Dashboard** — recent analyses, total charges found, quick upload.
+7. **Upload & Analyze** — drag-and-drop, privacy notice, animated progress steps (Reading → Finding clauses → Extracting → Checking), note that the server may take a minute to wake.
+8. **Results** — total-cost summary card, 12 charge cards (value, page badge, verified tick), red-flag badges, tap a card to see the exact source quote.
+9. **Ask the Document** — chat about one document; answers cite page numbers.
+10. **Compare** — two analyses side by side, cheaper option highlighted.
+11. **Cost Calculator** — scenarios (late by N months, early closure, cash withdrawal) using extracted charges.
+12. **History** — search, filter, delete.
+13. **Download Report** — one-page PDF summary (button on Results).
+14. **Profile & Settings** — name, avatar, password, dark mode, delete account.
+
+**Admin pages**
+15. **Admin Dashboard** — total users, analyses per day, top red flags, API usage vs free-tier limits.
+16. **User Management** — list, search, block/unblock, change role.
+17. **All Analyses** — view any analysis; filter failed / unverified.
+18. **Review & Correct** — compare AI values with the document text and correct them (human-in-the-loop).
+19. **Demo Document Library** — upload/remove demo documents.
+20. **Research Results Manager** — import experiment results so the Research page updates.
+21. **System Settings** — active LLM (Gemini / Groq), upload limits, maintenance mode.
+
+**Priority:** must-have = 1, 3, 5, 6, 7, 8, 10, 12, 14, 15, 16, 17. Then 9 and 18 (biggest wow), then 2, 4, 11, 13, 19, 20, 21.
 
 ---
 
@@ -328,87 +381,110 @@ Errors return `{"detail": "..."}` with proper status codes. CORS allows only `FR
 
 `.env.example` (backend / research):
 ```
-DATABASE_URL=            # Neon connection string (sslmode=require)
+# Supabase (values from the dashboard: Project Settings → API / Connect)
+SUPABASE_URL=
+SUPABASE_ANON_KEY=            # publishable key
+SUPABASE_SERVICE_ROLE_KEY=    # secret key — backend/research only
+SUPABASE_JWT_SECRET=          # only if verifying with the legacy JWT secret
+DATABASE_URL=                 # Supabase Postgres connection string (dashboard → Connect)
+
 GEMINI_API_KEY=
-GEMINI_MODEL=            # e.g. a current Gemini Flash model name
+GEMINI_MODEL=
 GEMINI_EMBED_MODEL=
 GROQ_API_KEY=
 GROQ_MODEL=
-OLLAMA_MODEL=qwen2.5:7b    # optional, only if Ollama is installed
+OLLAMA_MODEL=qwen2.5:7b       # optional, only if Ollama is installed
 LLM_DELAY_SECONDS=4
-JWT_SECRET=
-GOOGLE_CLIENT_ID=
-BREVO_API_KEY=
-BREVO_SENDER_EMAIL=
-BREVO_SENDER_NAME=Hidden Charges Detector
+
 FRONTEND_URL=
+APP_ENV=local                 # local | production
 ```
 Frontend (`frontend/.env.example`):
 ```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
 VITE_API_URL=
-VITE_GOOGLE_CLIENT_ID=
 ```
+Brevo SMTP credentials and Google OAuth client secret are entered in the **Supabase dashboard**, not in code.
 
 ---
 
 ## 15. Commands
 
 ```bash
-# setup
-python -m venv .venv && .venv\Scripts\activate        # Windows
+# Python environment (Windows)
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 
-# research pipeline
+# Supabase CLI (no Docker needed for these)
+npx supabase init                 # once, creates supabase/ folder
+npx supabase migration new <name> # create a migration file
+
+# Push schema to the cloud project
+npx supabase link --project-ref <ref>
+npx supabase db push
+
+# Research pipeline
 python -m src.extract_text
 python -m src.generate_synthetic --n 60
 python -m src.run_experiments --experiment E1
 python -m src.evaluate --run-id <run_id>
 
-# backend
+# Backend
 uvicorn backend.main:app --reload --port 8000
 
-# frontend
+# Frontend
 cd frontend && npm install && npm run dev
 ```
+
+**Viewing data:** Supabase dashboard → Table Editor. Optional local Docker stack (only if the author asks later): `npx supabase start` gives Studio at `http://localhost:54323` and Postgres at `127.0.0.1:54322`.
 
 ---
 
 ## 16. Deployment
 
-- **Neon:** create project → enable `vector` extension → copy connection string to `DATABASE_URL`.
-- **Render (backend):** web service from GitHub, root = repo, build `pip install -r requirements.txt`, start `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, add all env vars. Keep the deployed backend light: **no sentence-transformers / torch / Ollama in production**, use Gemini embeddings.
-- **Vercel (frontend):** import repo, root directory `frontend`, framework Vite, add `VITE_*` env vars, add SPA rewrite in `vercel.json`.
-- **Google Cloud Console:** OAuth client (Web) with authorised JavaScript origins = Vercel URL + `http://localhost:5173`.
-- **Brevo:** verify sender email, create API key.
+- **Supabase (cloud):** create project (Mumbai region) → `supabase link` → `supabase db push` → create Storage buckets → enable Google provider → set Brevo SMTP → edit the "Reset password" email template to show `{{ .Token }}` → set Site URL / redirect URLs to the Vercel domain.
+- **Render (backend):** web service from GitHub; build `pip install -r requirements.txt`; start `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; add env vars. Keep it light: **no sentence-transformers / torch / Ollama in production**, use Gemini embeddings.
+- **Vercel (frontend):** root directory `frontend`, framework Vite, `VITE_*` env vars, SPA rewrite in `vercel.json`.
+- **Before any demo:** open the Supabase dashboard (resume if paused) and open the backend `/health` URL to wake Render.
 
 ---
 
 ## 17. Coding Conventions
 
-- Python: type hints, small functions, docstrings in plain English, `logging` instead of `print` in backend code.
-- One source of truth: field definitions in `src/fields.py`, settings in `src/config.py`.
-- Research code and backend share `src/` — do not duplicate pipeline logic in `backend/`.
-- Every experiment is reproducible from its config (fixed random seed = 42).
-- Frontend: functional components, hooks, Tailwind utility classes, reusable components in `components/`.
-- Commit messages: `feat:`, `fix:`, `exp:`, `docs:`, `refactor:`.
+- Python: type hints, small functions, plain-English docstrings, `logging` in backend code.
+- One source of truth: fields in `src/fields.py`, settings in `src/config.py`, schema in `supabase/migrations/`.
+- Research code and backend share `src/` — no duplicated pipeline logic in `backend/`.
+- Experiments are reproducible from their config (seed 42).
+- Frontend: functional components, hooks, Tailwind utilities, reusable components, layouts per area, route guards.
+- Commit messages: `feat:`, `fix:`, `exp:`, `data:`, `docs:`, `refactor:`.
 
 ---
 
 ## 18. Progress Checklist
 
-- [ ] Accounts: GitHub, Neon, Render, Vercel, Google AI Studio, Groq, Brevo, Google Cloud OAuth
-- [ ] Repo skeleton + `.env.example`
-- [ ] Real PDFs collected + `sources.csv`
-- [ ] Text extraction
-- [ ] Real ground truth labelled
+**Setup**
+- [x] Repo skeleton, CLAUDE.md, `.gitignore`
+- [x] 30 real PDFs + `sources.csv` + answer-key template
+- [x] `.venv` + requirements, `.env`
+- [ ] Supabase cloud project created (Mumbai); keys in `.env`
+- [ ] (Optional, later) local Supabase via Docker
+
+**Research (Module 2)**
+- [x] `config.py`, `fields.py`, text extraction
+- [ ] Draft answer key → verified by author
 - [ ] Synthetic documents + ground truth
-- [ ] Method 1: Regex baseline
-- [ ] Method 2: Plain prompting
-- [ ] Method 3: RAG with pgvector
+- [ ] Method 1: Regex · Method 2: Prompting · Method 3: RAG with pgvector
 - [ ] Evaluation + E1–E3 (E4, E5 optional)
-- [ ] Backend: auth (email, Google, OTP via Brevo)
-- [ ] Backend: analyze, history, compare, experiments
-- [ ] Frontend: all pages
-- [ ] Deployed: Neon + Render + Vercel
+
+**Website**
+- [ ] Supabase migrations (schema, RLS, triggers, buckets) + seed
+- [ ] Auth: email, Google, OTP reset via Brevo
+- [ ] Backend: analyze, history, compare, chat, report, admin endpoints
+- [ ] Frontend: public → user → admin pages
+- [ ] Deployed: Supabase + Render + Vercel
+
+**Documentation (last)**
 - [ ] README with live links and results
 - [ ] IEEE paper, report, presentation
