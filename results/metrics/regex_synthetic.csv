@@ -1,0 +1,14 @@
+run_id,dataset,scope,docs,cells,accuracy,precision,recall,f1,hallucination_rate,avg_latency_s
+regex_synthetic,synthetic,annual_fee,,55,0.9636,1.0,0.913,0.9545,0.0,
+regex_synthetic,synthetic,interest_rate,,55,0.4182,0.375,0.3191,0.3448,0.025,
+regex_synthetic,synthetic,processing_fee,,55,0.7455,1.0,0.4815,0.65,0.0,
+regex_synthetic,synthetic,late_payment_fee,,55,0.6727,0.95,0.5135,0.6667,0.0,
+regex_synthetic,synthetic,penal_charges,,55,0.8182,0.7742,0.7059,0.7385,0.0,
+regex_synthetic,synthetic,interest_free_period,,55,1.0,1.0,1.0,1.0,0.0,
+regex_synthetic,synthetic,foreclosure_charge,,55,0.8364,0.9,0.72,0.8,0.1,
+regex_synthetic,synthetic,cash_advance_fee,,55,0.6,0.0,0.0,0.0,0.1364,
+regex_synthetic,synthetic,overlimit_fee,,55,0.5818,0.0,0.0,0.0,0.0,
+regex_synthetic,synthetic,forex_markup,,55,0.9455,1.0,0.8636,0.9268,0.0,
+regex_synthetic,synthetic,bounce_charge,,55,0.8545,0.9767,0.84,0.9032,0.0,
+regex_synthetic,synthetic,effective_apr,,55,0.8182,1.0,0.5833,0.7368,0.0,
+regex_synthetic,synthetic,ALL,55,660,0.7712,0.7188,0.5815,0.6429,0.0208,0.0016

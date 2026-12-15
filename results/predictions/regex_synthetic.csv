@@ -1,0 +1,661 @@
+doc_id,field,value,page,quote,latency_s
+S001,annual_fee,Rs. 750,1,Joining Fee | Rs. 750,0.0009
+S001,interest_rate,2.99% per month,1,Finance Charges | 2.99% per month,0.0009
+S001,processing_fee,NOT_PRESENT,,,0.0009
+S001,late_payment_fee,NOT_PRESENT,,,0.0009
+S001,penal_charges,Rs. 700,1,Penalty | Rs. 700,0.0009
+S001,interest_free_period,18 to 55 days,2,INTEREST-FREE PERIOD The interest-free credit period can range from 18 to 55 days,0.0009
+S001,foreclosure_charge,NOT_PRESENT,,,0.0009
+S001,cash_advance_fee,2.5%,1,Cash Withdrawal Fee | 2.5%,0.0009
+S001,overlimit_fee,Rs. 550,1,"over-limit amount, subject to a minimum of Rs. 550",0.0009
+S001,forex_markup,2.49%,1,Markup | 2.49%,0.0009
+S001,bounce_charge,Rs. 350,1,Bounce Penalty | Rs. 350,0.0009
+S001,effective_apr,NOT_PRESENT,,,0.0009
+S002,annual_fee,NOT_PRESENT,,,0.0008
+S002,interest_rate,NOT_PRESENT,,,0.0008
+S002,processing_fee,NOT_PRESENT,,,0.0008
+S002,late_payment_fee,NOT_PRESENT,,,0.0008
+S002,penal_charges,18% per annum,2,Penalty | 18% per annum,0.0008
+S002,interest_free_period,NOT_PRESENT,,,0.0008
+S002,foreclosure_charge,5%,2,Foreclosure | 5%,0.0008
+S002,cash_advance_fee,NOT_PRESENT,,,0.0008
+S002,overlimit_fee,NOT_PRESENT,,,0.0008
+S002,forex_markup,NOT_PRESENT,,,0.0008
+S002,bounce_charge,Rs. 500,2,Dishonour or Return | Rs. 500,0.0008
+S002,effective_apr,NOT_PRESENT,,,0.0008
+S003,annual_fee,"₹2,500",1,"membership fee for the primary card, and for this, you will be billed an upfront joining fee of ₹2,500",0.0014
+S003,interest_rate,3.49% per month,2,finance charges. The applicable interest rate for revolving credit and cash advances is calculated as 3.49% per month,0.0014
+S003,processing_fee,NOT_PRESENT,,,0.0014
+S003,late_payment_fee,"₹1,100,",2,"late payment fee of ₹1,100,",0.0014
+S003,penal_charges,1.5% per month,3,penal interest / penal charges calculated at 1.5% per month,0.0014
+S003,interest_free_period,18 to 55 days,2,"interest-free period, which ranges dynamically from 18 to 55 days",0.0014
+S003,foreclosure_charge,NOT_PRESENT,,,0.0014
+S003,cash_advance_fee,3.49%,2,cash advances is calculated as 3.49%,0.0014
+S003,overlimit_fee,2.5%,2,over-limit fee amounting to 2.5%,0.0014
+S003,forex_markup,3.49%,3,foreign currency markup of 3.49%,0.0014
+S003,bounce_charge,₹500,3,"dishonored or bounced due to insufficient funds or any other reason attributable to you, a cheque / ECS / NACH bounce charge of ₹500",0.0014
+S003,effective_apr,50.93%,3,APR) if stated of 50.93%,0.0014
+S004,annual_fee,NOT_PRESENT,,,0.0023
+S004,interest_rate,21.5% per annum,2,interest rate stands at 21.5% per annum,0.0023
+S004,processing_fee,1%,2,processing fee which is calculated strictly as 1%,0.0023
+S004,late_payment_fee,₹750,3,late payment fee of ₹750,0.0023
+S004,penal_charges,₹750,3,penalty designated as a late payment fee of ₹750,0.0023
+S004,interest_free_period,NOT_PRESENT,,,0.0023
+S004,foreclosure_charge,4%,4,foreclosure / prepayment charge set at precisely 4%,0.0023
+S004,cash_advance_fee,NOT_PRESENT,,,0.0023
+S004,overlimit_fee,NOT_PRESENT,,,0.0023
+S004,forex_markup,NOT_PRESENT,,,0.0023
+S004,bounce_charge,₹550,3,"dishonor, the Borrower shall be liable to pay a dishonor levy amounting to ₹550",0.0023
+S004,effective_apr,23.30%,2,APR) if stated is computed to be 23.30%,0.0023
+S005,annual_fee,INR 750,1,Annual Membership Fee: INR 750,0.0013
+S005,interest_rate,3.85% per month,1,Finance Charges: 3.85% per month,0.0013
+S005,processing_fee,NOT_PRESENT,,,0.0013
+S005,late_payment_fee,"INR 1,300",1,"Late Payment Surcharge for Delayed Minimum Dues: INR 1,300",0.0013
+S005,penal_charges,NOT_PRESENT,,,0.0013
+S005,interest_free_period,18 to 48 days,1,Grace Period for Interest-Free Transactions: 18 to 48 days,0.0013
+S005,foreclosure_charge,NOT_PRESENT,,,0.0013
+S005,cash_advance_fee,3.85%,1,Cash Advance Finance Charges: 3.85%,0.0013
+S005,overlimit_fee,INR 650,1,"over-limit amount, subject to a minimum of INR 650",0.0013
+S005,forex_markup,2.49%,1,Markup on Foreign Exchange: 2.49%,0.0013
+S005,bounce_charge,NOT_PRESENT,,,0.0013
+S005,effective_apr,57.35%,1,APR) if stated is 57.35%,0.0013
+S006,annual_fee,NOT_PRESENT,,,0.0012
+S006,interest_rate,11.25% per annum,1,Interest Rate (Monthly and Annual): 11.25% per annum,0.0012
+S006,processing_fee,2.5%,1,Processing Charge: 2.5%,0.0012
+S006,late_payment_fee,NOT_PRESENT,,,0.0012
+S006,penal_charges,12% per annum,1,Penalty Charge: 12% per annum,0.0012
+S006,interest_free_period,NOT_PRESENT,,,0.0012
+S006,foreclosure_charge,4%,1,Foreclosure or Prepayment Charge: 4%,0.0012
+S006,cash_advance_fee,NOT_PRESENT,,,0.0012
+S006,overlimit_fee,NOT_PRESENT,,,0.0012
+S006,forex_markup,NOT_PRESENT,,,0.0012
+S006,bounce_charge,Rs. 450,1,Bounced Payment Instrument Charge: Rs. 450,0.0012
+S006,effective_apr,NOT_PRESENT,,,0.0012
+S007,annual_fee,"Rs. 499,",1,"Membership Fees: Primary card issuance and annual renewal require payment of Rs. 499,",0.0016
+S007,interest_rate,3.49% per month,1,finance charges apply at the rate of 3.49% per month,0.0016
+S007,processing_fee,NOT_PRESENT,,,0.0016
+S007,late_payment_fee,NOT_PRESENT,,,0.0016
+S007,penal_charges,1% per month,1,"Penalties: Failure to maintain regular payments on outstanding dues attracts penal measures, specifically 1% per month",0.0016
+S007,interest_free_period,NOT_PRESENT,,,0.0016
+S007,foreclosure_charge,NOT_PRESENT,,,0.0016
+S007,cash_advance_fee,NOT_PRESENT,,,0.0016
+S007,overlimit_fee,2.5%,1,Over-Limit Incidents: Exceeding your assigned credit limit incurs an over-limit charge amounting to 2.5%,0.0016
+S007,forex_markup,NOT_PRESENT,,,0.0016
+S007,bounce_charge,NOT_PRESENT,,,0.0016
+S007,effective_apr,NOT_PRESENT,,,0.0016
+S008,annual_fee,NOT_PRESENT,,,0.0017
+S008,interest_rate,11.25% per annum,2,Interest Rate: 11.25% per annum,0.0017
+S008,processing_fee,NOT_PRESENT,,,0.0017
+S008,late_payment_fee,NOT_PRESENT,,,0.0017
+S008,penal_charges,NOT_PRESENT,,,0.0017
+S008,interest_free_period,NOT_PRESENT,,,0.0017
+S008,foreclosure_charge,NOT_PRESENT,,,0.0017
+S008,cash_advance_fee,NOT_PRESENT,,,0.0017
+S008,overlimit_fee,NOT_PRESENT,,,0.0017
+S008,forex_markup,NOT_PRESENT,,,0.0017
+S008,bounce_charge,NOT_PRESENT,,,0.0017
+S008,effective_apr,NOT_PRESENT,,,0.0017
+S009,annual_fee,"Rs. 2,500",1,"Membership Fee | Rs. 2,500",0.001
+S009,interest_rate,2.99% per month,1,Finance Charge | 2.99% per month,0.001
+S009,processing_fee,NOT_PRESENT,,,0.001
+S009,late_payment_fee,NOT_PRESENT,,,0.001
+S009,penal_charges,"Rs. 1,200",1,"Penalty | Rs. 1,200",0.001
+S009,interest_free_period,18 to 55 days,1,Grace Period for Repayment | 18 to 55 days,0.001
+S009,foreclosure_charge,NOT_PRESENT,,,0.001
+S009,cash_advance_fee,2.5%,1,Cash Withdrawal Charge | 2.5%,0.001
+S009,overlimit_fee,Rs. 550,1,"over-limit amount, subject to a minimum of Rs. 550",0.001
+S009,forex_markup,1.99%,1,Markup | 1.99%,0.001
+S009,bounce_charge,Rs. 590,1,Dishonour Fee | Rs. 590,0.001
+S009,effective_apr,NOT_PRESENT,,,0.001
+S010,annual_fee,NOT_PRESENT,,,0.002
+S010,interest_rate,14.5% per annum,1,Interest Rate Details: 14.5% per annum,0.002
+S010,processing_fee,2.5%,2,Processing fee | 2.5%,0.002
+S010,late_payment_fee,Rs. 300,2,Late payment fee | Rs. 300,0.002
+S010,penal_charges,30% per annum,2,Penal interest / penal charges | 30% per annum,0.002
+S010,interest_free_period,NOT_PRESENT,,,0.002
+S010,foreclosure_charge,3%,2,Foreclosure / prepayment charge | 3%,0.002
+S010,cash_advance_fee,NOT_PRESENT,,,0.002
+S010,overlimit_fee,NOT_PRESENT,,,0.002
+S010,forex_markup,NOT_PRESENT,,,0.002
+S010,bounce_charge,Rs. 550,2,bounce charge | Rs. 550,0.002
+S010,effective_apr,NOT_PRESENT,,,0.002
+S011,annual_fee,"₹2,500,",1,"joining fee of ₹2,500,",0.0028
+S011,interest_rate,free,2,"finance charges, which is formally structured as an interest-free",0.0028
+S011,processing_fee,NOT_PRESENT,,,0.0028
+S011,late_payment_fee,"₹1,200",2,"late payment fee of ₹1,200",0.0028
+S011,penal_charges,0.5% per month,2,penal interest charge levied at the rate of 0.5% per month,0.0028
+S011,interest_free_period,18 to 48 days,2,interest-free period ranging from 18 to 48 days,0.0028
+S011,foreclosure_charge,NOT_PRESENT,,,0.0028
+S011,cash_advance_fee,free,2,cash advance limit. Cash withdrawals are considered high-risk transactions and do not qualify for any interest-free,0.0028
+S011,overlimit_fee,2.5%,2,over-limit fee of 2.5%,0.0028
+S011,forex_markup,1.99%,3,foreign currency markup of 1.99%,0.0028
+S011,bounce_charge,₹500,3,"dishonour penalty is automatically triggered. For every such failure, a cheque / ECS / NACH bounce charge of ₹500",0.0028
+S011,effective_apr,NOT_PRESENT,,,0.0028
+S012,annual_fee,NOT_PRESENT,,,0.0014
+S012,interest_rate,NOT_PRESENT,,,0.0014
+S012,processing_fee,NOT_PRESENT,,,0.0014
+S012,late_payment_fee,NOT_PRESENT,,,0.0014
+S012,penal_charges,NOT_PRESENT,,,0.0014
+S012,interest_free_period,NOT_PRESENT,,,0.0014
+S012,foreclosure_charge,NOT_PRESENT,,,0.0014
+S012,cash_advance_fee,NOT_PRESENT,,,0.0014
+S012,overlimit_fee,NOT_PRESENT,,,0.0014
+S012,forex_markup,NOT_PRESENT,,,0.0014
+S012,bounce_charge,Rs. 550,1,dishonour recovery levy amounting to Rs. 550,0.0014
+S012,effective_apr,11.59%,1,APR) if stated for this facility is calculated at 11.59%,0.0014
+S013,annual_fee,"INR 4,999",1,"Membership Fee: INR 4,999",0.0006
+S013,interest_rate,2.99% per month,1,Finance Charges for Revolving Credit: 2.99% per month,0.0006
+S013,processing_fee,NOT_PRESENT,,,0.0006
+S013,late_payment_fee,NOT_PRESENT,,,0.0006
+S013,penal_charges,NOT_PRESENT,,,0.0006
+S013,interest_free_period,18 to 50 days,1,INTEREST-FREE GRACE PERIOD The interest-free period depends on the billing cycle. It ranges from 18 to 50 days,0.0006
+S013,foreclosure_charge,"Rs. 3,000",2,"part payment of Rs. 3,000",0.0006
+S013,cash_advance_fee,3%,1,Cash Withdrawal Charge: 3%,0.0006
+S013,overlimit_fee,INR 600,1,"over-limit amount, subject to a minimum of INR 600",0.0006
+S013,forex_markup,NOT_PRESENT,,,0.0006
+S013,bounce_charge,INR 350,1,Bounce: INR 350,0.0006
+S013,effective_apr,NOT_PRESENT,,,0.0006
+S014,annual_fee,NOT_PRESENT,,,0.0011
+S014,interest_rate,12.99% per annum,1,Interest rate: 12.99% per annum,0.0011
+S014,processing_fee,1.5%,1,Processing fee: 1.5%,0.0011
+S014,late_payment_fee,NOT_PRESENT,,,0.0011
+S014,penal_charges,18% per annum,1,Penal interest / penal charges: 18% per annum,0.0011
+S014,interest_free_period,NOT_PRESENT,,,0.0011
+S014,foreclosure_charge,2%,1,Foreclosure / prepayment charge: 2%,0.0011
+S014,cash_advance_fee,NOT_PRESENT,,,0.0011
+S014,overlimit_fee,NOT_PRESENT,,,0.0011
+S014,forex_markup,NOT_PRESENT,,,0.0011
+S014,bounce_charge,₹500,1,bounce charge: ₹500,0.0011
+S014,effective_apr,NOT_PRESENT,,,0.0011
+S015,annual_fee,₹999,1,Annual Membership Fee: ₹999,0.0008
+S015,interest_rate,3.75% per month,1,Finance Charges: 3.75% per month,0.0008
+S015,processing_fee,NOT_PRESENT,,,0.0008
+S015,late_payment_fee,NOT_PRESENT,,,0.0008
+S015,penal_charges,NOT_PRESENT,,,0.0008
+S015,interest_free_period,NOT_PRESENT,,,0.0008
+S015,foreclosure_charge,NOT_PRESENT,,,0.0008
+S015,cash_advance_fee,NOT_PRESENT,,,0.0008
+S015,overlimit_fee,NOT_PRESENT,,,0.0008
+S015,forex_markup,NOT_PRESENT,,,0.0008
+S015,bounce_charge,NOT_PRESENT,,,0.0008
+S015,effective_apr,NOT_PRESENT,,,0.0008
+S016,annual_fee,NOT_PRESENT,,,0.0012
+S016,interest_rate,NOT_PRESENT,,,0.0012
+S016,processing_fee,NOT_PRESENT,,,0.0012
+S016,late_payment_fee,NOT_PRESENT,,,0.0012
+S016,penal_charges,NOT_PRESENT,,,0.0012
+S016,interest_free_period,NOT_PRESENT,,,0.0012
+S016,foreclosure_charge,NOT_PRESENT,,,0.0012
+S016,cash_advance_fee,NOT_PRESENT,,,0.0012
+S016,overlimit_fee,NOT_PRESENT,,,0.0012
+S016,forex_markup,NOT_PRESENT,,,0.0012
+S016,bounce_charge,NOT_PRESENT,,,0.0012
+S016,effective_apr,NOT_PRESENT,,,0.0012
+S017,annual_fee,INR 999,1,Membership Fee | INR 999,0.0008
+S017,interest_rate,3.75% per month,1,Finance Charges | 3.75% per month,0.0008
+S017,processing_fee,NOT_PRESENT,,,0.0008
+S017,late_payment_fee,NOT_PRESENT,,,0.0008
+S017,penal_charges,NOT_PRESENT,,,0.0008
+S017,interest_free_period,18 to 50 days,1,Grace Period for Credit | 18 to 50 days,0.0008
+S017,foreclosure_charge,NOT_PRESENT,,,0.0008
+S017,cash_advance_fee,3%,1,Cash Withdrawal Charge | 3%,0.0008
+S017,overlimit_fee,INR 650,1,"over-limit amount, subject to a minimum of INR 650",0.0008
+S017,forex_markup,3.49%,1,Markup | 3.49%,0.0008
+S017,bounce_charge,INR 590,1,Dishonour Fee | INR 590,0.0008
+S017,effective_apr,NOT_PRESENT,,,0.0008
+S018,annual_fee,NOT_PRESENT,,,0.0011
+S018,interest_rate,NOT_PRESENT,,,0.0011
+S018,processing_fee,NOT_PRESENT,,,0.0011
+S018,late_payment_fee,NOT_PRESENT,,,0.0011
+S018,penal_charges,24% per annum,1,Penalty Assessment | 24% per annum,0.0011
+S018,interest_free_period,NOT_PRESENT,,,0.0011
+S018,foreclosure_charge,NOT_PRESENT,,,0.0011
+S018,cash_advance_fee,NOT_PRESENT,,,0.0011
+S018,overlimit_fee,NOT_PRESENT,,,0.0011
+S018,forex_markup,NOT_PRESENT,,,0.0011
+S018,bounce_charge,INR 450,1,Payment Return Fine | INR 450,0.0011
+S018,effective_apr,NOT_PRESENT,,,0.0011
+S019,annual_fee,"Rs. 1,499",2,"joining fee of ""Rs. 1,499",0.0022
+S019,interest_rate,2.5% per month,3,"interest rate (monthly and annual) for the revolving credit facility on your Aurora Prime Credit Card is ""2.5% per month",0.0022
+S019,processing_fee,NOT_PRESENT,,,0.0022
+S019,late_payment_fee,"Rs. 1,200",2,"late payment fee of ""Rs. 1,200",0.0022
+S019,penal_charges,NOT_PRESENT,,,0.0022
+S019,interest_free_period,18 to 55 days,2,interest-free grace period applicable to retail purchases made using your Aurora Prime Credit Card spans from 18 to 55 days,0.0022
+S019,foreclosure_charge,NOT_PRESENT,,,0.0022
+S019,cash_advance_fee,3%,2,"cash advance fee of ""3%",0.0022
+S019,overlimit_fee,2.5%,2,"over-limit fee of ""2.5%",0.0022
+S019,forex_markup,1.99%,2,"foreign currency markup of ""1.99%",0.0022
+S019,bounce_charge,Rs. 350,2,"bounce charge of ""Rs. 350",0.0022
+S019,effective_apr,NOT_PRESENT,,,0.0022
+S020,annual_fee,NOT_PRESENT,,,0.0013
+S020,interest_rate,30% per annum,2,interest charge calculated at the rate of 30% per annum,0.0013
+S020,processing_fee,NOT_PRESENT,,,0.0013
+S020,late_payment_fee,NOT_PRESENT,,,0.0013
+S020,penal_charges,30% per annum,2,penal consequences. The bank shall levy a severe penal interest charge calculated at the rate of 30% per annum,0.0013
+S020,interest_free_period,NOT_PRESENT,,,0.0013
+S020,foreclosure_charge,4%,2,foreclose the account subject to a mandatory lock-in period and upon payment of a foreclosure fee amounting strictly to 4%,0.0013
+S020,cash_advance_fee,NOT_PRESENT,,,0.0013
+S020,overlimit_fee,NOT_PRESENT,,,0.0013
+S020,forex_markup,NOT_PRESENT,,,0.0013
+S020,bounce_charge,Rs. 550,2,"dishonour of the electronic clearing service, standing instruction, or post-dated cheque instrument, the borrower shall incur a direct instrument dishonour liability billed as Rs. 550",0.0013
+S020,effective_apr,17.20%,1,APR) if stated for this loan facility is 17.20%,0.0013
+S022,annual_fee,NOT_PRESENT,,,0.0027
+S022,interest_rate,NOT_PRESENT,,,0.0027
+S022,processing_fee,1%,2,processing charge: 1%,0.0027
+S022,late_payment_fee,NOT_PRESENT,,,0.0027
+S022,penal_charges,18% per annum,2,penal charge: 18% per annum,0.0027
+S022,interest_free_period,NOT_PRESENT,,,0.0027
+S022,foreclosure_charge,5%,2,prepayment fee: 5%,0.0027
+S022,cash_advance_fee,NOT_PRESENT,,,0.0027
+S022,overlimit_fee,NOT_PRESENT,,,0.0027
+S022,forex_markup,NOT_PRESENT,,,0.0027
+S022,bounce_charge,Rs. 500,2,dishonour presentation penalty: Rs. 500,0.0027
+S022,effective_apr,NOT_PRESENT,,,0.0027
+S023,annual_fee,NOT_PRESENT,,,0.0016
+S023,interest_rate,NOT_PRESENT,,,0.0016
+S023,processing_fee,NOT_PRESENT,,,0.0016
+S023,late_payment_fee,"INR 1,300",2,"Late payment fee: INR 1,300",0.0016
+S023,penal_charges,NOT_PRESENT,,,0.0016
+S023,interest_free_period,NOT_PRESENT,,,0.0016
+S023,foreclosure_charge,NOT_PRESENT,,,0.0016
+S023,cash_advance_fee,3%,2,"Cash Advances The cardholder may use the card to withdraw cash from ATMs globally, subject to available cash limits. Each cash withdrawal incurs the following fee: Cash advance fee: 3%",0.0016
+S023,overlimit_fee,3%,1,"over-limit situation, the following charge applies: Over-limit fee: 3%",0.0016
+S023,forex_markup,2.49%,2,markup is applied: Foreign currency markup: 2.49%,0.0016
+S023,bounce_charge,INR 350,2,"dishonored or bounces due to insufficient funds or any other reason, the following charge is levied: Cheque / ECS / NACH bounce charge: INR 350",0.0016
+S023,effective_apr,NOT_PRESENT,,,0.0016
+S024,annual_fee,NOT_PRESENT,,,0.0018
+S024,interest_rate,NOT_PRESENT,,,0.0018
+S024,processing_fee,NOT_PRESENT,,,0.0018
+S024,late_payment_fee,NOT_PRESENT,,,0.0018
+S024,penal_charges,NOT_PRESENT,,,0.0018
+S024,interest_free_period,NOT_PRESENT,,,0.0018
+S024,foreclosure_charge,NOT_PRESENT,,,0.0018
+S024,cash_advance_fee,NOT_PRESENT,,,0.0018
+S024,overlimit_fee,NOT_PRESENT,,,0.0018
+S024,forex_markup,NOT_PRESENT,,,0.0018
+S024,bounce_charge,4%,2,bounced instalment Loan closure before completion tenure: 4%,0.0018
+S024,effective_apr,NOT_PRESENT,,,0.0018
+S025,annual_fee,"INR 1,499",1,"Joining Fee | INR 1,499",0.0011
+S025,interest_rate,3.85% per month,1,Finance Charges | 3.85% per month,0.0011
+S025,processing_fee,NOT_PRESENT,,,0.0011
+S025,late_payment_fee,"INR 1,200",1,"Late Payment Surcharge | INR 1,200",0.0011
+S025,penal_charges,NOT_PRESENT,,,0.0011
+S025,interest_free_period,18 to 45 days,1,Grace Period | 18 to 45 days,0.0011
+S025,foreclosure_charge,NOT_PRESENT,,,0.0011
+S025,cash_advance_fee,3.85%,1,Cash Withdrawal Finance Charges | 3.85%,0.0011
+S025,overlimit_fee,INR 650,1,"over-limit amount, subject to a minimum of INR 650",0.0011
+S025,forex_markup,2.49%,1,Markup | 2.49%,0.0011
+S025,bounce_charge,INR 500,1,Bounce Recovery Charge | INR 500,0.0011
+S025,effective_apr,NOT_PRESENT,,,0.0011
+S026,annual_fee,NOT_PRESENT,,,0.0021
+S026,interest_rate,18.75% per annum,2,Interest Rate Applied | 18.75% per annum,0.0021
+S026,processing_fee,NOT_PRESENT,,,0.0021
+S026,late_payment_fee,NOT_PRESENT,,,0.0021
+S026,penal_charges,NOT_PRESENT,,,0.0021
+S026,interest_free_period,NOT_PRESENT,,,0.0021
+S026,foreclosure_charge,4%,2,Prepayment Charge | 4%,0.0021
+S026,cash_advance_fee,NOT_PRESENT,,,0.0021
+S026,overlimit_fee,NOT_PRESENT,,,0.0021
+S026,forex_markup,NOT_PRESENT,,,0.0021
+S026,bounce_charge,₹500,2,Dishonour Fee | ₹500,0.0021
+S026,effective_apr,NOT_PRESENT,,,0.0021
+S027,annual_fee,"Rs. 999,",1,"joining fee, amounting to Rs. 999,",0.001
+S027,interest_rate,3.6% per month,1,finance charges will be levied on the outstanding balance. The applicable revolving credit finance charge is calculated at the rate of 3.6% per month,0.001
+S027,processing_fee,NOT_PRESENT,,,0.001
+S027,late_payment_fee,"Rs. 1,300",1,"late payment fee of Rs. 1,300",0.001
+S027,penal_charges,NOT_PRESENT,,,0.001
+S027,interest_free_period,20 to 45 days,1,interest-free period ranging from 20 to 45 days,0.001
+S027,foreclosure_charge,NOT_PRESENT,,,0.001
+S027,cash_advance_fee,free,1,"cash advances, and balance transfers from the date of the transaction until full settlement is received by the bank. Furthermore, cardholders are granted an interest-free",0.001
+S027,overlimit_fee,2.5%,1,over-limit fee amounting to 2.5%,0.001
+S027,forex_markup,2.49%,1,foreign currency markup of 2.49%,0.001
+S027,bounce_charge,Rs. 500,1,"dishonoured or returned unpaid due to insufficient funds or any other reason attributable to the customer, a cheque / ECS / NACH bounce charge of Rs. 500",0.001
+S027,effective_apr,52.87%,1,APR) if stated works out to be 52.87%,0.001
+S028,annual_fee,NOT_PRESENT,,,0.0018
+S028,interest_rate,NOT_PRESENT,,,0.0018
+S028,processing_fee,NOT_PRESENT,,,0.0018
+S028,late_payment_fee,NOT_PRESENT,,,0.0018
+S028,penal_charges,12% per annum,1,penal imposition computed at 12% per annum,0.0018
+S028,interest_free_period,NOT_PRESENT,,,0.0018
+S028,foreclosure_charge,NOT_PRESENT,,,0.0018
+S028,cash_advance_fee,NOT_PRESENT,,,0.0018
+S028,overlimit_fee,NOT_PRESENT,,,0.0018
+S028,forex_markup,NOT_PRESENT,,,0.0018
+S028,bounce_charge,INR 500,1,"bounced instalment. Furthermore, any delayed remittance of a monthly instalment beyond the stipulated due date will trigger a compensatory levy designated specifically as INR 500",0.0018
+S028,effective_apr,NOT_PRESENT,,,0.0018
+S029,annual_fee,"₹1,499",1,"Joining Fee: ₹1,499",0.0014
+S029,interest_rate,2.5% per month,1,Interest Rate Charge: 2.5% per month,0.0014
+S029,processing_fee,NOT_PRESENT,,,0.0014
+S029,late_payment_fee,"₹1,200",1,"Late Payment Charge: ₹1,200",0.0014
+S029,penal_charges,NOT_PRESENT,,,0.0014
+S029,interest_free_period,18 to 45 days,1,Interest Free Grace Period: 18 to 45 days,0.0014
+S029,foreclosure_charge,"Rs. 3,000",3,"part payment of Rs. 3,000",0.0014
+S029,cash_advance_fee,2.5%,1,Cash Withdrawal Fee: 2.5%,0.0014
+S029,overlimit_fee,3%,1,Over Limit Charge: 3%,0.0014
+S029,forex_markup,2.49%,1,Foreign Currency Transaction Markup: 2.49%,0.0014
+S029,bounce_charge,₹350,1,Payment Return Or Bounce Charge: ₹350,0.0014
+S029,effective_apr,NOT_PRESENT,,,0.0014
+S030,annual_fee,NOT_PRESENT,,,0.0012
+S030,interest_rate,10.49% per annum,1,Interest rate (monthly and annual): 10.49% per annum,0.0012
+S030,processing_fee,2.5%,1,Processing fee: 2.5%,0.0012
+S030,late_payment_fee,₹750,1,Late payment fee: ₹750,0.0012
+S030,penal_charges,24% per annum,1,Penal interest / penal charges: 24% per annum,0.0012
+S030,interest_free_period,NOT_PRESENT,,,0.0012
+S030,foreclosure_charge,5%,1,Foreclosure / prepayment charge: 5%,0.0012
+S030,cash_advance_fee,NOT_PRESENT,,,0.0012
+S030,overlimit_fee,NOT_PRESENT,,,0.0012
+S030,forex_markup,NOT_PRESENT,,,0.0012
+S030,bounce_charge,₹500,1,bounce charge: ₹500,0.0012
+S030,effective_apr,13.19%,1,APR) if stated: 13.19%,0.0012
+S031,annual_fee,NOT_PRESENT,,,0.0017
+S031,interest_rate,NOT_PRESENT,,,0.0017
+S031,processing_fee,NOT_PRESENT,,,0.0017
+S031,late_payment_fee,NOT_PRESENT,,,0.0017
+S031,penal_charges,NOT_PRESENT,,,0.0017
+S031,interest_free_period,18 to 48 days,2,Grace Period for Repayment: 18 to 48 days,0.0017
+S031,foreclosure_charge,NOT_PRESENT,,,0.0017
+S031,cash_advance_fee,3%,2,Cash Withdrawal Surcharge: 3%,0.0017
+S031,overlimit_fee,NOT_PRESENT,,,0.0017
+S031,forex_markup,NOT_PRESENT,,,0.0017
+S031,bounce_charge,INR 350,3,"dishonoured or bounced due to insufficient funds or any other reason attributable to the customer, a Payment Instrument Return Charge of INR 350",0.0017
+S031,effective_apr,NOT_PRESENT,,,0.0017
+S032,annual_fee,NOT_PRESENT,,,0.0023
+S032,interest_rate,NOT_PRESENT,,,0.0023
+S032,processing_fee,NOT_PRESENT,,,0.0023
+S032,late_payment_fee,NOT_PRESENT,,,0.0023
+S032,penal_charges,NOT_PRESENT,,,0.0023
+S032,interest_free_period,NOT_PRESENT,,,0.0023
+S032,foreclosure_charge,NOT_PRESENT,,,0.0023
+S032,cash_advance_fee,NOT_PRESENT,,,0.0023
+S032,overlimit_fee,NOT_PRESENT,,,0.0023
+S032,forex_markup,NOT_PRESENT,,,0.0023
+S032,bounce_charge,INR 450,2,Dishonour Levy: INR 450,0.0023
+S032,effective_apr,NOT_PRESENT,,,0.0023
+S033,annual_fee,NOT_PRESENT,,,0.0024
+S033,interest_rate,3.75% per month,1,Finance Charge | 3.75% per month,0.0024
+S033,processing_fee,NOT_PRESENT,,,0.0024
+S033,late_payment_fee,NOT_PRESENT,,,0.0024
+S033,penal_charges,NOT_PRESENT,,,0.0024
+S033,interest_free_period,18 to 48 days,1,Grace Period | 18 to 48 days,0.0024
+S033,foreclosure_charge,NOT_PRESENT,,,0.0024
+S033,cash_advance_fee,2.5%,1,Cash Withdrawal Fee | 2.5%,0.0024
+S033,overlimit_fee,₹600,1,"over-limit amount, subject to a minimum of ₹600",0.0024
+S033,forex_markup,NOT_PRESENT,,,0.0024
+S033,bounce_charge,NOT_PRESENT,,,0.0024
+S033,effective_apr,NOT_PRESENT,,,0.0024
+S034,annual_fee,NOT_PRESENT,,,0.0012
+S034,interest_rate,14.5% per annum,1,Interest Rate (Monthly) | 14.5% per annum,0.0012
+S034,processing_fee,2%,1,Processing Fee | 2%,0.0012
+S034,late_payment_fee,NOT_PRESENT,,,0.0012
+S034,penal_charges,24% per annum,1,Penal Charges for Overdue Instalment | 24% per annum,0.0012
+S034,interest_free_period,NOT_PRESENT,,,0.0012
+S034,foreclosure_charge,5%,1,Prepayment Charge | 5%,0.0012
+S034,cash_advance_fee,NOT_PRESENT,,,0.0012
+S034,overlimit_fee,NOT_PRESENT,,,0.0012
+S034,forex_markup,NOT_PRESENT,,,0.0012
+S034,bounce_charge,Rs. 550,1,Bounce Charge | Rs. 550,0.0012
+S034,effective_apr,15.60%,1,APR) | 15.60%,0.0012
+S035,annual_fee,"₹1,499,",1,"Membership Fees: To maintain the privileges associated with this premier product, cardholders are levied an annual / joining fee of ₹1,499,",0.002
+S035,interest_rate,3.85% per month,1,finance charges will apply to all revolving balances and new transactions. The applicable interest rate for revolving credit and cash advances is 3.85% per month,0.002
+S035,processing_fee,NOT_PRESENT,,,0.002
+S035,late_payment_fee,"₹1,200",1,"Late Payment Penalties: Failure to clear at least the minimum amount due by the payment due date invokes punitive measures. In the event of such defaults, a late payment fee of ₹1,200",0.002
+S035,penal_charges,"₹1,200",1,"Penalties: Failure to clear at least the minimum amount due by the payment due date invokes punitive measures. In the event of such defaults, a late payment fee of ₹1,200",0.002
+S035,interest_free_period,20 to 48 days,1,Interest-Free Grace Period: Purchases made using the card enjoy an interest-free period of 20 to 48 days,0.002
+S035,foreclosure_charge,NOT_PRESENT,,,0.002
+S035,cash_advance_fee,3.85%,1,cash advances is 3.85%,0.002
+S035,overlimit_fee,2.5%,2,"over-limit situation occurs due to transactions or charges, an over-limit fee of 2.5%",0.002
+S035,forex_markup,3.49%,2,foreign currency markup of 3.49%,0.002
+S035,bounce_charge,₹350,2,"dishonored, rejected, or returned unpaid due to insufficient funds or any other reason attributable to the cardholder, a cheque / ECS / NACH bounce charge of ₹350",0.002
+S035,effective_apr,NOT_PRESENT,,,0.002
+S036,annual_fee,NOT_PRESENT,,,0.0042
+S036,interest_rate,NOT_PRESENT,,,0.0042
+S036,processing_fee,NOT_PRESENT,,,0.0042
+S036,late_payment_fee,NOT_PRESENT,,,0.0042
+S036,penal_charges,24% per annum,2,"penal consequences. Specifically, the borrower shall incur additional financial liability charged at the rate of 24% per annum",0.0042
+S036,interest_free_period,NOT_PRESENT,,,0.0042
+S036,foreclosure_charge,5%,3,foreclosure charge stipulated precisely as 5%,0.0042
+S036,cash_advance_fee,NOT_PRESENT,,,0.0042
+S036,overlimit_fee,NOT_PRESENT,,,0.0042
+S036,forex_markup,NOT_PRESENT,,,0.0042
+S036,bounce_charge,NOT_PRESENT,,,0.0042
+S036,effective_apr,17.20%,1,"annual percentage rate inclusive of standard mandatory administrative charges and baseline interest accruals, is formally computed and disclosed as 17.20%",0.0042
+S037,annual_fee,"INR 4,999",1,"Membership Fee (First Year and Annual Renewal): INR 4,999",0.001
+S037,interest_rate,3.85% per month,1,Finance Charges (Monthly and Annualised): 3.85% per month,0.001
+S037,processing_fee,NOT_PRESENT,,,0.001
+S037,late_payment_fee,"INR 1,100",1,"Late Payment Charges: INR 1,100",0.001
+S037,penal_charges,0.5% per month,1,Penal Interest): 0.5% per month,0.001
+S037,interest_free_period,18 to 45 days,1,Interest-Free Grace Period: 18 to 45 days,0.001
+S037,foreclosure_charge,NOT_PRESENT,,,0.001
+S037,cash_advance_fee,3%,1,Cash Withdrawal Transaction Fee: 3%,0.001
+S037,overlimit_fee,INR 600,1,"over-limit amount, subject to a minimum of INR 600",0.001
+S037,forex_markup,2.49%,1,Markup: 2.49%,0.001
+S037,bounce_charge,INR 500,1,"Bounce Fee (Cheque, ECS, or NACH Return): INR 500",0.001
+S037,effective_apr,NOT_PRESENT,,,0.001
+S038,annual_fee,NOT_PRESENT,,,0.0013
+S038,interest_rate,10.49% per annum,2,interest rate (monthly and annual): 10.49% per annum,0.0013
+S038,processing_fee,2.5%,2,processing charge: 2.5%,0.0013
+S038,late_payment_fee,₹750,3,Late payment fee: ₹750,0.0013
+S038,penal_charges,12% per annum,2,penal interest charges: 12% per annum,0.0013
+S038,interest_free_period,NOT_PRESENT,,,0.0013
+S038,foreclosure_charge,3%,2,Prepayment and foreclosure charge: 3%,0.0013
+S038,cash_advance_fee,NOT_PRESENT,,,0.0013
+S038,overlimit_fee,NOT_PRESENT,,,0.0013
+S038,forex_markup,NOT_PRESENT,,,0.0013
+S038,bounce_charge,₹399,2,bounce charge: ₹399,0.0013
+S038,effective_apr,12.29%,2,APR): 12.29%,0.0013
+S040,annual_fee,NOT_PRESENT,,,0.0018
+S040,interest_rate,NOT_PRESENT,,,0.0018
+S040,processing_fee,NOT_PRESENT,,,0.0018
+S040,late_payment_fee,NOT_PRESENT,,,0.0018
+S040,penal_charges,NOT_PRESENT,,,0.0018
+S040,interest_free_period,NOT_PRESENT,,,0.0018
+S040,foreclosure_charge,NOT_PRESENT,,,0.0018
+S040,cash_advance_fee,NOT_PRESENT,,,0.0018
+S040,overlimit_fee,NOT_PRESENT,,,0.0018
+S040,forex_markup,NOT_PRESENT,,,0.0018
+S040,bounce_charge,NOT_PRESENT,,,0.0018
+S040,effective_apr,24.20%,2,APR) if stated for this credit product is 24.20%,0.0018
+S041,annual_fee,₹499,1,Joining Fee | ₹499,0.0012
+S041,interest_rate,3.6% per month,1,Finance Charge | 3.6% per month,0.0012
+S041,processing_fee,NOT_PRESENT,,,0.0012
+S041,late_payment_fee,NOT_PRESENT,,,0.0012
+S041,penal_charges,₹700,1,Penalty | ₹700,0.0012
+S041,interest_free_period,18 to 45 days,1,Interest-Free Grace Period | 18 to 45 days,0.0012
+S041,foreclosure_charge,NOT_PRESENT,,,0.0012
+S041,cash_advance_fee,₹499,1,"cash withdrawals at ATMs globally, subject to available credit limits and applicable regulations. SCHEDULE OF CHARGES Primary Membership Joining Fee | ₹499",0.0012
+S041,overlimit_fee,₹550,1,"over-limit amount, subject to a minimum of ₹550",0.0012
+S041,forex_markup,1.99%,1,Markup | 1.99%,0.0012
+S041,bounce_charge,NOT_PRESENT,,,0.0012
+S041,effective_apr,NOT_PRESENT,,,0.0012
+S042,annual_fee,NOT_PRESENT,,,0.0015
+S042,interest_rate,16.25% per annum,2,Interest Rate | 16.25% per annum,0.0015
+S042,processing_fee,2%,2,Processing Charge | 2%,0.0015
+S042,late_payment_fee,NOT_PRESENT,,,0.0015
+S042,penal_charges,24% per annum,2,Penalty | 24% per annum,0.0015
+S042,interest_free_period,NOT_PRESENT,,,0.0015
+S042,foreclosure_charge,2%,2,Prepayment and Closure Fee | 2%,0.0015
+S042,cash_advance_fee,NOT_PRESENT,,,0.0015
+S042,overlimit_fee,NOT_PRESENT,,,0.0015
+S042,forex_markup,NOT_PRESENT,,,0.0015
+S042,bounce_charge,INR 450,2,Bounce Fee | INR 450,0.0015
+S042,effective_apr,NOT_PRESENT,,,0.0015
+S043,annual_fee,NOT_PRESENT,,,0.0019
+S043,interest_rate,2.99%,2,finance charges become applicable on all revolving balances and new transactions from the date of the transaction. The applicable interest rate for delayed payments or revolving credit is 2.99%,0.0019
+S043,processing_fee,NOT_PRESENT,,,0.0019
+S043,late_payment_fee,"Rs. 1,300",2,"late payment fee amounting to Rs. 1,300",0.0019
+S043,penal_charges,1% per month,2,penal interest charge defined as 1% per month,0.0019
+S043,interest_free_period,18 to 50 days,2,"interest-free grace period for retail purchases, which generally ranges from 18 to 50 days",0.0019
+S043,foreclosure_charge,NOT_PRESENT,,,0.0019
+S043,cash_advance_fee,free,2,"cash withdrawals, fees, and applicable taxes incurred during the billing cycle. The payment due date is clearly specified on each statement. Cardholders are provided with an interest-free",0.0019
+S043,overlimit_fee,3%,3,over-limit fee of 3%,0.0019
+S043,forex_markup,3.49%,3,foreign currency markup charge of 3.49%,0.0019
+S043,bounce_charge,Rs. 500,3,"dishonored, returned unpaid, or rejected by the drawee bank due to insufficient funds, signature mismatch, or any other technical reason, a cheque / ECS / NACH bounce charge of Rs. 500",0.0019
+S043,effective_apr,NOT_PRESENT,,,0.0019
+S044,annual_fee,NOT_PRESENT,,,0.0047
+S044,interest_rate,12% per annum,2,"interest charge. The bank reserves the right, and the borrower hereby consents, to the application of penal interest / penal charges calculated at the rate of 12% per annum",0.0047
+S044,processing_fee,NOT_PRESENT,,,0.0047
+S044,late_payment_fee,Rs. 500,2,late payment fee of Rs. 500,0.0047
+S044,penal_charges,12% per annum,2,"penal interest charge. The bank reserves the right, and the borrower hereby consents, to the application of penal interest / penal charges calculated at the rate of 12% per annum",0.0047
+S044,interest_free_period,NOT_PRESENT,,,0.0047
+S044,foreclosure_charge,3%,3,foreclosure / prepayment charge amounting to 3%,0.0047
+S044,cash_advance_fee,NOT_PRESENT,,,0.0047
+S044,overlimit_fee,NOT_PRESENT,,,0.0047
+S044,forex_markup,NOT_PRESENT,,,0.0047
+S044,bounce_charge,Rs. 550,2,bounce charge of Rs. 550,0.0047
+S044,effective_apr,NOT_PRESENT,,,0.0047
+S045,annual_fee,INR 750,1,Membership Fee: INR 750,0.0013
+S045,interest_rate,2.99% per month,1,Finance Charge (Monthly and Yearly): 2.99% per month,0.0013
+S045,processing_fee,NOT_PRESENT,,,0.0013
+S045,late_payment_fee,NOT_PRESENT,,,0.0013
+S045,penal_charges,NOT_PRESENT,,,0.0013
+S045,interest_free_period,18 to 45 days,1,Grace Period for Repayment: 18 to 45 days,0.0013
+S045,foreclosure_charge,NOT_PRESENT,,,0.0013
+S045,cash_advance_fee,3%,1,Cash Withdrawal Surcharge: 3%,0.0013
+S045,overlimit_fee,INR 600,1,"over-limit amount, subject to a minimum of INR 600",0.0013
+S045,forex_markup,3.5%,1,Markup: 3.5%,0.0013
+S045,bounce_charge,INR 590,1,Dishonour Fee: INR 590,0.0013
+S045,effective_apr,NOT_PRESENT,,,0.0013
+S046,annual_fee,NOT_PRESENT,,,0.0016
+S046,interest_rate,21.5% per annum,1,INTEREST RATE AND ANNUAL PERCENTAGE RATE The cost of borrowing is determined by your risk profile and loan quantum. The applicable borrowing cost for this product is 21.5% per annum,0.0016
+S046,processing_fee,NOT_PRESENT,,,0.0016
+S046,late_payment_fee,NOT_PRESENT,,,0.0016
+S046,penal_charges,24% per annum,2,penalty: 24% per annum,0.0016
+S046,interest_free_period,NOT_PRESENT,,,0.0016
+S046,foreclosure_charge,NOT_PRESENT,,,0.0016
+S046,cash_advance_fee,NOT_PRESENT,,,0.0016
+S046,overlimit_fee,NOT_PRESENT,,,0.0016
+S046,forex_markup,NOT_PRESENT,,,0.0016
+S046,bounce_charge,INR 500,2,bounce fee: INR 500,0.0016
+S046,effective_apr,22.10%,1,APR) if stated is 22.10%,0.0016
+S048,annual_fee,NOT_PRESENT,,,0.0014
+S048,interest_rate,16.25% per annum,1,INTEREST RATE STRUCTURE The cost of borrowing is determined transparently based on the reducing balance method. The applicable cost of credit is calculated at 16.25% per annum,0.0014
+S048,processing_fee,NOT_PRESENT,,,0.0014
+S048,late_payment_fee,NOT_PRESENT,,,0.0014
+S048,penal_charges,NOT_PRESENT,,,0.0014
+S048,interest_free_period,NOT_PRESENT,,,0.0014
+S048,foreclosure_charge,NOT_PRESENT,,,0.0014
+S048,cash_advance_fee,NOT_PRESENT,,,0.0014
+S048,overlimit_fee,NOT_PRESENT,,,0.0014
+S048,forex_markup,NOT_PRESENT,,,0.0014
+S048,bounce_charge,NOT_PRESENT,,,0.0014
+S048,effective_apr,NOT_PRESENT,,,0.0014
+S050,annual_fee,NOT_PRESENT,,,0.0016
+S050,interest_rate,NOT_PRESENT,,,0.0016
+S050,processing_fee,NOT_PRESENT,,,0.0016
+S050,late_payment_fee,NOT_PRESENT,,,0.0016
+S050,penal_charges,INR 300,2,Penalty | INR 300,0.0016
+S050,interest_free_period,NOT_PRESENT,,,0.0016
+S050,foreclosure_charge,NOT_PRESENT,,,0.0016
+S050,cash_advance_fee,NOT_PRESENT,,,0.0016
+S050,overlimit_fee,NOT_PRESENT,,,0.0016
+S050,forex_markup,NOT_PRESENT,,,0.0016
+S050,bounce_charge,INR 500,2,Dishonour Cost | INR 500,0.0016
+S050,effective_apr,NOT_PRESENT,,,0.0016
+S051,annual_fee,"Rs. 499,",1,"membership fee is charged to the card account. For the specific variant held by you, the primary membership fee is Rs. 499,",0.0017
+S051,interest_rate,2.99% per month,2,finance charges become applicable on all transactions from the date of the transaction. The applicable interest rate for such revolving credit and cash advances is 2.99% per month,0.0017
+S051,processing_fee,NOT_PRESENT,,,0.0017
+S051,late_payment_fee,"Rs. 1,100",3,"late payment fee of Rs. 1,100",0.0017
+S051,penal_charges,0.5% per month,3,penal interest / penal charges rate of 0.5% per month,0.0017
+S051,interest_free_period,18 to 45 days,2,interest-free period ranges from 18 to 45 days,0.0017
+S051,foreclosure_charge,NOT_PRESENT,,,0.0017
+S051,cash_advance_fee,2.99%,2,cash advances is 2.99%,0.0017
+S051,overlimit_fee,2.5%,2,"over-limit charge is levied. Specifically, the over-limit fee is 2.5%",0.0017
+S051,forex_markup,3.5%,2,foreign currency markup is applied to all such transactions. The foreign currency markup is 3.5%,0.0017
+S051,bounce_charge,Rs. 450,3,"dishonored or returned unpaid due to insufficient funds or any other technical reason attributable to the cardholder, a bounce charge is applied. The cheque / ECS / NACH bounce charge is Rs. 450",0.0017
+S051,effective_apr,NOT_PRESENT,,,0.0017
+S052,annual_fee,NOT_PRESENT,,,0.0015
+S052,interest_rate,18% per annum,2,interest charge calculated at the rate of 18% per annum,0.0015
+S052,processing_fee,2%,2,processing fee equivalent to 2%,0.0015
+S052,late_payment_fee,INR 750,1,late payment fee amounting to INR 750,0.0015
+S052,penal_charges,INR 500,1,penalty designated as INR 500,0.0015
+S052,interest_free_period,NOT_PRESENT,,,0.0015
+S052,foreclosure_charge,5%,2,prepayment or foreclosure shall attract a prepayment charge computed as 5%,0.0015
+S052,cash_advance_fee,NOT_PRESENT,,,0.0015
+S052,overlimit_fee,NOT_PRESENT,,,0.0015
+S052,forex_markup,NOT_PRESENT,,,0.0015
+S052,bounce_charge,INR 500,1,"bounced, or dishonoured due to insufficient funds, technical declinations, or any other reason attributable to the borrower, the bank shall levy a penalty designated as INR 500",0.0015
+S052,effective_apr,17.20%,2,APR) if stated for this consumer durable loan facility is calculated at 17.20%,0.0015
+S054,annual_fee,NOT_PRESENT,,,0.0011
+S054,interest_rate,18.75% per annum,1,Interest Rate (Monthly and Annual): 18.75% per annum,0.0011
+S054,processing_fee,1%,1,Processing Charge: 1%,0.0011
+S054,late_payment_fee,NOT_PRESENT,,,0.0011
+S054,penal_charges,24% per annum,1,Penalty: 24% per annum,0.0011
+S054,interest_free_period,NOT_PRESENT,,,0.0011
+S054,foreclosure_charge,2%,1,Foreclosure and Prepayment Charge: 2%,0.0011
+S054,cash_advance_fee,NOT_PRESENT,,,0.0011
+S054,overlimit_fee,NOT_PRESENT,,,0.0011
+S054,forex_markup,NOT_PRESENT,,,0.0011
+S054,bounce_charge,Rs. 399,1,Bounce Fee (Cheque / ECS / NACH): Rs. 399,0.0011
+S054,effective_apr,21.45%,1,APR): 21.45%,0.0011
+S055,annual_fee,₹750,1,Membership Fee: ₹750,0.0012
+S055,interest_rate,NOT_PRESENT,,,0.0012
+S055,processing_fee,NOT_PRESENT,,,0.0012
+S055,late_payment_fee,NOT_PRESENT,,,0.0012
+S055,penal_charges,NOT_PRESENT,,,0.0012
+S055,interest_free_period,20 to 45 days,1,Grace Period: 20 to 45 days,0.0012
+S055,foreclosure_charge,NOT_PRESENT,,,0.0012
+S055,cash_advance_fee,NOT_PRESENT,,,0.0012
+S055,overlimit_fee,₹600,1,"over-limit amount, subject to a minimum of ₹600",0.0012
+S055,forex_markup,NOT_PRESENT,,,0.0012
+S055,bounce_charge,₹590,1,Dishonour Charge: ₹590,0.0012
+S055,effective_apr,NOT_PRESENT,,,0.0012
+S056,annual_fee,NOT_PRESENT,,,0.0017
+S056,interest_rate,NOT_PRESENT,,,0.0017
+S056,processing_fee,NOT_PRESENT,,,0.0017
+S056,late_payment_fee,NOT_PRESENT,,,0.0017
+S056,penal_charges,NOT_PRESENT,,,0.0017
+S056,interest_free_period,NOT_PRESENT,,,0.0017
+S056,foreclosure_charge,NOT_PRESENT,,,0.0017
+S056,cash_advance_fee,NOT_PRESENT,,,0.0017
+S056,overlimit_fee,NOT_PRESENT,,,0.0017
+S056,forex_markup,NOT_PRESENT,,,0.0017
+S056,bounce_charge,NOT_PRESENT,,,0.0017
+S056,effective_apr,NOT_PRESENT,,,0.0017
+S057,annual_fee,₹999,1,Joining Fee (Primary Card) | ₹999,0.0012
+S057,interest_rate,3.85% per month,1,Finance Charges | 3.85% per month,0.0012
+S057,processing_fee,NOT_PRESENT,,,0.0012
+S057,late_payment_fee,"₹1,300",1,"Late Payment Charges | ₹1,300",0.0012
+S057,penal_charges,NOT_PRESENT,,,0.0012
+S057,interest_free_period,20 to 50 days,1,Interest Free Grace Period | 20 to 50 days,0.0012
+S057,foreclosure_charge,NOT_PRESENT,,,0.0012
+S057,cash_advance_fee,2.5%,1,Cash Withdrawal Transaction Fee | 2.5%,0.0012
+S057,overlimit_fee,₹600,1,"over-limit amount, subject to a minimum of ₹600",0.0012
+S057,forex_markup,2.49%,1,Markup | 2.49%,0.0012
+S057,bounce_charge,NOT_PRESENT,,,0.0012
+S057,effective_apr,NOT_PRESENT,,,0.0012
+S058,annual_fee,NOT_PRESENT,,,0.0009
+S058,interest_rate,21.5% per annum,2,Interest rate (monthly and annual) | 21.5% per annum,0.0009
+S058,processing_fee,2%,2,Processing fee | 2%,0.0009
+S058,late_payment_fee,NOT_PRESENT,,,0.0009
+S058,penal_charges,24% per annum,2,Penal interest / penal charges | 24% per annum,0.0009
+S058,interest_free_period,NOT_PRESENT,,,0.0009
+S058,foreclosure_charge,5%,2,Foreclosure / prepayment charge | 5%,0.0009
+S058,cash_advance_fee,NOT_PRESENT,,,0.0009
+S058,overlimit_fee,NOT_PRESENT,,,0.0009
+S058,forex_markup,NOT_PRESENT,,,0.0009
+S058,bounce_charge,Rs. 399,2,bounce charge | Rs. 399,0.0009
+S058,effective_apr,NOT_PRESENT,,,0.0009
+S059,annual_fee,"Rs. 1,499",1,"annual membership fee of Rs. 1,499",0.0011
+S059,interest_rate,3.49% per month,1,finance charges at the rate of 3.49% per month,0.0011
+S059,processing_fee,NOT_PRESENT,,,0.0011
+S059,late_payment_fee,"Rs. 1,100",1,"late payment fee of Rs. 1,100",0.0011
+S059,penal_charges,NOT_PRESENT,,,0.0011
+S059,interest_free_period,20 to 48 days,1,interest-free period of 20 to 48 days,0.0011
+S059,foreclosure_charge,NOT_PRESENT,,,0.0011
+S059,cash_advance_fee,2.5%,1,cash withdrawal facilities at ATMs must note that cash advances attract a cash advance fee of 2.5%,0.0011
+S059,overlimit_fee,2.5%,2,over-limit fee of 2.5%,0.0011
+S059,forex_markup,3.5%,2,foreign currency markup of 3.5%,0.0011
+S059,bounce_charge,Rs. 350,2,bounce charge of Rs. 350,0.0011
+S059,effective_apr,NOT_PRESENT,,,0.0011
+S060,annual_fee,NOT_PRESENT,,,0.0028
+S060,interest_rate,10.49% per annum,1,interest rate for the duration of the credit facility is 10.49% per annum,0.0028
+S060,processing_fee,1.5%,2,processing fee amounting to 1.5%,0.0028
+S060,late_payment_fee,NOT_PRESENT,,,0.0028
+S060,penal_charges,12% per annum,2,penal interest calculated as 12% per annum,0.0028
+S060,interest_free_period,NOT_PRESENT,,,0.0028
+S060,foreclosure_charge,5%,2,"foreclosure, the borrower shall be liable to pay a foreclosure / prepayment charge: 5%",0.0028
+S060,cash_advance_fee,NOT_PRESENT,,,0.0028
+S060,overlimit_fee,NOT_PRESENT,,,0.0028
+S060,forex_markup,NOT_PRESENT,,,0.0028
+S060,bounce_charge,INR 450,2,bounce charge: INR 450,0.0028
+S060,effective_apr,NOT_PRESENT,,,0.0028
