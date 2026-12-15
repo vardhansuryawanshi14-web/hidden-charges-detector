@@ -468,7 +468,7 @@ cd frontend && npm install && npm run dev
 - [x] Repo skeleton, CLAUDE.md, `.gitignore`
 - [x] 30 real PDFs + `sources.csv` + answer-key template
 - [x] `.venv` + requirements, `.env`
-- [ ] Supabase cloud project created (Mumbai); keys in `.env`
+- [x] Supabase cloud project created (Mumbai); keys in `.env`
 - [ ] (Optional, later) local Supabase via Docker
 
 **Research (Module 2)**
