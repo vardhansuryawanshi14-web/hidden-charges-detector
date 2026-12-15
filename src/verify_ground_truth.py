@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from src.config import GROUND_TRUTH_DIR, RAW_REAL_TEXT_DIR
+from src.config import GROUND_TRUTH_DIR, RAW_REAL_TEXT_DIR, SYNTHETIC_DIR
 from src.fields import FIELD_KEYS, NOT_PRESENT
 
 UNSURE = "UNSURE"
@@ -26,9 +26,10 @@ def norm(text: str) -> str:
     return " ".join(str(text).split())
 
 
-def load_pages(file_name: str) -> dict[int, str]:
-    """Page number -> normalised page text for one document."""
-    doc = json.loads((RAW_REAL_TEXT_DIR / f"{Path(file_name).stem}.json").read_text(encoding="utf-8"))
+def load_pages(file_name: str, source: str = "real") -> dict[int, str]:
+    """Page number -> normalised page text for one document (real or synthetic)."""
+    folder = SYNTHETIC_DIR if source == "synthetic" else RAW_REAL_TEXT_DIR
+    doc = json.loads((folder / f"{Path(file_name).stem}.json").read_text(encoding="utf-8"))
     return {p["page"]: norm(p["text"]) for p in doc["pages"]}
 
 
@@ -36,7 +37,7 @@ def check_row(row: dict) -> list[str]:
     """Return a list of problems found in one CSV row."""
     doc_id = row["doc_id"]
     try:
-        pages = load_pages(row["file_name"])
+        pages = load_pages(row["file_name"], row.get("source", "real"))
     except FileNotFoundError:
         return [f"{doc_id}: no extracted text for {row['file_name']}"]
 
