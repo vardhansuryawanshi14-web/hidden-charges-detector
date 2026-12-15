@@ -9,3 +9,7 @@ node_modules/
 
 # bank PDFs stay local; sources.csv (tracked) lists where each came from
 data/raw_real/*.pdf
+
+# Local-only project notes (kept on laptop, not on GitHub)
+CLAUDE.md
+MEMORY.md
