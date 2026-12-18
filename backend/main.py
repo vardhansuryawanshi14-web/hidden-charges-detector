@@ -5,10 +5,11 @@ API page:       http://localhost:8000/docs
 """
 import logging
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from backend.auth import get_current_user
 from src import config
 from src.db import engine
 
@@ -47,3 +48,9 @@ def health() -> dict:
         "database": database_reachable(),
         "gemini_key_set": bool(config.GEMINI_API_KEY),
     }
+
+
+@app.get("/api/me")
+def me(user_id: str = Depends(get_current_user)) -> dict:
+    """Test endpoint: returns the logged-in user's id (401 without a valid token)."""
+    return {"user_id": user_id}
