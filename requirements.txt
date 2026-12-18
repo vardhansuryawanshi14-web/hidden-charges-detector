@@ -16,3 +16,4 @@ fastapi
 uvicorn[standard]      # server that runs the FastAPI app
 python-multipart       # needed for PDF file uploads
 PyJWT[crypto]          # verifies Supabase login tokens (JWKS / ES256)
+httpx                  # Supabase Storage REST calls (src/storage.py)
