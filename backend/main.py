@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from backend.auth import User, get_current_user, require_admin
+from backend.routes_analyze import router as analyze_router
 from src import config
 from src.db import engine
 
@@ -17,6 +18,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("backend")
 
 app = FastAPI(title="Hidden Charges Detector API")
+app.include_router(analyze_router)
 
 # Only our own frontend may call the API from a browser.
 allowed_origins = ["http://localhost:5173"] + ([config.FRONTEND_URL] if config.FRONTEND_URL else [])

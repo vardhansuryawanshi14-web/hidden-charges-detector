@@ -1,21 +1,30 @@
 """Backend checks (needs .env and a running Supabase project).
 
 Run:  python -m tests.test_backend
-test_signup_profile_and_roles creates a temporary Supabase user and always deletes it again.
+Tests that need accounts create temporary Supabase users and always delete them (and their files) again.
+The analyze test uses a real document whose Method 2 answer is already in cache/, so it makes no LLM call;
+test_list_variants makes one LLM call the first time and is cached after that.
 """
+import csv
+import json
 import time
 import uuid
+from contextlib import contextmanager
 
 import httpx
 import jwt
+import pymupdf
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from backend import auth
 from backend.main import app
-from src import config
+from src import config, storage
 from src.db import engine
+from src.fields import FIELD_KEYS
+from src.llm_prompting import list_variants
+from src.verify_ground_truth import load_pages
 
 client = TestClient(app)
 APP_TABLES = {"documents", "chunks", "analyses", "extracted_fields", "profiles",
@@ -24,6 +33,8 @@ BUCKETS = {"user-uploads": False, "demo-documents": True, "reports": False}   # 
 ADMIN_API = f"{config.SUPABASE_URL}/auth/v1/admin/users"
 SERVICE_HEADERS = {"apikey": config.SUPABASE_SERVICE_ROLE_KEY,
                    "Authorization": f"Bearer {config.SUPABASE_SERVICE_ROLE_KEY}"}
+TEST_DOC = "R06"   # HDFC Swiggy KFS: 5 pages, 136 KB
+TOO_LONG_DOC = "R01"   # SBI MITC: 60 pages
 
 # Tokens in tests are signed with this throw-away key; the JWKS lookup is pointed at it below.
 _test_key = ec.generate_private_key(ec.SECP256R1())
@@ -40,6 +51,48 @@ def sql(query: str, **params):
         result = conn.execute(text(query), params)
         return result.first() if result.returns_rows else None
 
+
+def as_role(role: str, user_id: str, query: str):
+    """Run one query the way Supabase runs a request from the website (RLS applies)."""
+    with engine.begin() as conn:
+        conn.execute(text("select set_config('request.jwt.claims', :claims, true)"),
+                     {"claims": json.dumps({"sub": user_id, "role": role})})
+        conn.execute(text(f"set local role {role}"))
+        return conn.execute(text(query)).scalar()
+
+
+@contextmanager
+def temp_user(full_name: str = "Test User"):
+    """A real Supabase user for one test; deleted afterwards together with its uploaded files."""
+    response = httpx.post(ADMIN_API, headers=SERVICE_HEADERS, timeout=30, json={
+        "email": f"hcd-test-{uuid.uuid4().hex[:8]}@example.com", "password": uuid.uuid4().hex,
+        "email_confirm": True, "user_metadata": {"full_name": full_name}})
+    assert response.status_code == 200, response.text
+    user_id = response.json()["id"]
+    try:
+        yield user_id
+    finally:
+        with engine.connect() as conn:
+            paths = conn.execute(text("select storage_path from public.documents where user_id = :id"),
+                                 {"id": user_id}).scalars().all()
+        for path in paths:
+            bucket, _, name = path.partition("/")
+            storage.delete(bucket, name)
+        deleted = httpx.delete(f"{ADMIN_API}/{user_id}", headers=SERVICE_HEADERS, timeout=30)
+        assert deleted.status_code == 200, deleted.text
+
+
+def ground_truth_row(doc_id: str) -> dict:
+    rows = csv.DictReader(open(config.GROUND_TRUTH_DIR / "real_ground_truth.csv", encoding="utf-8"))
+    return next(r for r in rows if r["doc_id"] == doc_id)
+
+
+def upload(user_id: str, data: bytes, name: str = "doc.pdf", variant: str = ""):
+    return client.post("/api/analyze", headers=bearer(user_id), data={"target_variant": variant},
+                       files={"file": (name, data, "application/pdf")})
+
+
+# ---------- schema, security ----------
 
 def test_app_tables_exist() -> None:
     with engine.connect() as conn:
@@ -60,6 +113,14 @@ def test_users_cannot_change_role_or_block() -> None:
         assert can is allowed, f"authenticated UPDATE on profiles.{column} = {can}"
 
 
+def test_function_execute_grants() -> None:
+    expected = {("anon", "handle_new_user"): False, ("authenticated", "handle_new_user"): False,
+                ("anon", "is_admin"): False, ("authenticated", "is_admin"): True}
+    for (role, function), allowed in expected.items():
+        can = sql(f"select has_function_privilege('{role}', 'public.{function}()', 'EXECUTE')")[0]
+        assert can is allowed, f"{role} EXECUTE {function} = {can}"
+
+
 def test_health_ok() -> None:
     body = client.get("/health").json()
     assert body["status"] == "ok", body
@@ -68,35 +129,87 @@ def test_health_ok() -> None:
 def test_no_or_bad_token_is_401() -> None:
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/admin/ping").status_code == 401
+    assert client.post("/api/analyze", files={"file": ("a.pdf", b"%PDF-", "application/pdf")}).status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer not-a-token"}).status_code == 401
     assert client.get("/api/me", headers=bearer(str(uuid.uuid4()), expires_in=-10)).status_code == 401
 
 
 def test_signup_profile_and_roles() -> None:
-    """Signup trigger makes a 'user' profile; admin guard; blocked users get 403."""
-    email = f"hcd-test-{uuid.uuid4().hex[:8]}@example.com"
-    response = httpx.post(ADMIN_API, headers=SERVICE_HEADERS, timeout=30, json={
-        "email": email, "password": uuid.uuid4().hex, "email_confirm": True,
-        "user_metadata": {"full_name": "Test User"}})
-    assert response.status_code == 200, response.text
-    user_id = response.json()["id"]
-    try:
+    """Signup trigger makes a 'user' profile; admin guard and admin RLS; blocked users get 403."""
+    with temp_user() as user_id:
         profile = sql("select role, is_blocked, full_name from public.profiles where id = :id", id=user_id)
         assert profile is not None, "trigger did not create a profiles row"
         assert (profile.role, profile.is_blocked, profile.full_name) == ("user", False, "Test User"), profile
 
         assert client.get("/api/me", headers=bearer(user_id)).json() == {"user_id": user_id, "role": "user"}
         assert client.get("/api/admin/ping", headers=bearer(user_id)).status_code == 403
+        assert as_role("authenticated", user_id, "select public.is_admin()") is False
 
         sql("update public.profiles set role = 'admin' where id = :id", id=user_id)
         assert client.get("/api/admin/ping", headers=bearer(user_id)).status_code == 200
+        assert as_role("authenticated", user_id, "select public.is_admin()") is True
+        # admin read policy: the admin sees every profile, not only their own
+        total = sql("select count(*) from public.profiles")[0]
+        assert as_role("authenticated", user_id, "select count(*) from public.profiles") == total
 
         sql("update public.profiles set is_blocked = true where id = :id", id=user_id)
         assert client.get("/api/me", headers=bearer(user_id)).status_code == 403
-    finally:
-        deleted = httpx.delete(f"{ADMIN_API}/{user_id}", headers=SERVICE_HEADERS, timeout=30)
-        assert deleted.status_code == 200, deleted.text
     assert sql("select 1 from public.profiles where id = :id", id=user_id) is None, "profile not deleted"
+
+
+# ---------- analyze ----------
+
+def test_upload_rejections() -> None:
+    blank = pymupdf.open()
+    blank.new_page()
+    too_long = (config.RAW_REAL_DIR / ground_truth_row(TOO_LONG_DOC)["file_name"]).read_bytes()
+    with temp_user() as user_id:
+        assert upload(user_id, b"hello, not a pdf", "notes.txt").status_code == 415
+        assert upload(user_id, b"%PDF-1.4" + b"0" * (10 * 1024 * 1024)).status_code == 413
+        response = upload(user_id, too_long)
+        assert response.status_code == 413 and "40" in response.json()["detail"], response.text
+        response = upload(user_id, blank.tobytes())
+        assert response.status_code == 422 and "scanned" in response.json()["detail"], response.text
+        assert sql("select count(*) from public.documents where user_id = :id", id=user_id)[0] == 0
+
+
+def test_analyze_and_read_back() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    cache_files = len(list(config.CACHE_DIR.glob("*.json")))
+    with temp_user() as owner, temp_user("Other User") as other:
+        response = upload(owner, data, row["file_name"], row["target_variant"])
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert len(list(config.CACHE_DIR.glob("*.json"))) == cache_files, "expected a cache hit, made an LLM call"
+
+        assert body["status"] == "done" and body["target_variant"] == row["target_variant"], body
+        assert [f["field_key"] for f in body["fields"]] == list(FIELD_KEYS)
+        assert sql("select count(*) from public.extracted_fields where analysis_id = :id", id=body["id"])[0] == 12
+        for field in body["fields"]:
+            if field["value_raw"] == "NOT_PRESENT":
+                assert field["quote"] is None and field["verified"] is False, field
+        assert any(f["verified"] for f in body["fields"]), "no value passed the quote check"
+        assert body["summary_text"] and isinstance(body["red_flags"], list)
+        assert storage.exists("user-uploads", f"{owner}/{body['document_id']}.pdf")
+
+        assert client.get(f"/api/analyses/{body['id']}", headers=bearer(owner)).json()["id"] == body["id"]
+        assert client.get(f"/api/analyses/{body['id']}", headers=bearer(other)).status_code == 404
+        assert client.get(f"/api/analyses/{uuid.uuid4()}", headers=bearer(owner)).status_code == 404
+        # RLS, as the website would read directly with supabase-js
+        count = "select count(*) from public.extracted_fields"
+        assert as_role("authenticated", owner, count) == 12
+        assert as_role("authenticated", other, count) == 0
+        assert as_role("anon", str(uuid.uuid4()), "select count(*) from public.experiment_results") >= 0
+        sql("update public.profiles set role = 'admin' where id = :id", id=other)
+        assert client.get(f"/api/analyses/{body['id']}", headers=bearer(other)).status_code == 200
+    assert not storage.exists("user-uploads", f"{owner}/{body['document_id']}.pdf"), "test file not cleaned up"
+    assert sql("select 1 from public.analyses where id = :id", id=body["id"]) is None, "test rows not cleaned up"
+
+
+def test_list_variants() -> None:
+    variants = list_variants(load_pages(ground_truth_row(TEST_DOC)["file_name"]))
+    assert variants and all(isinstance(v, str) for v in variants), variants
 
 
 if __name__ == "__main__":

@@ -45,11 +45,26 @@ DOCUMENT:
 {document}"""
 
 
-def build_prompt(pages: dict[int, str], variant: str) -> str:
+VARIANTS_PROMPT = """List the credit card or loan product names (variants) that this Indian bank document gives
+fees for, in the order they first appear. Copy each name exactly as written. If the document describes
+only one product, list just that one. Return strict JSON only, no other text:
+{{"products": ["...", ...]}}
+
+DOCUMENT:
+{document}"""
+
+
+def document_text(pages: dict[int, str]) -> str:
+    """All pages with "=== Page N ===" markers, truncated to MAX_DOC_CHARS (logged)."""
     document = "\n\n".join(f"=== Page {n} ===\n{text}" for n, text in pages.items())
     if len(document) > MAX_DOC_CHARS:
         log.warning("document truncated from %d to %d characters", len(document), MAX_DOC_CHARS)
         document = document[:MAX_DOC_CHARS]
+    return document
+
+
+def build_prompt(pages: dict[int, str], variant: str) -> str:
+    document = document_text(pages)
     fields = "\n".join(f"- {f.key}: {f.label}" for f in FIELDS)
     if variant in ("UNSURE", ""):
         variant = "the main product this document describes"
@@ -72,6 +87,18 @@ def parse(text: str) -> dict[str, tuple[str, str, str]]:
     if not out:
         raise ValueError("no known fields in reply")
     return out
+
+
+def list_variants(pages: dict[int, str], provider: str = "gemini") -> list[str]:
+    """Website only (not used in experiments): product names in the document, [] if none / bad JSON.
+    One cached LLM call."""
+    reply = llm_client.generate(VARIANTS_PROMPT.format(document=document_text(pages)), provider=provider)
+    try:
+        products = json.loads(re.search(r"\{.*\}", reply, re.S).group())["products"]
+    except (AttributeError, ValueError, KeyError, TypeError) as error:
+        log.warning("variant list unusable: %s", error)
+        return []
+    return list(dict.fromkeys(str(p).strip() for p in products if str(p).strip()))  # unique, in order
 
 
 def extract(pages: dict[int, str], variant: str, provider: str) -> tuple[dict, float]:

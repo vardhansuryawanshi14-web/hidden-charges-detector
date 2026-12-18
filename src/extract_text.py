@@ -17,15 +17,15 @@ import pymupdf
 from src.config import LOW_TEXT_CHARS, RAW_REAL_DIR, RAW_REAL_TEXT_DIR
 
 
-def extract_pdf(pdf_path: Path) -> dict:
-    """Return one document's text, page by page."""
-    with pymupdf.open(pdf_path) as doc:
+def extract_pdf(pdf_path: Path | None = None, data: bytes | None = None) -> dict:
+    """Return one document's text, page by page, from a file path or from PDF bytes (website upload)."""
+    with (pymupdf.open(pdf_path) if data is None else pymupdf.open(stream=data, filetype="pdf")) as doc:
         pages = []
         for number, page in enumerate(doc, start=1):
             text = page.get_text("text", sort=True)  # sort=True keeps reading order (top-left to bottom-right)
             pages.append({"page": number, "text": text, "chars": len(text.strip())})
     return {
-        "file_name": pdf_path.name,
+        "file_name": pdf_path.name if pdf_path else "upload.pdf",
         "page_count": len(pages),
         "low_text_pages": [p["page"] for p in pages if p["chars"] < LOW_TEXT_CHARS],
         "pages": pages,
