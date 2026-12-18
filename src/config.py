@@ -30,6 +30,7 @@ GROQ_MODEL = env("GROQ_MODEL")
 OLLAMA_MODEL = env("OLLAMA_MODEL")
 LLM_DELAY_SECONDS = float(env("LLM_DELAY_SECONDS", "4") or 4)
 APP_ENV = env("APP_ENV", "local")
+FRONTEND_URL = env("FRONTEND_URL")
 
 # --- Folders ---
 DATA_DIR = ROOT / "data"

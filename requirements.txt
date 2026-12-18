@@ -1,4 +1,4 @@
-# Research pipeline only. Backend packages are added when the backend is built.
+# Research pipeline + backend.
 PyMuPDF                # PDF text extraction
 google-genai           # Gemini API (main LLM)
 groq                   # Groq API (comparison LLM)
@@ -10,3 +10,9 @@ python-dotenv          # loads .env
 pandas
 scikit-learn
 matplotlib
+
+# Backend (FastAPI)
+fastapi
+uvicorn[standard]      # server that runs the FastAPI app
+python-multipart       # needed for PDF file uploads
+PyJWT[crypto]          # verifies Supabase login tokens (JWKS / ES256)

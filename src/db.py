@@ -5,7 +5,9 @@ from sqlalchemy.exc import OperationalError
 from src import config
 
 # prepare_threshold=None: Supabase's pooler does not support psycopg prepared statements.
-engine = create_engine(config.DATABASE_URL, pool_pre_ping=True, connect_args={"prepare_threshold": None})
+# connect_timeout: give up after 10 s instead of hanging when the project is paused.
+engine = create_engine(config.DATABASE_URL, pool_pre_ping=True,
+                       connect_args={"prepare_threshold": None, "connect_timeout": 10})
 
 
 def check_connection() -> None:
