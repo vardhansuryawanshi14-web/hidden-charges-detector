@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from backend.auth import get_current_user
+from backend.auth import User, get_current_user, require_admin
 from src import config
 from src.db import engine
 
@@ -51,6 +51,12 @@ def health() -> dict:
 
 
 @app.get("/api/me")
-def me(user_id: str = Depends(get_current_user)) -> dict:
-    """Test endpoint: returns the logged-in user's id (401 without a valid token)."""
-    return {"user_id": user_id}
+def me(user: User = Depends(get_current_user)) -> dict:
+    """Test endpoint: the logged-in user's id and role (401 without a valid token, 403 if blocked)."""
+    return {"user_id": user.id, "role": user.role}
+
+
+@app.get("/api/admin/ping")
+def admin_ping(user: User = Depends(require_admin)) -> dict:
+    """Test endpoint for the admin guard (403 for normal users)."""
+    return {"admin": True, "user_id": user.id}
