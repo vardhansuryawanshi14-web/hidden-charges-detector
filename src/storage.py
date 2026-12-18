@@ -33,3 +33,10 @@ def delete(bucket: str, path: str) -> None:
 
 def exists(bucket: str, path: str) -> bool:
     return httpx.head(_url(bucket, path), headers=_headers(), timeout=30).status_code == 200
+
+
+def download(bucket: str, path: str) -> bytes:
+    """The file's bytes. Raises httpx.HTTPStatusError if it cannot be read."""
+    response = httpx.get(_url(bucket, path), headers=_headers(), timeout=60)
+    response.raise_for_status()
+    return response.content

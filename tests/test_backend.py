@@ -72,11 +72,10 @@ def temp_user(full_name: str = "Test User"):
     try:
         yield user_id
     finally:
-        with engine.connect() as conn:
-            paths = conn.execute(text("select storage_path from public.documents where user_id = :id"),
-                                 {"id": user_id}).scalars().all()
-        for path in paths:
-            bucket, _, name = path.partition("/")
+        with engine.connect() as conn:  # every file in this user's folder, in any bucket
+            files = conn.execute(text("select bucket_id, name from storage.objects where name like :prefix"),
+                                 {"prefix": f"{user_id}/%"}).all()
+        for bucket, name in files:
             storage.delete(bucket, name)
         deleted = httpx.delete(f"{ADMIN_API}/{user_id}", headers=SERVICE_HEADERS, timeout=30)
         assert deleted.status_code == 200, deleted.text
@@ -205,6 +204,75 @@ def test_analyze_and_read_back() -> None:
         assert client.get(f"/api/analyses/{body['id']}", headers=bearer(other)).status_code == 200
     assert not storage.exists("user-uploads", f"{owner}/{body['document_id']}.pdf"), "test file not cleaned up"
     assert sql("select 1 from public.analyses where id = :id", id=body["id"]) is None, "test rows not cleaned up"
+
+
+def test_history_rerun_compare_report_calculator_delete() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    with temp_user() as owner, temp_user("Other User") as other:
+        # upload without a product name: the product list is cached, the first product is the GT one
+        first = upload(owner, data, row["file_name"]).json()
+        assert first["variants"] and first["target_variant"] == first["variants"][0] == row["target_variant"], first
+        assert client.get(f"/api/analyses/{first['id']}", headers=bearer(owner)).json()["variants"] == first["variants"]
+
+        # re-run for the second product (the only new LLM call in this file; cached after the first run)
+        url = f"/api/analyses/{first['id']}/rerun"
+        assert client.post(url, headers=bearer(owner), json={"target_variant": "Not a product"}).status_code == 400
+        assert client.post(url, headers=bearer(other), json={"target_variant": first["variants"][1]}).status_code == 404
+        second = client.post(url, headers=bearer(owner), json={"target_variant": first["variants"][1]}).json()
+        assert second["status"] == "done" and second["target_variant"] == first["variants"][1], second
+        assert second["document_id"] == first["document_id"] and len(second["fields"]) == 12
+
+        # history: newest first, pagination, search
+        listing = client.get("/api/analyses", headers=bearer(owner)).json()
+        assert listing["total"] == 2 and [i["id"] for i in listing["items"]] == [second["id"], first["id"]]
+        assert listing["items"][0]["fees_found"] == sum(f["value_raw"] != "NOT_PRESENT" for f in second["fields"])
+        page2 = client.get("/api/analyses?page=2&page_size=1", headers=bearer(owner)).json()
+        assert [i["id"] for i in page2["items"]] == [first["id"]]
+        assert client.get("/api/analyses?search=SWIGGY", headers=bearer(owner)).json()["total"] == 2
+        assert client.get("/api/analyses?search=nomatch", headers=bearer(owner)).json()["total"] == 0
+        assert client.get("/api/analyses", headers=bearer(other)).json()["total"] == 0
+
+        # compare
+        ids = {"analysis_ids": [first["id"], second["id"]]}
+        result = client.post("/api/compare", headers=bearer(owner), json=ids).json()
+        assert len(result["fields"]) == 12
+        assert {r["cheaper"] for r in result["fields"]} <= {"first", "second", "same", "not comparable"}
+        cheaper = {r["field"]: r["cheaper"] for r in result["fields"]}
+        assert cheaper["interest_free_period"] == "not comparable"
+        assert client.post("/api/compare", headers=bearer(other), json=ids).status_code == 404
+        assert client.post("/api/compare", headers=bearer(owner),
+                           json={"analysis_ids": [first["id"], str(uuid.uuid4())]}).status_code == 404
+
+        # report
+        response = client.get(f"/api/analyses/{first['id']}/report", headers=bearer(owner))
+        assert response.status_code == 200 and response.headers["content-type"] == "application/pdf"
+        assert pymupdf.open(stream=response.content, filetype="pdf").page_count == 1
+        assert storage.exists("reports", f"{owner}/{first['id']}.pdf")
+        assert client.get(f"/api/analyses/{first['id']}/report", headers=bearer(other)).status_code == 404
+
+        # calculator (R06 ORNGE: late fee Rs. 1,300, 45% a year, cash 2.5% or Rs. 500; no penal, no foreclosure)
+        scenario = {"amount": 10000, "months_late": 2, "cash_withdrawal": 10000, "early_closure": True}
+        calc = client.post(f"/api/analyses/{first['id']}/calculate", headers=bearer(owner), json=scenario).json()
+        lines = {line["item"]: line for line in calc["lines"]}
+        assert lines["Late payment fee"]["cost"] == 2600 and "× 2 month" in lines["Late payment fee"]["formula"]
+        assert lines["Interest on the unpaid amount"]["cost"] == 750
+        assert lines["Cash withdrawal fee"]["cost"] == 500
+        for item in ("Penal charges on the overdue amount", "Early closure (foreclosure) charge"):
+            assert lines[item]["status"] == "cannot calculate" and lines[item]["cost"] is None, lines[item]
+        assert all(line["formula"] for line in calc["lines"] if line["status"] == "ok")
+        assert client.post(f"/api/analyses/{first['id']}/calculate", headers=bearer(other),
+                           json=scenario).status_code == 404
+
+        # delete: the second analysis first (document stays), then the first (document + files go)
+        pdf = f"{owner}/{first['document_id']}.pdf"
+        assert client.delete(f"/api/analyses/{first['id']}", headers=bearer(other)).status_code == 404
+        assert client.delete(f"/api/analyses/{second['id']}", headers=bearer(owner)).status_code == 204
+        assert storage.exists("user-uploads", pdf)
+        assert client.get(f"/api/analyses/{second['id']}", headers=bearer(owner)).status_code == 404
+        assert client.delete(f"/api/analyses/{first['id']}", headers=bearer(owner)).status_code == 204
+        assert not storage.exists("user-uploads", pdf) and not storage.exists("reports", f"{owner}/{first['id']}.pdf")
+        assert sql("select 1 from public.documents where id = :id", id=first["document_id"]) is None
 
 
 def test_list_variants() -> None:
