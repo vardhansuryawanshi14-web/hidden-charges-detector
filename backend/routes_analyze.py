@@ -173,6 +173,22 @@ def analyze(file: UploadFile = File(...), target_variant: str = Form(""),
     return load_analysis(analysis_id)
 
 
+def stored_pages(document_id: uuid.UUID) -> tuple[dict[int, str], str | None]:
+    """Download a document's PDF from Storage: (page texts, doc_type). Used by re-run and by the chat."""
+    with engine.connect() as conn:
+        document = conn.execute(text("select storage_path, doc_type from public.documents where id = :id"),
+                                {"id": document_id}).first()
+    if document is None:  # deleted a moment ago
+        raise HTTPException(404, "Document not found")
+    bucket, _, path = document.storage_path.partition("/")
+    try:
+        data = storage.download(bucket, path)
+    except Exception as error:
+        log.error("Storage download failed: %s", error)
+        raise HTTPException(502, "Could not read the stored file, please try again.") from None
+    return page_texts(read_pdf(data)), document.doc_type
+
+
 @router.post("/analyses/{analysis_id}/rerun")
 def rerun(analysis_id: uuid.UUID, body: RerunRequest, user: User = Depends(get_current_user)) -> dict:
     """Extract again from the SAME stored PDF for another product (no new upload). Creates a new analysis."""
@@ -180,17 +196,8 @@ def rerun(analysis_id: uuid.UUID, body: RerunRequest, user: User = Depends(get_c
     variant = body.target_variant.strip()
     if old["variants"] and variant not in old["variants"]:
         raise HTTPException(400, "Choose one of the products found in this document: " + ", ".join(old["variants"]))
-    with engine.connect() as conn:
-        document = conn.execute(text("select storage_path, doc_type from public.documents where id = :id"),
-                                {"id": old["document_id"]}).first()
-    bucket, _, path = document.storage_path.partition("/")
-    try:
-        data = storage.download(bucket, path)
-    except Exception as error:
-        log.error("Storage download failed: %s", error)
-        raise HTTPException(502, "Could not read the stored file, please try again.") from None
-    pages = page_texts(read_pdf(data))
-    kind = doc_kind(document.doc_type or " ".join(pages.values()))
+    pages, doc_type = stored_pages(old["document_id"])
+    kind = doc_kind(doc_type or " ".join(pages.values()))
     new_id = run_analysis(old["document_id"], old["user_id"], pages, kind, variant, old["variants"])
     return load_analysis(new_id)
 

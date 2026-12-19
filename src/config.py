@@ -52,5 +52,13 @@ TOP_K = 4                        # chunks retrieved per field in RAG
 LOCAL_EMBED_MODELS = ("sentence-transformers/all-MiniLM-L6-v2", "BAAI/bge-small-en-v1.5")  # E4
 GEMINI_EMBED_DIM = 768
 
+# --- Website chat ("Ask the Document"): same RAG settings as E1 ---
+# Changing the chunk size affects newly indexed documents only; saved chunks are reused as they are.
+CHAT_CHUNK_SIZE = DEFAULT_CHUNK_SIZE
+CHAT_TOP_K = TOP_K
+CHAT_HISTORY_MESSAGES = 4        # earlier messages shown to the LLM for context
+CHAT_QUESTIONS_PER_HOUR = 20     # per user
+CHAT_MAX_WAIT_S = 20             # longest wait for a busy Gemini before the chat gives up
+
 # A page with fewer characters than this is probably a scanned image.
 LOW_TEXT_CHARS = 100

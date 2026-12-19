@@ -95,14 +95,24 @@ def index_document(dataset: str, doc_id: str, pages: dict[int, str], chunk_size:
     return len(chunks)
 
 
+def nearest_chunks(conn, table: str, where: str, params: dict, query_vec: list[float],
+                   top_k: int) -> list[tuple[int, int, str]]:
+    """The top_k (chunk_index, page, text) rows matching `where` that are closest to the query vector.
+    Shared by the experiments and the website chat. `table` and `where` are fixed strings from our code.
+    "materialized" picks one document's rows first and then compares all of them (exact search); an
+    approximate index over all documents could otherwise miss chunks of this one."""
+    rows = conn.execute(text(
+        f"with doc as materialized (select chunk_index, page, text, embedding from {table} where {where}) "
+        "select chunk_index, page, text from doc order by embedding <=> cast(:q as vector) limit :k"),
+        {**params, "q": json.dumps(query_vec), "k": top_k})
+    return [tuple(r) for r in rows]
+
+
 def retrieve(conn, dataset: str, doc_id: str, chunk_size: int, query_vec: list[float],
              table: str = TABLE) -> list[tuple[int, int, str]]:
     """TOP_K (chunk_index, page, text) of this document closest to the query vector."""
-    rows = conn.execute(text(
-        f"select chunk_index, page, text from {table} where dataset=:ds and doc_id=:doc and chunk_size=:cs "
-        "order by embedding <=> cast(:q as vector) limit :k"),
-        {"ds": dataset, "doc": doc_id, "cs": chunk_size, "q": json.dumps(query_vec), "k": config.TOP_K})
-    return [tuple(r) for r in rows]
+    return nearest_chunks(conn, table, "dataset=:ds and doc_id=:doc and chunk_size=:cs",
+                          {"ds": dataset, "doc": doc_id, "cs": chunk_size}, query_vec, config.TOP_K)
 
 
 def exact_match(quote: str, chunk_text: str) -> bool:

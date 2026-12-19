@@ -12,6 +12,7 @@ from sqlalchemy import text
 from backend.auth import User, get_current_user, require_admin
 from backend.routes_analyses import router as analyses_router
 from backend.routes_analyze import router as analyze_router
+from backend.routes_chat import router as chat_router
 from src import config
 from src.db import engine
 
@@ -21,6 +22,7 @@ log = logging.getLogger("backend")
 app = FastAPI(title="Hidden Charges Detector API")
 app.include_router(analyze_router)
 app.include_router(analyses_router)
+app.include_router(chat_router)
 
 # Only our own frontend may call the API from a browser.
 allowed_origins = ["http://localhost:5173"] + ([config.FRONTEND_URL] if config.FRONTEND_URL else [])

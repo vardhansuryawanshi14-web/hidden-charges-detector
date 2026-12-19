@@ -36,8 +36,9 @@ def _cache_path(text: str, task: str):
     return config.CACHE_DIR / "embeddings" / f"{hashlib.sha256(key.encode('utf-8')).hexdigest()}.json"
 
 
-def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
-    """One vector per text. task: RETRIEVAL_DOCUMENT for chunks, RETRIEVAL_QUERY for queries."""
+def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT", max_wait_s: float | None = None) -> list[list[float]]:
+    """One vector per text. task: RETRIEVAL_DOCUMENT for chunks, RETRIEVAL_QUERY for queries.
+    max_wait_s: see llm_client.with_retry."""
     out: list = [None] * len(texts)
     todo = []
     for i, t in enumerate(texts):
@@ -57,7 +58,8 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
     for start in range(0, len(todo), BATCH):
         batch = todo[start:start + BATCH]
         result = with_retry(lambda: client.models.embed_content(
-            model=config.GEMINI_EMBED_MODEL, contents=[texts[i] for i in batch], config=settings), "gemini-embed")
+            model=config.GEMINI_EMBED_MODEL, contents=[texts[i] for i in batch], config=settings), "gemini-embed",
+            max_wait_s)
         for i, emb in zip(batch, result.embeddings):
             out[i] = list(emb.values)
             _cache_path(texts[i], task).write_text(json.dumps(out[i]), encoding="utf-8")
