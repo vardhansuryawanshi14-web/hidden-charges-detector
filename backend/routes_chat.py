@@ -15,6 +15,7 @@ from sqlalchemy import text
 from backend.auth import User, get_current_user
 from backend.routes_analyze import owned_analysis, stored_pages
 from backend.schemas import ChatRequest
+from backend.settings import load_settings, require_open_site
 from src import config
 from src.chat import answer_question, index_document
 from src.db import engine
@@ -53,13 +54,13 @@ def check_rate_limit(user_id: str) -> None:
 
 
 def is_busy(error: Exception) -> bool:
-    """True for a Gemini quota (429), Gemini server (5xx) or network error: trying later can help."""
-    code = getattr(error, "code", None)
+    """True for an LLM quota (429), LLM server (5xx) or network error: trying later can help."""
+    code = getattr(error, "status_code", None) or getattr(error, "code", None)   # Groq / Gemini errors
     return isinstance(error, httpx.TransportError) or (isinstance(code, int) and (code == 429 or code >= 500))
 
 
 @router.post("/analyses/{analysis_id}/chat")
-def ask(analysis_id: uuid.UUID, body: ChatRequest, user: User = Depends(get_current_user)) -> dict:
+def ask(analysis_id: uuid.UUID, body: ChatRequest, user: User = Depends(require_open_site)) -> dict:
     """Ask one question about the document. The first question also prepares the document (chunks + embeddings)."""
     analysis = own_chat(analysis_id, user)
     check_rate_limit(user.id)
@@ -71,7 +72,8 @@ def ask(analysis_id: uuid.UUID, body: ChatRequest, user: User = Depends(get_curr
     earlier = [dict(m) for m in reversed(latest)]
     try:
         index_document(document_id, lambda: stored_pages(document_id)[0])
-        result = answer_question(document_id, body.question, earlier, analysis["target_variant"])
+        result = answer_question(document_id, body.question, earlier, analysis["target_variant"],
+                                 load_settings().active_llm)
     except HTTPException:
         raise
     except Exception as error:

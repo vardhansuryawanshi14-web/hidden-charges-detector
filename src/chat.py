@@ -3,7 +3,8 @@
 Same steps as the research RAG (src/rag_pipeline.py: same chunking, embeddings and vector search), but for the
 website's `chunks` table and for free questions instead of the 12 fixed fields:
 1. index_document: the first time, split the document into chunks, embed them, save them.
-2. answer_question: embed the question, fetch the closest chunks, ask the LLM to answer only from those.
+2. answer_question: embed the previous and the new question together (so a follow-up such as "and for cash?"
+   finds the right place), fetch the closest chunks, ask the LLM to answer the new question only from those.
 3. Quote check: a citation is kept only if its quote is really in a retrieved chunk. The page numbers shown
    to the user come from those chunks, never from the LLM's own claim.
 
@@ -108,9 +109,12 @@ def parse_reply(reply: str, chunks: list[tuple[int, int, str]]) -> dict:
     return {"answer": f"{answer} ({label} {', '.join(map(str, pages))})", "citations": kept}
 
 
-def answer_question(document_id: uuid.UUID, question: str, history: list[dict], product: str | None) -> dict:
+def answer_question(document_id: uuid.UUID, question: str, history: list[dict], product: str | None,
+                    provider: str = "gemini") -> dict:
     """{answer, citations: [{page, quote}]} for an indexed document. history: [{role, content}], oldest first."""
-    vector = embed([question], task="RETRIEVAL_QUERY", max_wait_s=config.CHAT_MAX_WAIT_S)[0]
+    previous = next((m["content"] for m in reversed(history) if m["role"] == "user"), None)
+    search_text = f"{previous}\n{question}" if previous else question
+    vector = embed([search_text], task="RETRIEVAL_QUERY", max_wait_s=config.CHAT_MAX_WAIT_S)[0]
     with engine.connect() as conn:
         chunks = nearest_chunks(conn, "public.chunks", "document_id = :doc", {"doc": document_id},
                                 vector, config.CHAT_TOP_K)
@@ -121,7 +125,7 @@ def answer_question(document_id: uuid.UUID, question: str, history: list[dict], 
         "question": question}, ensure_ascii=False, indent=1)
     for attempt in range(1, config.LLM_MAX_JSON_RETRIES + 1):
         reply = generate(prompt if attempt == 1 else f"{prompt}\n(retry {attempt}: return valid JSON only)",
-                         max_wait_s=config.CHAT_MAX_WAIT_S)
+                         provider=provider, max_wait_s=config.CHAT_MAX_WAIT_S)
         try:
             return parse_reply(reply, chunks)
         except ValueError as error:  # includes json.JSONDecodeError

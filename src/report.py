@@ -40,7 +40,8 @@ def build_report(analysis: dict) -> bytes:
         rows.append([Paragraph(_clean(field["label"]), cell),
                      Paragraph(_clean(shown if present else "Not stated"), cell),
                      str(field["page"] or "-"),
-                     ("verified" if field["verified"] else "unverified") if present else "-"])
+                     "corrected by admin" if field.get("corrected_by_admin")
+                     else ("verified" if field["verified"] else "unverified") if present else "-"])
     table = Table(rows, colWidths=[4.6 * cm, 9.6 * cm, 1.2 * cm, 2.2 * cm], repeatRows=1)
     table.setStyle(TableStyle([
         ("FONTSIZE", (0, 0), (-1, -1), 7.5),
