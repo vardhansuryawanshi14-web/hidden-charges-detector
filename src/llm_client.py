@@ -55,12 +55,14 @@ def _server_delay(error: Exception) -> float | None:
     return float(match.group(1)) if match else None
 
 
-def with_retry(fn, label: str):
+def with_retry(fn, label: str, max_wait_s: float | None = None):
     """Run fn() after the free-tier delay. On errors (429 / 5xx / network) wait and try again:
     the server's own retryDelay when it gives one (e.g. a daily quota resets in ~23 h), otherwise
     exponential backoff 10 s, 20 s, ... capped at 10 min. Gives up only after MAX_WAIT_HOURS of
-    waiting, so long unattended runs survive quota resets instead of crashing."""
+    waiting, so long unattended runs survive quota resets instead of crashing. max_wait_s replaces
+    that limit for one call (the website chat must answer quickly)."""
     global _last_call
+    limit = MAX_WAIT_HOURS * 3600 if max_wait_s is None else max_wait_s
     waited, attempt = 0.0, 0
     while True:
         attempt += 1
@@ -75,7 +77,7 @@ def with_retry(fn, label: str):
                 raise  # a bad request will not succeed by waiting
             backoff = _server_delay(error) or min(10 * 2 ** (attempt - 1), 600)
             backoff += 5
-            if waited + backoff > MAX_WAIT_HOURS * 3600:
+            if waited + backoff > limit:
                 raise
             log.warning("%s call failed (%s: %s); retry %d in %ds",
                         label, type(error).__name__, str(error)[:120], attempt, backoff)
@@ -83,8 +85,9 @@ def with_retry(fn, label: str):
             waited += backoff
 
 
-def generate(prompt: str, provider: str = "gemini", temperature: float = config.LLM_TEMPERATURE) -> str:
-    """Return the model's text reply to `prompt`, using the cache when possible."""
+def generate(prompt: str, provider: str = "gemini", temperature: float = config.LLM_TEMPERATURE,
+             max_wait_s: float | None = None) -> str:
+    """Return the model's text reply to `prompt`, using the cache when possible. max_wait_s: see with_retry."""
     global last_latency
     call, model_name = PROVIDERS[provider]
     path = _cache_path(model_name(), prompt, temperature)
@@ -99,7 +102,7 @@ def generate(prompt: str, provider: str = "gemini", temperature: float = config.
         started["t"] = time.time()
         return call(prompt, temperature)
 
-    text = with_retry(timed_call, provider)
+    text = with_retry(timed_call, provider, max_wait_s)
     last_latency = round(time.time() - started["t"], 2)
 
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)

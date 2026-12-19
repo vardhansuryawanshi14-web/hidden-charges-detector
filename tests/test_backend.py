@@ -3,27 +3,31 @@
 Run:  python -m tests.test_backend
 Tests that need accounts create temporary Supabase users and always delete them (and their files) again.
 The analyze test uses a real document whose Method 2 answer is already in cache/, so it makes no LLM call;
-test_list_variants makes one LLM call the first time and is cached after that.
+test_list_variants makes one LLM call the first time and is cached after that. The chat test asks three real
+questions the first time (cached after that); its rate-limit and "busy" checks are simulated without API calls.
 """
 import csv
 import json
 import time
 import uuid
 from contextlib import contextmanager
+from unittest.mock import patch
 
 import httpx
 import jwt
 import pymupdf
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from google.genai import errors as gemini_errors
 from sqlalchemy import text
 
-from backend import auth
+from backend import auth, routes_chat
 from backend.main import app
-from src import config, storage
+from src import chat, config, llm_client, storage
 from src.db import engine
 from src.fields import FIELD_KEYS
 from src.llm_prompting import list_variants
+from src.normalize import quote_matches
 from src.verify_ground_truth import load_pages
 
 client = TestClient(app)
@@ -273,6 +277,99 @@ def test_history_rerun_compare_report_calculator_delete() -> None:
         assert client.delete(f"/api/analyses/{first['id']}", headers=bearer(owner)).status_code == 204
         assert not storage.exists("user-uploads", pdf) and not storage.exists("reports", f"{owner}/{first['id']}.pdf")
         assert sql("select 1 from public.documents where id = :id", id=first["document_id"]) is None
+
+
+# ---------- Ask the Document ----------
+
+def test_chat() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    pages = load_pages(row["file_name"])
+    tasks = []   # one entry per embedding request: chunks or a question
+    real_embed = chat.embed
+
+    def spy_embed(texts, task="RETRIEVAL_DOCUMENT", **kwargs):
+        tasks.append(task)
+        return real_embed(texts, task=task, **kwargs)
+
+    with temp_user() as owner, temp_user("Other User") as other, patch.object(chat, "embed", spy_embed):
+        analysis = upload(owner, data, row["file_name"], row["target_variant"]).json()
+        url, doc = f"/api/analyses/{analysis['id']}/chat", analysis["document_id"]
+
+        def ask(question: str, user_id: str = owner):
+            return client.post(url, headers=bearer(user_id), json={"question": question})
+
+        def chunk_ids() -> list:
+            return sql("select array_agg(id order by id) from public.chunks where document_id = :doc", doc=doc)[0]
+
+        # refused before any work is done
+        assert client.post(url, json={"question": "Hi"}).status_code == 401
+        assert ask("What is the late fee?", other).status_code == 404
+        assert ask("   ").status_code == 422 and ask("x" * 501).status_code == 422
+        assert chunk_ids() is None and tasks == []
+
+        # the first question creates the chunks, the second one reuses them
+        first = ask("What is the late payment fee?")
+        assert first.status_code == 200, first.text
+        ids = chunk_ids()
+        assert ids and tasks == ["RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"], tasks
+        second = ask("How much does it cost to withdraw cash with this card?")
+        assert second.status_code == 200, second.text
+        assert chunk_ids() == ids and tasks[2:] == ["RETRIEVAL_QUERY"], tasks
+        assert "1,300" in first.json()["answer"] and "2.5" in second.json()["answer"], (first.text, second.text)
+        for body in (first.json(), second.json()):
+            assert body["citations"], body
+            for citation in body["citations"]:
+                assert quote_matches(citation["quote"], pages[citation["page"]]), citation
+
+        # not in the document, although every LLM knows the answer
+        third = ask("What is the capital city of France?").json()
+        assert third == {"answer": chat.NOT_IN_DOCUMENT, "citations": []}, third
+
+        # history: oldest first; an admin may read but not write
+        messages = client.get(url, headers=bearer(owner)).json()
+        assert [m["role"] for m in messages] == ["user", "assistant"] * 3
+        assert messages[0]["content"] == "What is the late payment fee?"
+        assert messages[1]["citations"] == first.json()["citations"]
+        assert client.get(url, headers=bearer(other)).status_code == 404
+        assert client.delete(url, headers=bearer(other)).status_code == 404
+        sql("update public.profiles set role = 'admin' where id = :id", id=other)
+        assert len(client.get(url, headers=bearer(other)).json()) == 6
+        assert ask("What is the late fee?", other).status_code == 403
+        assert client.delete(url, headers=bearer(other)).status_code == 403
+
+        # Gemini daily quota used up (simulated): a quick 503, nothing saved
+        def no_quota(*_args):
+            raise gemini_errors.ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED", "message": "quota",
+                                                            "details": [{"retryDelay": "40000s"}]}})
+        vector = [[0.1] * config.GEMINI_EMBED_DIM]
+        started = time.time()
+        with patch.dict(llm_client.PROVIDERS, {"gemini": (no_quota, lambda: "simulated")}), \
+                patch.object(chat, "embed", lambda *_a, **_k: vector):
+            busy = ask("Is there a joining fee?")
+        assert busy.status_code == 503 and busy.json()["detail"] == routes_chat.BUSY, busy.text
+        assert time.time() - started < 15
+        assert len(client.get(url, headers=bearer(owner)).json()) == 6
+
+        # rate limit, no API calls: clearing the chat does not reset it, and neither does a server restart
+        calls = len(tasks)
+        routes_chat._asked[owner] = [time.time()] * config.CHAT_QUESTIONS_PER_HOUR
+        assert client.delete(url, headers=bearer(owner)).status_code == 204
+        assert client.get(url, headers=bearer(owner)).json() == []
+        assert chunk_ids() == ids, "clearing the chat must keep the chunks"
+        limited = ask("What is the late fee?")
+        assert limited.status_code == 429 and "limit" in limited.json()["detail"], limited.text
+        routes_chat._asked.clear()
+        sql("insert into public.chat_messages (analysis_id, user_id, role, content) "
+            "select cast(:id as uuid), cast(:uid as uuid), 'user', 'simulated' from generate_series(1, :n)",
+            id=analysis["id"], uid=owner, n=config.CHAT_QUESTIONS_PER_HOUR)
+        assert ask("What is the late fee?").status_code == 429
+        assert len(tasks) == calls
+
+        # deleting the analysis removes the chunks and the messages
+        assert client.delete(f"/api/analyses/{analysis['id']}", headers=bearer(owner)).status_code == 204
+        assert chunk_ids() is None
+        assert sql("select count(*) from public.chat_messages where analysis_id = :id", id=analysis["id"])[0] == 0
 
 
 def test_list_variants() -> None:
