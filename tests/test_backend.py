@@ -8,9 +8,12 @@ questions the first time (cached after that); its rate-limit and "busy" checks a
 """
 import csv
 import json
+import shutil
+import tempfile
 import time
 import uuid
 from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
@@ -23,7 +26,7 @@ from sqlalchemy import text
 
 from backend import auth, routes_chat
 from backend.main import app
-from src import chat, config, llm_client, storage
+from src import chat, config, import_experiments, llm_client, storage
 from src.db import engine
 from src.fields import FIELD_KEYS
 from src.llm_prompting import list_variants
@@ -76,6 +79,7 @@ def temp_user(full_name: str = "Test User"):
     try:
         yield user_id
     finally:
+        sql("delete from public.admin_audit_log where admin_id = :id", id=user_id)
         with engine.connect() as conn:  # every file in this user's folder, in any bucket
             files = conn.execute(text("select bucket_id, name from storage.objects where name like :prefix"),
                                  {"prefix": f"{user_id}/%"}).all()
@@ -285,11 +289,13 @@ def test_chat() -> None:
     row = ground_truth_row(TEST_DOC)
     data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
     pages = load_pages(row["file_name"])
-    tasks = []   # one entry per embedding request: chunks or a question
+    tasks, searched = [], []   # one entry per embedding request (chunks or a question); the texts searched for
     real_embed = chat.embed
 
     def spy_embed(texts, task="RETRIEVAL_DOCUMENT", **kwargs):
         tasks.append(task)
+        if task == "RETRIEVAL_QUERY":
+            searched.extend(texts)
         return real_embed(texts, task=task, **kwargs)
 
     with temp_user() as owner, temp_user("Other User") as other, patch.object(chat, "embed", spy_embed):
@@ -316,6 +322,9 @@ def test_chat() -> None:
         second = ask("How much does it cost to withdraw cash with this card?")
         assert second.status_code == 200, second.text
         assert chunk_ids() == ids and tasks[2:] == ["RETRIEVAL_QUERY"], tasks
+        # follow-ups: the search uses the previous question + the new one
+        assert searched == ["What is the late payment fee?", "What is the late payment fee?\n"
+                            "How much does it cost to withdraw cash with this card?"], searched
         assert "1,300" in first.json()["answer"] and "2.5" in second.json()["answer"], (first.text, second.text)
         for body in (first.json(), second.json()):
             assert body["citations"], body
@@ -370,6 +379,227 @@ def test_chat() -> None:
         assert client.delete(f"/api/analyses/{analysis['id']}", headers=bearer(owner)).status_code == 204
         assert chunk_ids() is None
         assert sql("select count(*) from public.chat_messages where analysis_id = :id", id=analysis["id"])[0] == 0
+
+
+# ---------- admin, demo library, research results ----------
+
+def make_admin(user_id: str) -> None:
+    sql("update public.profiles set role = 'admin' where id = :id", id=user_id)
+
+
+def last_log(admin_id: str):
+    return sql("select action, target_id, details from public.admin_audit_log where admin_id = :id "
+               "order by id desc limit 1", id=admin_id)
+
+
+@contextmanager
+def settings_restored():
+    """Put app_settings back exactly as it was, whatever the test changes."""
+    with engine.connect() as conn:
+        before = conn.execute(text("select key, value, updated_by, updated_at from public.app_settings")).all()
+    try:
+        yield
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("delete from public.app_settings"))
+            for key, value, by, at in before:
+                conn.execute(text("insert into public.app_settings values (:k, cast(:v as jsonb), :by, :at)"),
+                             {"k": key, "v": json.dumps(value), "by": by, "at": at})
+
+
+def test_admin_endpoints_refuse_others() -> None:
+    some_id = uuid.uuid4()
+    calls = [("GET", "stats"), ("GET", "users"), ("PATCH", f"users/{some_id}"), ("GET", "analyses"),
+             ("PATCH", "fields/1"), ("GET", "demo-documents"), ("POST", "demo-documents"),
+             ("DELETE", f"demo-documents/{some_id}"), ("POST", "experiments/import"), ("GET", "settings"),
+             ("PATCH", "settings"), ("GET", "audit-log")]
+    with temp_user() as user_id:
+        for method, path in calls:
+            assert client.request(method, f"/api/admin/{path}").status_code == 401, path
+            assert client.request(method, f"/api/admin/{path}", headers=bearer(user_id)).status_code == 403, path
+
+
+def test_admin_users() -> None:
+    with temp_user("Asha Admin") as admin, temp_user("Uma User") as user_id:
+        make_admin(admin)
+
+        def change(target: str, **body):
+            return client.patch(f"/api/admin/users/{target}", headers=bearer(admin), json=body)
+
+        found = client.get("/api/admin/users?search=uma%20user", headers=bearer(admin)).json()
+        mine = next(i for i in found["items"] if i["id"] == user_id)
+        assert mine["role"] == "user" and mine["analyses"] == 0 and "@" in mine["email"] and not mine["is_blocked"]
+        assert client.get("/api/admin/users?search=%25nomatch", headers=bearer(admin)).json()["total"] == 0
+
+        assert change(user_id, is_blocked=True).json() == {"id": user_id, "role": "user", "is_blocked": True}
+        assert client.get("/api/me", headers=bearer(user_id)).status_code == 403
+        entry = last_log(admin)
+        assert (entry.action, entry.target_id) == ("user.update", user_id)
+        assert entry.details["old"]["is_blocked"] is False and entry.details["new"]["is_blocked"] is True
+        assert change(user_id, is_blocked=False, role="admin").status_code == 200
+        assert change(user_id, role="user").status_code == 200   # two admins: one may be demoted
+
+        assert change(admin, role="user").status_code == 400 and change(admin, is_blocked=True).status_code == 400
+        assert change(user_id).status_code == 422 and change(user_id, role="boss").status_code == 422
+        assert change(str(uuid.uuid4()), role="user").status_code == 404
+        assert sql("select count(*) from public.admin_audit_log where admin_id = :id", id=admin)[0] == 3
+
+        # the last active admin, seen from another (pretend) admin; skipped if the project has real admins
+        if sql("select count(*) from public.profiles where role = 'admin' and not is_blocked")[0] == 1:
+            pretend = auth.User(id=str(uuid.uuid4()), role="admin", full_name=None)
+            app.dependency_overrides[auth.require_admin] = lambda: pretend
+            try:
+                assert change(admin, role="user").status_code == 409
+                assert change(admin, is_blocked=True).status_code == 409
+            finally:
+                app.dependency_overrides.clear()
+        assert client.get("/api/me", headers=bearer(admin)).json()["role"] == "admin"
+
+
+def test_admin_analyses_correction_stats() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    with temp_user() as admin, temp_user() as owner:
+        make_admin(admin)
+        analysis = upload(owner, data, row["file_name"], row["target_variant"]).json()
+
+        def listed(query: str = "") -> dict:
+            return client.get(f"/api/admin/analyses?user_id={owner}{query}", headers=bearer(admin)).json()
+
+        open_fields = sum(f["value_raw"] != "NOT_PRESENT" and not f["verified"] for f in analysis["fields"])
+        assert listed()["total"] == 1 and listed()["items"][0]["unverified_fields"] == open_fields > 0
+        assert listed("&has_unverified=true")["total"] == 1 and listed("&has_unverified=false")["total"] == 0
+        assert listed("&status=failed")["total"] == 0 and listed("&status=done")["total"] == 1
+        assert listed("&date_from=2000-01-01&date_to=2000-01-02")["total"] == 0
+        assert listed("&date_from=2000-01-01")["total"] == 1
+
+        # Review & Correct: original kept, shown value + flags + summary updated, logged
+        late = next(f for f in analysis["fields"] if f["field_key"] == "late_payment_fee")
+        assert late["value"] == late["value_raw"] and late["corrected_by_admin"] is False
+        url = f"/api/admin/fields/{late['id']}"
+        assert client.patch(url, headers=bearer(admin), json={"corrected_value": "  "}).status_code == 422
+        assert client.patch(url, headers=bearer(admin), json={"corrected_value": "Rs. 5,000"}).status_code == 200
+        seen = client.get(f"/api/analyses/{analysis['id']}", headers=bearer(owner)).json()
+        field = next(f for f in seen["fields"] if f["field_key"] == "late_payment_fee")
+        assert (field["value"], field["value_raw"]) == ("Rs. 5,000", late["value_raw"]), field
+        assert field["corrected_by_admin"] is True and field["corrected_at"]
+        assert "late_payment_fee" in [f["field"] for f in seen["red_flags"]] and "Rs. 5,000" in seen["summary_text"]
+        stored = sql("select value_raw, corrected_by from public.extracted_fields where id = :id", id=late["id"])
+        assert (stored.value_raw, str(stored.corrected_by)) == (late["value_raw"], admin)
+        entry = last_log(admin)
+        assert entry.action == "field.correct" and entry.details["value_raw"] == late["value_raw"]
+        assert entry.details["new_correction"] == "Rs. 5,000"
+        assert client.get(f"/api/analyses/{analysis['id']}/report", headers=bearer(owner)).status_code == 200
+
+        stats = client.get("/api/admin/stats", headers=bearer(admin)).json()
+        assert stats["total_users"] >= 2 and stats["total_analyses"] >= 1 and stats["failed_analyses"] >= 0
+        assert len(stats["analyses_per_day"]) == len(stats["chat_questions_per_day"]) == 30
+        assert stats["analyses_per_day"][-1]["count"] >= 1
+        assert "late_payment_fee" in [f["field"] for f in stats["top_red_flags"]]
+        assert stats["usage_today"]["llm_calls"] >= 1 and stats["usage_today"]["embedding_daily_limit"] == 1000
+
+        # an admin deleting someone else's analysis is logged too
+        assert client.delete(f"/api/analyses/{analysis['id']}", headers=bearer(admin)).status_code == 204
+        assert last_log(admin).action == "analysis.delete"
+        log = client.get("/api/admin/audit-log?page_size=2", headers=bearer(admin)).json()
+        assert [i["action"] for i in log["items"]] == ["analysis.delete", "field.correct"] and log["total"] >= 2
+
+
+def test_demo_library() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    file = {"file": (row["file_name"], data, "application/pdf")}
+    with temp_user() as admin, temp_user() as owner:
+        make_admin(admin)
+        form = {"bank": "HDFC Bank", "target_variant": row["target_variant"]}
+        demo = client.post("/api/admin/demo-documents", headers=bearer(admin), data=form, files=file)
+        assert demo.status_code == 200, demo.text
+        doc = demo.json()["document_id"]
+        try:
+            assert last_log(admin).action == "demo.add"
+            stored = sql("select source, is_public, user_id, bank from public.documents where id = :id", id=doc)
+            assert tuple(stored) == ("demo", True, None, "HDFC Bank"), stored
+            # guests: list, result and PDF without login; nothing else
+            shown = next(d for d in client.get("/api/demo-documents").json() if d["id"] == doc)
+            assert httpx.get(shown["pdf_url"], timeout=30).content[:5] == b"%PDF-"
+            with patch.object(llm_client, "generate", side_effect=AssertionError("LLM called")):
+                result = client.get(f"/api/demo/{doc}").json()
+            assert len(result["fields"]) == 12 and result["id"] == demo.json()["id"]
+            assert client.post(f"/api/analyses/{result['id']}/chat", json={"question": "Hi"}).status_code == 401
+            # a private document is not readable through the demo address, nor deletable as a demo
+            private = upload(owner, data, row["file_name"], row["target_variant"]).json()["document_id"]
+            assert client.get(f"/api/demo/{private}").status_code == 404
+            assert client.delete(f"/api/admin/demo-documents/{private}", headers=bearer(admin)).status_code == 404
+            assert doc in [d["id"] for d in client.get("/api/admin/demo-documents", headers=bearer(admin)).json()]
+            # a demo whose analysis fails leaves nothing behind
+            count = "select (select count(*) from public.documents), (select count(*) from storage.objects)"
+            before = tuple(sql(count))
+            with patch("backend.routes_analyze.extract", side_effect=RuntimeError("simulated")):
+                failed = client.post("/api/admin/demo-documents", headers=bearer(admin), data=form, files=file)
+            assert failed.status_code == 502 and tuple(sql(count)) == before
+        finally:
+            removed = client.delete(f"/api/admin/demo-documents/{doc}", headers=bearer(admin))
+        assert removed.status_code == 204 and last_log(admin).action == "demo.delete"
+        assert client.get(f"/api/demo/{doc}").status_code == 404
+        assert not storage.exists("demo-documents", f"{doc}.pdf")
+
+
+def test_experiments_import() -> None:
+    """Imports a copy of one real metrics file under a test name, so the real rows are never touched."""
+    run_id = "hcd_test_run"
+    info = {"experiment": "test", "method": "regex", "dataset": "real", "model": None,
+            "embedding_model": None, "chunk_size": None}
+    source = config.RESULTS_DIR / "metrics" / "regex_real.csv"
+    total = next(r for r in csv.DictReader(open(source, encoding="utf-8")) if r["scope"] == "ALL")
+    with temp_user() as admin, tempfile.TemporaryDirectory() as folder:
+        make_admin(admin)
+        for name in (run_id, "unknown_file"):
+            shutil.copy(source, Path(folder) / f"{name}.csv")
+        try:
+            with patch.object(import_experiments, "METRICS_DIR", Path(folder)), \
+                    patch.object(import_experiments, "describe", lambda r: info if r == run_id else None):
+                for _ in range(2):   # the second import replaces the first
+                    result = client.post("/api/admin/experiments/import", headers=bearer(admin)).json()
+                    assert result == {"imported": [run_id], "skipped": ["unknown_file"]}, result
+            rows = [r for r in client.get("/api/experiments").json() if r["run_id"] == run_id]
+            assert len(rows) == 1
+            for metric in ("accuracy", "precision", "recall", "f1", "hallucination_rate", "avg_latency_s"):
+                assert rows[0][metric] == float(total[metric]), metric
+            assert set(rows[0]["config"]["by_field"]) == set(FIELD_KEYS)
+            assert last_log(admin).action == "experiments.import"
+        finally:
+            sql("delete from public.experiment_results where run_id = :id", id=run_id)
+    described = [import_experiments.describe(p.stem) for p in import_experiments.METRICS_DIR.glob("*.csv")]
+    assert described and all(described), "a real metrics file has an unknown name"
+
+
+def test_settings_and_maintenance() -> None:
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    with temp_user() as admin, temp_user() as user_id, settings_restored():
+        make_admin(admin)
+
+        def change(**body):
+            return client.patch("/api/admin/settings", headers=bearer(admin), json=body)
+
+        for bad in ({"max_upload_mb": 11}, {"max_pages": 0}, {"active_llm": "other"}, {"maintenance": True}):
+            assert change(**bad).status_code == 422, bad
+        assert change().status_code == 400
+
+        analysis = upload(user_id, data, row["file_name"], row["target_variant"]).json()
+        assert change(max_pages=2).json()["max_pages"] == 2   # R06 has 5 pages
+        refused = upload(user_id, data)
+        assert refused.status_code == 413 and "limit is 2" in refused.json()["detail"], refused.text
+        entry = last_log(admin)
+        assert entry.action == "settings.update" and entry.details["new"] == {"max_pages": 2}
+        assert change(max_pages=40, maintenance_mode=True).json()["maintenance_mode"] is True
+
+        chat_url = f"/api/analyses/{analysis['id']}/chat"
+        for response in (upload(user_id, data), client.post(chat_url, headers=bearer(user_id), json={"question": "Hi"})):
+            assert response.status_code == 503 and "maintenance" in response.json()["detail"], response.text
+        assert client.get(f"/api/analyses/{analysis['id']}", headers=bearer(user_id)).status_code == 200
+        assert upload(admin, data, row["file_name"], row["target_variant"]).status_code == 200
+        assert change(maintenance_mode=False).status_code == 200
 
 
 def test_list_variants() -> None:

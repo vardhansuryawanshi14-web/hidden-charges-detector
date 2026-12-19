@@ -1,8 +1,33 @@
-"""Request bodies (Pydantic models) for the analysis endpoints."""
+"""Request bodies (Pydantic models) for the API."""
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from backend.settings import Pages, Provider, UploadMb
+
+
+class UserUpdateRequest(BaseModel):
+    role: Literal["user", "admin"] | None = None
+    is_blocked: bool | None = None
+
+    @model_validator(mode="after")
+    def something_to_change(self):
+        if self.role is None and self.is_blocked is None:
+            raise ValueError("send role and/or is_blocked")
+        return self
+
+
+class CorrectionRequest(BaseModel):
+    corrected_value: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class SettingsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # a misspelled setting is an error, not silently ignored
+    active_llm: Provider | None = None
+    max_upload_mb: UploadMb | None = None
+    max_pages: Pages | None = None
+    maintenance_mode: bool | None = None
 
 
 class ChatRequest(BaseModel):

@@ -3,6 +3,7 @@
 Supabase signs each token with a private key; we check the signature with the matching public key
 from the project's JWKS address, so no secret is needed here. The profiles row gives role and blocked status.
 """
+import json
 import logging
 from dataclasses import dataclass
 
@@ -77,3 +78,13 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(403, "Admin only")
     return user
+
+
+def log_admin_action(conn, admin: User, action: str, target_type: str, target_id, details: dict) -> None:
+    """Write one admin_audit_log row (who, what, target, details) inside the caller's transaction."""
+    conn.execute(text(
+        "insert into public.admin_audit_log (admin_id, action, target_type, target_id, details) "
+        "values (:admin, :action, :type, :target, cast(:details as jsonb))"),
+        {"admin": admin.id, "action": action, "type": target_type,
+         "target": None if target_id is None else str(target_id),
+         "details": json.dumps(details, ensure_ascii=False, default=str)})

@@ -9,7 +9,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import text
 
-from backend.auth import User, get_current_user
+from backend.auth import User, get_current_user, log_admin_action
 from backend.routes_analyze import field_values, owned_analysis
 from backend.schemas import CalculateRequest, CompareRequest
 from src import storage
@@ -35,7 +35,7 @@ def list_analyses(page: int = Query(1, ge=1), page_size: int = Query(10, ge=1, l
         items = conn.execute(text(
             "select a.id, d.file_name, d.bank, d.doc_type, a.target_variant, a.status, a.created_at, "
             "(select count(*) from public.extracted_fields f where f.analysis_id = a.id "
-            " and f.value_raw <> 'NOT_PRESENT') as fees_found, "
+            " and coalesce(f.corrected_value, f.value_raw) <> 'NOT_PRESENT') as fees_found, "
             f"coalesce(jsonb_array_length(a.red_flags), 0) as red_flag_count {where} "
             "order by a.created_at desc limit :limit offset :offset"),
             {**params, "limit": page_size, "offset": (page - 1) * page_size}).mappings().all()
@@ -55,6 +55,9 @@ def delete_analysis(analysis_id: uuid.UUID, user: User = Depends(get_current_use
         if others == 0:
             pdf_path = conn.execute(text("delete from public.documents where id = :doc returning storage_path"),
                                     {"doc": analysis["document_id"]}).scalar_one()
+        if analysis["user_id"] != user.id:  # an admin deleted someone else's analysis
+            log_admin_action(conn, user, "analysis.delete", "analysis", analysis_id, {
+                "owner": analysis["user_id"], "file_name": analysis["file_name"], "document_deleted": others == 0})
     # Files after the rows: if Storage fails, only an orphan file is left (logged), never a broken row.
     files = [(REPORTS_BUCKET, f"{analysis['user_id']}/{analysis_id}.pdf")]
     if pdf_path:
@@ -88,7 +91,8 @@ def report(analysis_id: uuid.UUID, user: User = Depends(get_current_user)) -> Re
     analysis = owned_analysis(analysis_id, user)
     pdf = build_report(analysis)
     try:
-        storage.upload(REPORTS_BUCKET, f"{analysis['user_id']}/{analysis_id}.pdf", pdf)
+        if analysis["user_id"]:  # a demo analysis has no owner folder to save in
+            storage.upload(REPORTS_BUCKET, f"{analysis['user_id']}/{analysis_id}.pdf", pdf)
     except Exception as error:  # the user still gets the PDF
         log.error("Could not save report %s: %s", analysis_id, error)
     return Response(pdf, media_type="application/pdf",

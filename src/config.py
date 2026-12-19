@@ -60,5 +60,10 @@ CHAT_HISTORY_MESSAGES = 4        # earlier messages shown to the LLM for context
 CHAT_QUESTIONS_PER_HOUR = 20     # per user
 CHAT_MAX_WAIT_S = 20             # longest wait for a busy Gemini before the chat gives up
 
+# --- Gemini free-tier limits, only shown on the admin dashboard ---
+GEMINI_EMBED_DAILY_LIMIT = 1000  # from the quota error seen during E3 (2026-12-15)
+# Not in Google's docs; copy "requests per day" from AI Studio -> Rate limits into .env. None = unknown.
+GEMINI_LLM_DAILY_LIMIT = int(env("GEMINI_LLM_DAILY_LIMIT") or 0) or None
+
 # A page with fewer characters than this is probably a scanned image.
 LOW_TEXT_CHARS = 100
