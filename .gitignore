@@ -16,3 +16,7 @@ MEMORY.md
 
 # Local MCP server config (Claude Code)
 .mcp.json
+
+# Local folders (Claude Code settings, paper drafts kept local for now)
+.claude/
+docs/
