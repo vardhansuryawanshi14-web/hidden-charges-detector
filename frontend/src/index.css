@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-primary-solid: var(--primary-solid);
+    --color-paper: var(--paper);
+    --color-ink-line: var(--ink-line);
+    --color-cyan-text: var(--cyan-text);
+    --color-risk: var(--risk);
+    --color-verified: var(--verified);
+    --color-verified-text: var(--verified-text);
+    --font-heading: var(--font-sans);
+    --font-sans: 'Inter Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #F8FAFC;
+    --foreground: #0F172A;
+    --card: #FFFFFF;
+    --card-foreground: #0F172A;
+    --popover: #FFFFFF;
+    --popover-foreground: #0F172A;
+    --primary: #2563EB;
+    --primary-foreground: #FFFFFF;
+    --primary-solid: #2563EB; /* filled buttons: white text needs 4.5:1 */
+    --secondary: #0891B2;
+    --secondary-foreground: #FFFFFF;
+    --cyan-text: #0E7490; /* #0891B2 is too pale for small text on white */
+    --muted: #F1F5F9;
+    --muted-foreground: #475569;
+    --accent: #EFF6FF;
+    --accent-foreground: #0F172A;
+    --destructive: #DC2626;
+    --risk: #DC2626; /* red = red flags and errors only */
+    --verified: #16A34A;
+    --verified-text: #15803D; /* green = verified only */
+    --border: #E2E8F0;
+    --input: #8391A7; /* field borders need 3:1 */
+    --ring: #2563EB;
+    --chart-1: #2563EB;
+    --chart-2: #0891B2;
+    --chart-3: #64748B;
+    --chart-4: #93C5FD;
+    --chart-5: #94A3B8;
+    --radius: 0.625rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #334155;
+    --sidebar-primary: #2563EB;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #EFF6FF;
+    --sidebar-accent-foreground: #0F172A;
+    --sidebar-border: #E2E8F0;
+    --sidebar-ring: #2563EB;
+    --gradient-from: #2563EB;
+    --gradient-to: #0891B2;
+    --dot: rgb(15 23 42 / 0.09);
+    --paper: #FFFFFF;
+    --ink-line: #CBD5E1;
+}
+
+.dark {
+    --background: #070D1A;
+    --foreground: #F1F5F9;
+    --card: #0F172A;
+    --card-foreground: #F1F5F9;
+    --popover: #0F172A;
+    --popover-foreground: #F1F5F9;
+    --primary: #3B82F6;
+    --primary-foreground: #FFFFFF;
+    --primary-solid: #2563EB; /* white on #3B82F6 is only 3.7:1 */
+    --secondary: #22D3EE;
+    --secondary-foreground: #070D1A;
+    --cyan-text: #22D3EE;
+    --muted: #1E293B;
+    --muted-foreground: #94A3B8;
+    --accent: #1E293B;
+    --accent-foreground: #F1F5F9;
+    --destructive: #F87171;
+    --risk: #F87171;
+    --verified: #4ADE80;
+    --verified-text: #4ADE80;
+    --border: #1E293B;
+    --input: #5B6B85;
+    --ring: #3B82F6;
+    --chart-1: #3B82F6;
+    --chart-2: #22D3EE;
+    --chart-3: #64748B;
+    --chart-4: #1D4ED8;
+    --chart-5: #94A3B8;
+    --sidebar: #0B1222;
+    --sidebar-foreground: #CBD5E1;
+    --sidebar-primary: #2563EB;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #1E293B;
+    --sidebar-accent-foreground: #F1F5F9;
+    --sidebar-border: #1E293B;
+    --sidebar-ring: #3B82F6;
+    --gradient-from: #3B82F6;
+    --gradient-to: #22D3EE;
+    --dot: rgb(148 163 184 / 0.11);
+    --paper: #131D33;
+    --ink-line: #2A3A55;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    scrollbar-color: var(--input) transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--primary-solid);
+    color: #ffffff;
+  }
+  input {
+    caret-color: var(--primary);
+  }
+}
+
+/* Blue to cyan: only for the logo, one headline phrase and soft glows. */
+@utility bg-brand {
+  background-image: linear-gradient(100deg, var(--gradient-from), var(--gradient-to));
+}
+
+@utility text-brand {
+  background-image: linear-gradient(100deg, var(--gradient-from), var(--gradient-to));
+  background-clip: text;
+  color: transparent;
+}
+
+@utility glow-brand {
+  box-shadow:
+    -24px 24px 90px -30px color-mix(in srgb, var(--gradient-from) 42%, transparent),
+    24px 32px 90px -30px color-mix(in srgb, var(--gradient-to) 34%, transparent);
+}
+
+@utility animate-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
