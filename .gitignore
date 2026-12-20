@@ -13,3 +13,6 @@ data/raw_real/*.pdf
 # Local-only project notes (kept on laptop, not on GitHub)
 CLAUDE.md
 MEMORY.md
+
+# Local MCP server config (Claude Code)
+.mcp.json
