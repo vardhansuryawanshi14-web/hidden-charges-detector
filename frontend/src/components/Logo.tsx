@@ -50,13 +50,14 @@ export function Logo({
       to="/"
       aria-label={hideName ? "FeeLens AI home" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group/logo inline-flex min-h-11 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <LogoMark />
+      {/* Hover / keyboard focus: soft green glow, icon grows a little, name brightens. */}
+      <LogoMark className="transition-[box-shadow,transform] duration-250 ease-out group-hover/logo:scale-105 group-hover/logo:shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_40%,transparent)] group-focus-visible/logo:scale-105 group-focus-visible/logo:shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_40%,transparent)] motion-reduce:transition-none" />
       {!hideName && (
-        <span className="text-title-md font-semibold tracking-tight">
+        <span className="text-title-md font-semibold tracking-tight text-foreground/85 transition-colors duration-250 group-hover/logo:text-foreground group-focus-visible/logo:text-foreground">
           FeeLens AI
         </span>
       )}

@@ -1,5 +1,5 @@
 // Landing page, rebuilt from the Stitch "feelens_ai_landing_page" screen.
-// React Bits: Liquid Ether (hero background, lazy), Variable Proximity (headline), Specular Button (main CTA),
+// React Bits: Liquid Ether (hero background, lazy), Blur Text (headline), Specular Button (main CTA),
 // Animated List (example card), Count Up (stats), Spotlight Card (steps), Magic Bento (features, lazy).
 import {
   ArrowRight,
@@ -16,7 +16,6 @@ import {
   lazy,
   Suspense,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -26,10 +25,11 @@ import { CtaButton } from "@/components/CtaButton";
 import { Spotlight } from "@/components/Spotlight";
 import AnimatedList from "@/components/reactbits/AnimatedList";
 import CountUp from "@/components/reactbits/CountUp";
-import VariableProximity from "@/components/reactbits/VariableProximity";
+import BlurText from "@/components/reactbits/BlurText";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRichEffects } from "@/lib/effects";
+import { useReducedMotion, useRichEffects } from "@/lib/effects";
 import { e1, pct, useExperiments } from "@/lib/experiments";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,7 @@ export default function Landing() {
 }
 
 function Hero() {
-  const headline = useRef<HTMLHeadingElement>(null);
+  const still = useReducedMotion();
   return (
     <section className="relative isolate overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:pt-32 md:pb-16 lg:grid-cols-12 [&>*]:min-w-0">
@@ -96,25 +96,34 @@ function Hero() {
           />
           <div className="flex flex-col gap-4">
             <h1
-              ref={headline}
               className="text-display-sm font-semibold md:text-display-lg"
             >
-              <VariableProximity
-                label="Spot Every Hidden Bank Charge Before You Sign."
-                containerRef={headline}
-                fromFontVariationSettings="'wght' 600"
-                toFontVariationSettings="'wght' 800"
-                radius={110}
-                falloff="gaussian"
+              {/* React Bits Blur Text: words go from blurred to sharp one by one (instant with reduced motion). */}
+              <BlurText
+                text="Spot Every Hidden Bank Charge Before You Sign."
+                animateBy="words"
+                direction="top"
+                delay={90}
+                trigger="load"
               />
             </h1>
-            <p className="max-w-prose text-body-lg text-muted-foreground">
+            <motion.p
+              initial={still ? false : { opacity: 0, filter: "blur(8px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
+              className="max-w-prose text-body-lg text-muted-foreground"
+            >
               Upload an Indian credit card MITC or personal loan KFS PDF.
               FeeLens AI lists every fee and penalty with the page it is on and
               the exact words from the document.
-            </p>
+            </motion.p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <motion.div
+            initial={still ? false : { opacity: 0, filter: "blur(8px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ delay: 0.95, duration: 0.5, ease: "easeOut" }}
+            className="flex flex-wrap items-center gap-3 pt-1"
+          >
             <CtaButton to="/upload">Analyze a document</CtaButton>
             <Button
               asChild
@@ -124,7 +133,7 @@ function Hero() {
             >
               <Link to="/demo">Try a demo</Link>
             </Button>
-          </div>
+          </motion.div>
         </div>
         <div className="lg:col-span-6">
           <ExampleCard />
