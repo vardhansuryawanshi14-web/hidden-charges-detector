@@ -21,6 +21,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from "lucide-react";
 import { useState, type ReactElement, type ReactNode } from "react";
+import { LoadError } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -65,6 +66,9 @@ interface Props<T extends RowData> {
   pagination: PaginationState;
   onPaginationChange: (next: PaginationState) => void;
   loading?: boolean;
+  /** Load failed: shown in place of the rows, with a Retry button. */
+  error?: string | null;
+  onRetry?: () => void;
   empty: ReactNode;
   toolbar?: ReactNode;
   caption: string;
@@ -80,6 +84,8 @@ export function DataTable<T extends RowData>({
   pagination,
   onPaginationChange,
   loading,
+  error,
+  onRetry,
   empty,
   toolbar,
   caption,
@@ -192,7 +198,18 @@ export function DataTable<T extends RowData>({
               ))}
             </TableHeader>
             <TableBody>
-              {loading ? (
+              {error && onRetry ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={visible} className="p-4">
+                    <LoadError
+                      message={error}
+                      onRetry={onRetry}
+                      retrying={loading}
+                      className="border-0 bg-transparent"
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : loading ? (
                 Array.from({ length: 5 }, (_, i) => (
                   <TableRow key={i}>
                     <TableCell colSpan={visible} className="px-4">

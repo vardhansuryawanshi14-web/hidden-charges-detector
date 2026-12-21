@@ -1,10 +1,11 @@
 // Admin: Demo Document Library (GET /api/admin/demo-documents). Delete asks first (Alert Dialog).
 // Uploading a new demo PDF is the next pass.
 import { FileText, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   EmptyState,
+  LoadError,
   PageBody,
   PageHeader,
   Panel,
@@ -31,24 +32,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { errorText, type DemoDocument } from "@/lib/admin";
+import { errorText, useAdminData, type DemoDocument } from "@/lib/admin";
 import { api } from "@/lib/api";
 import { shortDate } from "@/lib/history";
 
 export default function DemoLibrary() {
-  const [docs, setDocs] = useState<DemoDocument[] | null>(null);
+  const {
+    data: docs,
+    error,
+    loading,
+    reload,
+  } = useAdminData<DemoDocument[]>("/api/admin/demo-documents");
   const [toDelete, setToDelete] = useState<DemoDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    api<DemoDocument[]>("/api/admin/demo-documents").then(setDocs, (caught) => {
-      setDocs([]);
-      toast.error("Demo documents could not load", {
-        description: errorText(caught),
-      });
-    });
-  }, [version]);
 
   const remove = async () => {
     if (!toDelete) return;
@@ -61,7 +57,7 @@ export default function DemoLibrary() {
         description: toDelete.file_name,
       });
       setToDelete(null);
-      setVersion((n) => n + 1);
+      reload();
     } catch (caught) {
       toast.error("The demo document was not deleted", {
         description: errorText(caught),
@@ -78,7 +74,15 @@ export default function DemoLibrary() {
         description="Sample bank PDFs that visitors can try without signing up."
       />
       <Panel glow={false} className="overflow-hidden">
-        {docs === null ? (
+        {error ? (
+          <LoadError
+            title="Demo documents could not load"
+            message={error}
+            onRetry={reload}
+            retrying={loading}
+            className="m-4"
+          />
+        ) : docs === null ? (
           <div className="flex flex-col gap-2 p-4">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-10 w-full" />

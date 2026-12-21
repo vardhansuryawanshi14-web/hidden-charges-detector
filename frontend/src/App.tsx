@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { RedirectIfSignedIn, RequireAdmin, RequireUser } from '@/components/RouteGuards'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -129,8 +129,8 @@ const router = createBrowserRouter([
                 lazy: page(() => import('@/pages/admin/AllAnalyses')),
               },
               {
-                path: 'review',
-                lazy: page(() => import('@/pages/admin/ReviewCorrect')),
+                path: 'review', // now a tab of the Analyses page
+                element: <Navigate to="/admin/analyses?view=review" replace />,
               },
               {
                 path: 'demo-documents',

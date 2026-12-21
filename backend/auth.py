@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from src import config
-from src.db import engine
+from src.db import read_engine
 
 log = logging.getLogger("backend.auth")
 
@@ -47,7 +47,7 @@ def verify_token(token: str) -> str:
 def load_user(user_id: str) -> User:
     """Load the profiles row; 403 if it is missing or the user is blocked."""
     try:
-        with engine.connect() as conn:
+        with read_engine.connect() as conn:
             row = conn.execute(text("select role, is_blocked, full_name from public.profiles where id = :id"),
                                {"id": user_id}).first()
     except OperationalError:

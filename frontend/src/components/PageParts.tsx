@@ -1,6 +1,7 @@
-import type { LucideIcon } from "lucide-react";
+import { AlertTriangle, RotateCw, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { GlowCard } from "@/components/GlowCard";
+import { Button } from "@/components/ui/button";
 import CountUp from "@/components/reactbits/CountUp";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +77,44 @@ export function Panel({
     <GlowCard as={as} className={className} {...rest}>
       {children}
     </GlowCard>
+  );
+}
+
+/** A load failed (or took longer than 15 s): say what happened and offer to try again. Never an endless skeleton. */
+export function LoadError({
+  title = "This could not load",
+  message,
+  onRetry,
+  retrying = false,
+  className,
+}: {
+  title?: string;
+  message: string;
+  onRetry: () => void;
+  retrying?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-xl border border-destructive/40 bg-error-container/40 px-6 py-10 text-center",
+        className,
+      )}
+    >
+      <span className="inline-flex size-10 items-center justify-center rounded-lg border border-destructive/40 bg-background text-destructive">
+        <AlertTriangle className="size-5" aria-hidden="true" />
+      </span>
+      <h2 className="text-title-md font-medium">{title}</h2>
+      <p className="max-w-md text-body-md text-muted-foreground">{message}</p>
+      <Button variant="outline" onClick={onRetry} disabled={retrying}>
+        <RotateCw
+          className={cn(retrying && "motion-safe:animate-spin")}
+          aria-hidden="true"
+        />
+        {retrying ? "Retrying…" : "Retry"}
+      </Button>
+    </div>
   );
 }
 

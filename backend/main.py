@@ -17,7 +17,7 @@ from backend.routes_analyze import router as analyze_router
 from backend.routes_chat import router as chat_router
 from backend.routes_public import router as public_router
 from src import config
-from src.db import engine
+from src.db import read_engine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("backend")
@@ -44,7 +44,7 @@ app.add_middleware(
 def database_reachable() -> bool:
     """True if a simple query works (False e.g. when the Supabase project is paused)."""
     try:
-        with engine.connect() as conn:
+        with read_engine.connect() as conn:
             conn.execute(text("select 1"))
         return True
     except Exception as error:  # any failure means "not reachable"; the reason goes to the log only

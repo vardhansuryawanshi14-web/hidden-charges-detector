@@ -8,7 +8,7 @@ import { usePaged, type AuditEntry } from "@/lib/admin";
 
 export default function AuditLog() {
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 25 });
-  const { data, loading } = usePaged<AuditEntry>(
+  const { data, loading, error, reload } = usePaged<AuditEntry>(
     "/api/admin/audit-log",
     {},
     pagination.pageIndex,
@@ -68,6 +68,8 @@ export default function AuditLog() {
         pagination={pagination}
         onPaginationChange={setPagination}
         loading={loading && !data}
+        error={error}
+        onRetry={reload}
         getRowId={(row) => String(row.id)}
         empty={
           <EmptyState icon={ScrollText} title="No admin changes yet">

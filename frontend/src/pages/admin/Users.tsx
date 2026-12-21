@@ -84,7 +84,7 @@ export default function Users() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 });
-  const { data, loading, reload } = usePaged<AdminUser>(
+  const { data, loading, error, reload } = usePaged<AdminUser>(
     "/api/admin/users",
     { search: query },
     pagination.pageIndex,
@@ -240,6 +240,8 @@ export default function Users() {
         pagination={pagination}
         onPaginationChange={setPagination}
         loading={loading && !data}
+        error={error}
+        onRetry={reload}
         getRowId={(row) => row.id}
         empty={
           <EmptyState icon={Search} title="No users found">

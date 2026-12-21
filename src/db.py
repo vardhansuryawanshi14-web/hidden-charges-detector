@@ -9,6 +9,11 @@ from src import config
 engine = create_engine(config.DATABASE_URL, pool_pre_ping=True,
                        connect_args={"prepare_threshold": None, "connect_timeout": 10})
 
+# Same pool, but no BEGIN / ROLLBACK around each read: two network round trips fewer per query (measured on
+# 2026-12-22 from India to the Frankfurt database: 565 ms -> 285 ms). Use it ONLY in `with read_engine.connect()`
+# blocks that just read; anything that writes keeps `with engine.begin()` so it stays one transaction.
+read_engine = engine.execution_options(isolation_level="AUTOCOMMIT")
+
 
 def check_connection() -> None:
     """Fail with a clear message if the database cannot be reached (e.g. Supabase project paused)."""

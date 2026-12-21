@@ -16,7 +16,7 @@ from backend.routes_analyze import DEMO_BUCKET, load_analysis, run_analysis, sto
 from backend.schemas import CorrectionRequest, SettingsRequest, UserUpdateRequest
 from backend.settings import AppSettings, load_settings
 from src import config, storage
-from src.db import engine
+from src.db import engine, read_engine
 from src.fields import FIELD_BY_KEY
 from src.import_experiments import import_metrics
 from src.llm_client import PROVIDERS
@@ -85,7 +85,7 @@ def usage_today(conn) -> dict:
 @router.get("/stats")
 def stats() -> dict:
     """Numbers for the admin dashboard."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         totals = conn.execute(text(
             "select (select count(*) from public.profiles) as total_users, count(*) as total_analyses, "
             "count(*) filter (where status = 'failed') as failed_analyses from public.analyses")).mappings().one()
@@ -106,7 +106,7 @@ def stats() -> dict:
 @router.get("/users")
 def list_users(search: str = Query("", max_length=100), page: int = PageNumber, page_size: int = PageSize) -> dict:
     """All users, newest first; optional search in email or name."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         return paged(conn,
                      "p.id, u.email, p.full_name, p.role, p.is_blocked, p.created_at, "
                      "(select count(*) from public.analyses a where a.user_id = p.id) as analyses",
@@ -159,7 +159,7 @@ def list_all_analyses(status: str | None = Query(None, pattern="^(processing|don
     if has_unverified is not None:
         where.append(f"{unverified} {'>' if has_unverified else '='} 0")
     params = {"status": status, "user_id": user_id, "date_from": date_from, "date_to": date_to}
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         return paged(conn,
                      "a.id, a.user_id, u.email, d.file_name, d.bank, d.doc_type, d.source, a.target_variant, a.model, "
                      f"a.status, a.error, a.created_at, {unverified} as unverified_fields",
@@ -204,7 +204,7 @@ def correct_field(field_id: int, body: CorrectionRequest, admin: User = Depends(
 @router.get("/demo-documents")
 def list_demo_documents() -> list[dict]:
     """Every demo document with its number of finished analyses."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         rows = conn.execute(text(
             "select d.id, d.file_name, d.bank, d.doc_type, d.page_count, d.is_public, d.created_at, "
             "(select count(*) from public.analyses a where a.document_id = d.id and a.status = 'done') as analyses "
@@ -294,7 +294,7 @@ def update_settings(body: SettingsRequest, admin: User = Depends(require_admin))
 @router.get("/audit-log")
 def audit_log(page: int = PageNumber, page_size: int = PageSize) -> dict:
     """What admins changed, newest first."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         return paged(conn, "l.id, l.admin_id, u.email as admin_email, l.action, l.target_type, l.target_id, "
                            "l.details, l.created_at",
                      "from public.admin_audit_log l left join auth.users u on u.id = l.admin_id",

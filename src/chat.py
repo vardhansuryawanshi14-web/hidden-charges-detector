@@ -19,7 +19,7 @@ from collections.abc import Callable
 from sqlalchemy import text
 
 from src import config
-from src.db import engine
+from src.db import engine, read_engine
 from src.embeddings import embed
 from src.llm_client import generate
 from src.normalize import quote_matches
@@ -57,7 +57,7 @@ INPUT:
 
 def index_document(document_id: uuid.UUID, load_pages: Callable[[], dict[int, str]]) -> None:
     """Save the document's chunks if it has none yet. load_pages() is called only in that case."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         if conn.execute(text("select 1 from public.chunks where document_id = :doc limit 1"),
                         {"doc": document_id}).first():
             return
@@ -115,7 +115,7 @@ def answer_question(document_id: uuid.UUID, question: str, history: list[dict], 
     previous = next((m["content"] for m in reversed(history) if m["role"] == "user"), None)
     search_text = f"{previous}\n{question}" if previous else question
     vector = embed([search_text], task="RETRIEVAL_QUERY", max_wait_s=config.CHAT_MAX_WAIT_S)[0]
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         chunks = nearest_chunks(conn, "public.chunks", "document_id = :doc", {"doc": document_id},
                                 vector, config.CHAT_TOP_K)
     prompt = PROMPT + json.dumps({

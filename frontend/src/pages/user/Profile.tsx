@@ -542,7 +542,7 @@ function DataCard() {
       description="Analyses are saved to your account so you can open them again."
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2">
           {count === null ? (
             <Skeleton className="h-8 w-12" />
           ) : (
@@ -553,7 +553,7 @@ function DataCard() {
           <span className="text-body-md text-muted-foreground">
             saved {count === 1 ? "analysis" : "analyses"}
           </span>
-        </p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"

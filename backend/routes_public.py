@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from backend.routes_analyze import DEMO_BUCKET, load_analysis
 from src import config
-from src.db import engine
+from src.db import read_engine
 
 router = APIRouter(prefix="/api")
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api")
 @router.get("/demo-documents")
 def demo_documents() -> list[dict]:
     """The public demo documents that have a finished analysis, newest first."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         rows = conn.execute(text(
             "select id, file_name, bank, doc_type, page_count, created_at from public.documents d "
             "where source = 'demo' and is_public and exists (select 1 from public.analyses a "
@@ -29,7 +29,7 @@ def demo_documents() -> list[dict]:
 @router.get("/demo/{document_id}")
 def demo_result(document_id: uuid.UUID) -> dict:
     """The newest stored analysis of one public demo document."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         analysis_id = conn.execute(text(
             "select a.id from public.analyses a join public.documents d on d.id = a.document_id "
             "where d.id = :id and d.source = 'demo' and d.is_public and a.status = 'done' "
@@ -43,7 +43,7 @@ def demo_result(document_id: uuid.UUID) -> dict:
 @router.get("/experiments")
 def experiments() -> list[dict]:
     """Every row of experiment_results, for the Research page."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         rows = conn.execute(text("select * from public.experiment_results "
                                  "order by experiment, dataset, method, chunk_size")).mappings().all()
     return [dict(r) for r in rows]

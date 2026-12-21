@@ -5,6 +5,9 @@ services:
     name: hidden-charges-detector-api
     runtime: python
     plan: free
+    # Same region as the Supabase database (eu-central-1 = Frankfurt). Render's default (Oregon) would add a
+    # US-Europe round trip (about 150 ms) to every database query.
+    region: frankfurt
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     envVars:

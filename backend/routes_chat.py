@@ -18,7 +18,7 @@ from backend.schemas import ChatRequest
 from backend.settings import load_settings, require_open_site
 from src import config
 from src.chat import answer_question, index_document
-from src.db import engine
+from src.db import engine, read_engine
 
 log = logging.getLogger("backend.chat")
 router = APIRouter(prefix="/api")
@@ -40,7 +40,7 @@ def own_chat(analysis_id: uuid.UUID, user: User) -> dict:
 def check_rate_limit(user_id: str) -> None:
     """Count this question; 429 when the user already asked the maximum in the last hour.
     The saved messages survive a server restart; the in-memory list survives "clear chat". The higher one counts."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         saved = conn.execute(text(
             "select count(*) from public.chat_messages where user_id = :uid and role = 'user' "
             "and created_at > now() - interval '1 hour'"), {"uid": user_id}).scalar_one()
@@ -65,7 +65,7 @@ def ask(analysis_id: uuid.UUID, body: ChatRequest, user: User = Depends(require_
     analysis = own_chat(analysis_id, user)
     check_rate_limit(user.id)
     document_id = analysis["document_id"]
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         latest = conn.execute(text(
             "select role, content from public.chat_messages where analysis_id = :id order by id desc limit :n"),
             {"id": analysis_id, "n": config.CHAT_HISTORY_MESSAGES}).mappings().all()
@@ -97,7 +97,7 @@ def ask(analysis_id: uuid.UUID, body: ChatRequest, user: User = Depends(require_
 def chat_history(analysis_id: uuid.UUID, user: User = Depends(get_current_user)) -> list[dict]:
     """The saved messages, oldest first (owner or admin)."""
     owned_analysis(analysis_id, user)
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         rows = conn.execute(text("select id, role, content, citations, created_at from public.chat_messages "
                                  "where analysis_id = :id order by id"), {"id": analysis_id}).mappings().all()
     return [dict(r) for r in rows]

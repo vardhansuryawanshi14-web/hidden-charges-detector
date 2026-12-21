@@ -14,7 +14,7 @@ from backend.routes_analyze import field_values, owned_analysis
 from backend.schemas import CalculateRequest, CompareRequest
 from src import storage
 from src.costs import calculate, compare_fees
-from src.db import engine
+from src.db import engine, read_engine
 from src.report import build_report
 
 log = logging.getLogger("backend.analyses")
@@ -30,7 +30,7 @@ def list_analyses(page: int = Query(1, ge=1), page_size: int = Query(10, ge=1, l
     where = ("from public.analyses a join public.documents d on d.id = a.document_id "
              "where a.user_id = :uid and (d.file_name ilike :pattern or coalesce(d.bank, '') ilike :pattern)")
     params = {"uid": user.id, "pattern": pattern}
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         total = conn.execute(text(f"select count(*) {where}"), params).scalar_one()
         items = conn.execute(text(
             "select a.id, d.file_name, d.bank, d.doc_type, a.target_variant, a.status, a.created_at, "

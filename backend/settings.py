@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from backend.auth import User, get_current_user
-from src.db import engine
+from src.db import read_engine
 
 Provider = Literal["gemini", "groq"]
 UploadMb = Annotated[int, Field(ge=1, le=10)]   # the Storage buckets refuse files above 10 MB
@@ -24,7 +24,7 @@ class AppSettings(BaseModel):
 
 
 def load_settings() -> AppSettings:
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         rows = conn.execute(text("select key, value from public.app_settings where key = any(:keys)"),
                             {"keys": list(AppSettings.model_fields)}).all()
     return AppSettings(**{key: value for key, value in rows})

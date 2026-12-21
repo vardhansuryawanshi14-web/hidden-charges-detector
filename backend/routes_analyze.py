@@ -15,7 +15,7 @@ from backend.auth import User, get_current_user, log_admin_action
 from backend.schemas import RerunRequest
 from backend.settings import load_settings, require_open_site
 from src import llm_client, storage
-from src.db import engine
+from src.db import engine, read_engine
 from src.extract_text import extract_pdf
 from src.fields import FIELD_BY_KEY, FIELD_KEYS, NOT_PRESENT
 from src.llm_prompting import extract, list_variants
@@ -73,7 +73,7 @@ def field_rows(preds: dict, full_text: str) -> list[dict]:
 
 def load_analysis(analysis_id: uuid.UUID) -> dict | None:
     """One analysis with its document name and 12 fields, or None."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         row = conn.execute(text(
             "select a.*, d.file_name, d.page_count, d.doc_type from public.analyses a "
             "join public.documents d on d.id = a.document_id where a.id = :id"), {"id": analysis_id}).first()
@@ -193,7 +193,7 @@ def analyze(file: UploadFile = File(...), target_variant: str = Form(""),
 
 def stored_pages(document_id: uuid.UUID) -> tuple[dict[int, str], str | None]:
     """Download a document's PDF from Storage: (page texts, doc_type). Used by re-run and by the chat."""
-    with engine.connect() as conn:
+    with read_engine.connect() as conn:
         document = conn.execute(text("select storage_path, doc_type from public.documents where id = :id"),
                                 {"id": document_id}).first()
     if document is None:  # deleted a moment ago
