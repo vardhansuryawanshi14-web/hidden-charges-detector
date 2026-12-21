@@ -117,7 +117,7 @@
     --card-foreground: #0B0B0C;
     --glow-fill: 10%;
     --glow-edge: #65A30D;
-    --lift-shadow: 0 18px 36px -18px rgb(11 11 12 / 0.28), 0 0 24px -12px rgb(101 163 13 / 0.35);
+    --lift-shadow: 0 18px 36px -18px rgb(11 11 12 / 0.28), 0 0 32px -8px rgb(101 163 13 / 0.45);
     --popover: #FFFFFF;
     --popover-foreground: #0B0B0C;
     --surface-high: #F4F4F5;
@@ -174,7 +174,7 @@
     --card-foreground: #FFFFFF;
     --glow-fill: 9%;
     --glow-edge: #C6F432;
-    --lift-shadow: 0 20px 44px -16px rgb(0 0 0 / 0.75), 0 0 32px -12px rgb(198 244 50 / 0.3);
+    --lift-shadow: 0 20px 44px -16px rgb(0 0 0 / 0.75), 0 0 40px -8px rgb(198 244 50 / 0.4);
     --popover: #141416;
     --popover-foreground: #FFFFFF;
     --surface-high: #1A1A1D;
@@ -284,6 +284,7 @@
 }
 
 
+
 /* Card hover (React Bits Border Glow / Magic Bento edge light), used by <GlowCard>, <Card> and <Panel>.
    The card lifts (-4px, 1.01) with a deeper shadow; ::before = lime light on the 1px border, brightest where
    the pointer is (GlowCard.tsx sets --glow-x/y); ::after = soft lime spotlight inside. Only on devices that
@@ -307,12 +308,15 @@
     opacity: 0;
     transition: opacity 250ms ease-out;
   }
+  /* Edge light: a 2px ring laid over the 1px border (inset -1px), 340px wide around the pointer. */
   .glow-card::before {
-    padding: 1px;
+    inset: -1px;
+    padding: 2px;
     background: radial-gradient(
-      240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      340px circle at var(--glow-x, 50%) var(--glow-y, 50%),
       var(--glow-edge),
-      transparent 70%
+      color-mix(in oklab, var(--glow-edge) 35%, transparent) 45%,
+      transparent 75%
     );
     -webkit-mask:
       linear-gradient(black 0 0) content-box,

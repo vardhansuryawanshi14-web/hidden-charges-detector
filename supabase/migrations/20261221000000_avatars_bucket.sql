@@ -1,4 +1,4 @@
--- Profile photos for the Profile page (NOT applied yet: waiting for the author's ok, CLAUDE.md rule 8).
+-- Profile photos for the Profile page (applied 2026-12-22 with the author's ok).
 -- Public read so the photo can be shown with a plain <img>; images only, max 2 MB.
 -- Each signed-in user may upload / replace / delete files only in their own folder: avatars/<user_id>/...
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values

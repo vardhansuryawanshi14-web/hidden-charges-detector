@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from backend.auth import User, get_current_user, require_admin
+from backend.routes_account import router as account_router
 from backend.routes_admin import router as admin_router
 from backend.routes_analyses import router as analyses_router
 from backend.routes_analyze import router as analyze_router
@@ -27,6 +28,7 @@ app.include_router(analyses_router)
 app.include_router(chat_router)
 app.include_router(admin_router)
 app.include_router(public_router)
+app.include_router(account_router)
 
 # Only our own frontend may call the API from a browser.
 allowed_origins = ["http://localhost:5173"] + ([config.FRONTEND_URL] if config.FRONTEND_URL else [])

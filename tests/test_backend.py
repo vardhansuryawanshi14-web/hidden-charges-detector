@@ -36,7 +36,7 @@ from src.verify_ground_truth import load_pages
 client = TestClient(app)
 APP_TABLES = {"documents", "chunks", "analyses", "extracted_fields", "profiles",
               "chat_messages", "experiment_results", "app_settings", "admin_audit_log"}
-BUCKETS = {"user-uploads": False, "demo-documents": True, "reports": False}   # bucket -> public?
+BUCKETS = {"user-uploads": False, "demo-documents": True, "reports": False, "avatars": True}   # bucket -> public?
 ADMIN_API = f"{config.SUPABASE_URL}/auth/v1/admin/users"
 SERVICE_HEADERS = {"apikey": config.SUPABASE_SERVICE_ROLE_KEY,
                    "Authorization": f"Bearer {config.SUPABASE_SERVICE_ROLE_KEY}"}
@@ -86,7 +86,7 @@ def temp_user(full_name: str = "Test User"):
         for bucket, name in files:
             storage.delete(bucket, name)
         deleted = httpx.delete(f"{ADMIN_API}/{user_id}", headers=SERVICE_HEADERS, timeout=30)
-        assert deleted.status_code == 200, deleted.text
+        assert deleted.status_code in (200, 404), deleted.text   # 404: the test deleted the account itself
 
 
 def ground_truth_row(doc_id: str) -> dict:
@@ -600,6 +600,49 @@ def test_settings_and_maintenance() -> None:
         assert client.get(f"/api/analyses/{analysis['id']}", headers=bearer(user_id)).status_code == 200
         assert upload(admin, data, row["file_name"], row["target_variant"]).status_code == 200
         assert change(maintenance_mode=False).status_code == 200
+
+
+def test_delete_account() -> None:
+    """DELETE /api/me removes files (upload, report, avatar), analyses, chats, chunks and the login, writes an
+    audit row, and refuses the last admin."""
+    row = ground_truth_row(TEST_DOC)
+    data = (config.RAW_REAL_DIR / row["file_name"]).read_bytes()
+    assert client.delete("/api/me").status_code == 401
+    with temp_user("Dee Delete") as user_id, temp_user("Ada Admin") as admin:
+        analysis = upload(user_id, data, row["file_name"], row["target_variant"]).json()
+        document = sql("select document_id from public.analyses where id = :id", id=analysis["id"])[0]
+        assert client.get(f"/api/analyses/{analysis['id']}/report", headers=bearer(user_id)).status_code == 200
+        storage.upload("avatars", f"{user_id}/avatar-test.png", b"\x89PNG\r\n\x1a\n", "image/png")
+        sql("insert into public.chat_messages (analysis_id, user_id, role, content) "
+            "values (:a, :u, 'user', 'test')", a=analysis["id"], u=user_id)
+        sql("insert into public.chunks (document_id, chunk_index, page, text, embedding) "
+            "values (:d, 0, 1, 'test', cast(:e as vector))", d=document, e=str([0.0] * 768))
+
+        def files(owner: str) -> set:
+            with engine.connect() as conn:
+                return set(conn.execute(text("select bucket_id from storage.objects where name like :p"),
+                                        {"p": f"{owner}/%"}).scalars())
+
+        assert files(user_id) == {"user-uploads", "reports", "avatars"}
+
+        make_admin(admin)   # the last admin is refused (other admins pretended away) and nothing is deleted
+        with patch("backend.routes_account.other_active_admins", return_value=0):
+            refused = client.delete("/api/me", headers=bearer(admin))
+        assert refused.status_code == 409 and "last admin" in refused.json()["detail"], refused.text
+        assert sql("select count(*) from public.profiles where id = :id", id=admin)[0] == 1
+
+        assert client.delete("/api/me", headers=bearer(user_id)).status_code == 204
+        assert files(user_id) == set()
+        for table, column, value in (("documents", "user_id", user_id), ("analyses", "user_id", user_id),
+                                     ("chat_messages", "user_id", user_id), ("chunks", "document_id", document),
+                                     ("profiles", "id", user_id)):
+            assert sql(f"select count(*) from public.{table} where {column} = :v", v=value)[0] == 0, table
+        assert httpx.get(f"{ADMIN_API}/{user_id}", headers=SERVICE_HEADERS, timeout=30).status_code == 404
+        entry = sql("select admin_id, details from public.admin_audit_log "
+                    "where action = 'account.delete' and target_id = :id", id=user_id)
+        assert entry.admin_id is None and entry.details["files"] == 3 and entry.details["analyses"] == 1, entry
+        assert client.delete("/api/me", headers=bearer(user_id)).status_code == 403   # profile gone
+        sql("delete from public.admin_audit_log where action = 'account.delete' and target_id = :id", id=user_id)
 
 
 def test_list_variants() -> None:

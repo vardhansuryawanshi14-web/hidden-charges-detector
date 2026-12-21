@@ -49,7 +49,8 @@ import {
   useAuth,
   type Profile as ProfileData,
 } from "@/context/AuthContext";
-import { api, ApiError } from "@/lib/api";
+import { useNavigate } from "react-router";
+import { api } from "@/lib/api";
 import { listAnalyses, shortDate, type HistoryItem } from "@/lib/history";
 import { MIN_PASSWORD, strength } from "@/lib/password";
 import { supabase } from "@/lib/supabase";
@@ -600,6 +601,7 @@ function DataCard() {
 // ---------- Danger zone ----------
 
 function DangerCard() {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -607,21 +609,18 @@ function DangerCard() {
   async function deleteAccount() {
     setDeleting(true);
     try {
-      // Needs a backend endpoint (the browser may not delete a Supabase Auth user itself).
+      // The backend deletes files, data and the login (the browser may not delete a Supabase Auth user itself).
       await api<void>("/api/me", { method: "DELETE" });
       setOpen(false);
-      toast.success("Your account was deleted");
-      await signOut();
+      // The login no longer exists, so signing out may report an error; the local session is cleared anyway.
+      await signOut().catch(() => undefined);
+      navigate("/", { replace: true });
+      toast.success("Your account was deleted", {
+        description: "Your files, analyses and chats were removed.",
+      });
     } catch (error) {
-      const notBuilt =
-        error instanceof ApiError &&
-        (error.status === 404 || error.status === 405);
       toast.error("Could not delete your account", {
-        description: notBuilt
-          ? "Deleting accounts is not switched on yet. Ask the site admin to remove your account."
-          : error instanceof Error
-            ? error.message
-            : undefined,
+        description: error instanceof Error ? error.message : undefined,
       });
     } finally {
       setDeleting(false);
