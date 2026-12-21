@@ -1,97 +1,146 @@
-// Layout from the Stitch "Landing" / "Research" screens (sticky 64px bar, max-w-6xl).
-// Mobile menu uses the shadcn Sheet.
-import { Menu } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
-import { Logo } from '@/components/Logo'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { Button } from '@/components/ui/button'
-import { UserMenu } from '@/components/UserMenu'
-import { useAuth } from '@/context/AuthContext'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { cn } from '@/lib/utils'
+// Public top bar. Desktop: logo left, React Bits Pill Nav in the middle, Sign in / Analyze (Specular) right.
+// Phones: the React Bits Staggered Menu. Layout from the Stitch "Landing" screen (64px, max-w-6xl).
+import { forwardRef, lazy, Suspense, type ComponentProps } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { CtaButton } from "@/components/CtaButton";
+import { Logo } from "@/components/Logo";
+import PillNav from "@/components/reactbits/PillNav";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import { UserMenu } from "@/components/UserMenu";
+import { useAuth } from "@/context/AuthContext";
+import { useMediaQuery } from "@/lib/effects";
+import { useTheme } from "@/lib/theme";
+
+// Phones only: the menu (and GSAP) download only on small screens.
+const StaggeredMenu = lazy(
+  () => import("@/components/reactbits/StaggeredMenu"),
+);
 
 const LINKS = [
-  { to: '/#how-it-works', label: 'How it works' },
-  { to: '/research', label: 'Research' },
-  { to: '/demo', label: 'Demo' },
-]
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/demo", label: "Demo" },
+  { href: "/research", label: "Research" },
+];
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    'inline-flex min-h-10 items-center rounded-md px-1 text-label-md font-medium text-muted-foreground transition-colors duration-[120ms] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-    isActive && 'text-foreground',
-  )
+/** Pill Nav renders <a href>; this turns it into a router link (no page reload). */
+const RouterLink = forwardRef<HTMLAnchorElement, ComponentProps<"a">>(
+  ({ href = "/", ...props }, ref) => <Link ref={ref} to={href} {...props} />,
+);
 
 export function SiteNavbar() {
-  const auth = useAuth()
-  const signedIn = auth.status === 'signed-in'
+  const auth = useAuth();
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
+  const signedIn = auth.status === "signed-in";
+  const phone = useMediaQuery("(max-width: 767px)");
+  const active = LINKS.find((link) =>
+    link.href.includes("#")
+      ? pathname === "/" && hash === "#how-it-works"
+      : pathname === link.href,
+  );
+
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-        <Logo />
-        <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-6">
-            {LINKS.map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} className={link.to.includes('#') ? linkClass({ isActive: false }) : linkClass}>
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
-          {signedIn ? (
-            <UserMenu profile={auth.profile} />
-          ) : (
-            <Button asChild variant="outline" className="hidden h-9 md:inline-flex">
-              <Link to="/login">Sign In</Link>
-            </Button>
-          )}
-          <Button asChild className="hidden h-9 md:inline-flex">
-            <Link to="/upload">Analyze a document</Link>
-          </Button>
-
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
-                <Menu aria-hidden="true" />
+    <>
+      <header className="sticky top-0 z-40 hidden border-b bg-background/90 backdrop-blur md:block">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+          <Logo />
+          <PillNav
+            items={LINKS}
+            activeHref={active?.href ?? ""}
+            linkComponent={RouterLink}
+            theme={theme}
+            size="sm"
+            surface="glass"
+            itemStyle="pill"
+            hoverEffect="glide"
+            indicator="pill"
+            highlightColor="#10B981"
+            highlightTextColor="#09090B"
+            collapse="never"
+            intro={false}
+            ariaLabel="Primary"
+          />
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            {signedIn ? (
+              <UserMenu profile={auth.profile} />
+            ) : (
+              <Button asChild variant="outline" className="h-9">
+                <Link to="/login">Sign In</Link>
               </Button>
-            </SheetTrigger>
-            <SheetContent className="bg-background">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription className="sr-only">Pages on this website</SheetDescription>
-              </SheetHeader>
-              <nav aria-label="Mobile" className="flex flex-col px-4">
-                {LINKS.map((link) => (
-                  <SheetClose asChild key={link.to}>
-                    <Link to={link.to} className="flex h-12 items-center rounded-lg px-2 text-body-lg hover:bg-surface-high">
-                      {link.label}
-                    </Link>
-                  </SheetClose>
-                ))}
-              </nav>
-              <div className="mt-auto flex flex-col gap-3 p-4">
-                {!signedIn && (
-                  <SheetClose asChild>
-                    <Button asChild variant="outline" size="lg">
+            )}
+            <CtaButton to="/upload" size="sm">
+              Analyze a document
+            </CtaButton>
+          </div>
+        </div>
+      </header>
+
+      {/* Phones */}
+      <div className="h-16 md:hidden" aria-hidden="true" />
+      <div
+        className="fixed inset-x-0 top-0 z-30 h-16 border-b bg-background/90 backdrop-blur md:hidden"
+        aria-hidden="true"
+      />
+      {phone && (
+        <Suspense
+          fallback={
+            <div className="fixed top-0 left-0 z-40 flex h-16 items-center px-5">
+              <Logo />
+            </div>
+          }
+        >
+          <StaggeredMenu
+            // A new page closes the menu (the footer links do not go through onNavigate).
+            key={pathname + hash + theme}
+            isFixed
+            position="right"
+            colors={["#047857", "#10B981"]}
+            accentColor="#10B981"
+            // Effect props need real colours: --foreground in each theme.
+            menuButtonColor={theme === "dark" ? "#F4F4F5" : "#09090B"}
+            openMenuButtonColor={theme === "dark" ? "#F4F4F5" : "#09090B"}
+            displaySocials={false}
+            displayItemNumbering={false}
+            logo={<Logo />}
+            items={LINKS.map((link) => ({
+              label: link.label,
+              ariaLabel: link.label,
+              link: link.href,
+            }))}
+            onNavigate={(link) => navigate(link)}
+            footer={
+              <>
+                <div className="flex items-center gap-3">
+                  <ThemeToggle />
+                  {signedIn ? (
+                    <UserMenu
+                      profile={auth.profile}
+                      variant="full"
+                      side="top"
+                      align="start"
+                    />
+                  ) : (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="lg"
+                      className="flex-1"
+                    >
                       <Link to="/login">Sign In</Link>
                     </Button>
-                  </SheetClose>
-                )}
-                <SheetClose asChild>
-                  <Button asChild size="lg">
-                    <Link to="/upload">Analyze a document</Link>
-                  </Button>
-                </SheetClose>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </header>
-  )
+                  )}
+                </div>
+                <Button asChild size="lg">
+                  <Link to="/upload">Analyze a document</Link>
+                </Button>
+              </>
+            }
+          />
+        </Suspense>
+      )}
+    </>
+  );
 }

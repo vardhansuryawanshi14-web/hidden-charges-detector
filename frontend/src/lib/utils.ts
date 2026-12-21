@@ -1,4 +1,4 @@
-import { createCn } from 'cn/config'
+import { createCn } from "cn/config";
 
 /**
  * Class joining + Tailwind conflict resolution. It must know the Stitch type scale (index.css), otherwise
@@ -7,11 +7,24 @@ import { createCn } from 'cn/config'
 export const cn = createCn({
   extend: {
     classGroups: {
-      'font-size': [
+      "font-size": [
         {
-          text: ['display-lg', 'display-sm', 'headline-lg', 'headline-md', 'title-md', 'body-lg', 'body-md', 'label-lg', 'label-md', 'label-sm', 'mono-md', 'mono-sm'],
+          text: [
+            "display-lg",
+            "display-sm",
+            "headline-lg",
+            "headline-md",
+            "title-md",
+            "body-lg",
+            "body-md",
+            "label-lg",
+            "label-md",
+            "label-sm",
+            "mono-md",
+            "mono-sm",
+          ],
         },
       ],
     },
   },
-})
+});

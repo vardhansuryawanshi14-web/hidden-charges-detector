@@ -1,8 +1,19 @@
-import { Construction } from 'lucide-react'
-import { EmptyState, PageBody, PageHeader, Panel } from '@/components/PageParts'
+import { Construction } from "lucide-react";
+import {
+  EmptyState,
+  PageBody,
+  PageHeader,
+  Panel,
+} from "@/components/PageParts";
 
 /** A page that has no Stitch screen yet: header in the shared style plus what will be here. */
-export function PlaceholderPage({ title, description }: { title: string; description: string }) {
+export function PlaceholderPage({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
     <PageBody>
       <PageHeader title={title} description={description} />
@@ -12,5 +23,5 @@ export function PlaceholderPage({ title, description }: { title: string; descrip
         </EmptyState>
       </Panel>
     </PageBody>
-  )
+  );
 }

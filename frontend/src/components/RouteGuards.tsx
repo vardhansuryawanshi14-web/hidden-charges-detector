@@ -1,47 +1,62 @@
 // Route guards: user pages need a login, admin pages need role = admin, /login sends signed-in users on.
-import { ShieldAlert } from 'lucide-react'
-import { Link, Navigate, Outlet, useLocation } from 'react-router'
-import { LogoMark } from '@/components/Logo'
-import { Button } from '@/components/ui/button'
-import { useAuth } from '@/context/AuthContext'
+import { ShieldAlert } from "lucide-react";
+import { Link, Navigate, Outlet, useLocation } from "react-router";
+import { LogoMark } from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 
 /** Where to go after logging in: the page the user first asked for, else the dashboard. */
 export const returnPath = (state: unknown) => {
-  const from = (state as { from?: string } | null)?.from
-  return from && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard'
-}
+  const from = (state as { from?: string } | null)?.from;
+  return from && from.startsWith("/") && !from.startsWith("//")
+    ? from
+    : "/dashboard";
+};
 
 export function FullPageLoader() {
   return (
-    <div role="status" className="flex min-h-svh flex-col items-center justify-center gap-3 bg-background">
+    <div
+      role="status"
+      className="flex min-h-svh flex-col items-center justify-center gap-3 bg-background"
+    >
       <LogoMark className="size-10 motion-safe:animate-pulse" />
-      <span className="text-label-md text-muted-foreground">Checking your login…</span>
+      <span className="text-label-md text-muted-foreground">
+        Checking your login…
+      </span>
     </div>
-  )
+  );
 }
 
 export function RequireUser() {
-  const auth = useAuth()
-  const location = useLocation()
-  if (auth.status === 'loading') return <FullPageLoader />
-  if (auth.status === 'signed-out') {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+  const auth = useAuth();
+  const location = useLocation();
+  if (auth.status === "loading") return <FullPageLoader />;
+  if (auth.status === "signed-out") {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search + location.hash }}
+      />
+    );
   }
-  return <Outlet />
+  return <Outlet />;
 }
 
 export function RequireAdmin() {
-  const auth = useAuth()
-  if (auth.status === 'signed-in' && auth.profile.role !== 'admin') return <Forbidden />
-  return <RequireUser />
+  const auth = useAuth();
+  if (auth.status === "signed-in" && auth.profile.role !== "admin")
+    return <Forbidden />;
+  return <RequireUser />;
 }
 
 /** For /login and /register: a signed-in user goes straight on. */
 export function RedirectIfSignedIn() {
-  const auth = useAuth()
-  const { state } = useLocation()
-  if (auth.status === 'signed-in') return <Navigate to={returnPath(state)} replace />
-  return <Outlet />
+  const auth = useAuth();
+  const { state } = useLocation();
+  if (auth.status === "signed-in")
+    return <Navigate to={returnPath(state)} replace />;
+  return <Outlet />;
 }
 
 function Forbidden() {
@@ -49,13 +64,16 @@ function Forbidden() {
     <main className="mx-auto flex min-h-svh max-w-xl flex-col items-start justify-center gap-4 px-5 py-16">
       <title>Admins only | FeeLens AI</title>
       <ShieldAlert className="size-8 text-warning" aria-hidden="true" />
-      <h1 className="text-headline-lg font-semibold">This area is for admins only</h1>
+      <h1 className="text-headline-lg font-semibold">
+        This area is for admins only
+      </h1>
       <p className="text-body-md text-muted-foreground">
-        Your account does not have admin access (error 403). Your own analyses are on the dashboard.
+        Your account does not have admin access (error 403). Your own analyses
+        are on the dashboard.
       </p>
       <Button asChild size="lg">
         <Link to="/dashboard">Go to the dashboard</Link>
       </Button>
     </main>
-  )
+  );
 }

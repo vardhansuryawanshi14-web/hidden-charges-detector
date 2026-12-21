@@ -1,72 +1,143 @@
 // Landing page, rebuilt from the Stitch "feelens_ai_landing_page" screen.
-// Facts changed from the design: see MEMORY.md "Stitch design changes".
-import { ArrowRight, FileSearch, FileUp, ShieldCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { Spotlight } from '@/components/Spotlight'
-import AnimatedList from '@/components/reactbits/AnimatedList'
-import BlurText from '@/components/reactbits/BlurText'
-import CountUp from '@/components/reactbits/CountUp'
-import Noise from '@/components/reactbits/Noise'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { e1, METHOD_NAMES, pct, useExperiments, type Method } from '@/lib/experiments'
-import { cn } from '@/lib/utils'
+// React Bits: Liquid Ether (hero background, lazy), Variable Proximity (headline), Specular Button (main CTA),
+// Animated List (example card), Count Up (stats), Spotlight Card (steps), Magic Bento (features, lazy).
+import {
+  ArrowRight,
+  Calculator,
+  FileSearch,
+  FileUp,
+  Flag,
+  GitCompareArrows,
+  MessageSquareText,
+  ShieldCheck,
+  Target,
+} from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Link, useLocation } from "react-router";
+import { CtaButton } from "@/components/CtaButton";
+import { Spotlight } from "@/components/Spotlight";
+import AnimatedList from "@/components/reactbits/AnimatedList";
+import CountUp from "@/components/reactbits/CountUp";
+import VariableProximity from "@/components/reactbits/VariableProximity";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useRichEffects } from "@/lib/effects";
+import { e1, pct, useExperiments } from "@/lib/experiments";
+import { useTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+// Heavy WebGL effects: separate downloads, only on capable screens (see lib/effects.ts).
+const LiquidEther = lazy(() => import("@/components/reactbits/LiquidEther"));
+const MagicBento = lazy(() => import("@/components/reactbits/MagicBento"));
 
 // Real values from data/ground_truth/real_ground_truth.csv (R06, HDFC Swiggy ORNGE), checked against the PDF.
 // The app found all three with a verified quote. None is a red flag for this card.
 const EXAMPLE = [
-  { label: 'Late payment fee', value: 'Rs. 1,300', page: 3, quote: 'More than Rs. 50,000 Rs. 1,300', note: 'Highest slab: total due above Rs. 50,000.' },
-  { label: 'Interest rate', value: '3.75% per month', page: 2, quote: '3.75% per month (45% annually)', note: 'Charged when the full bill is not paid.' },
-  { label: 'Annual fee', value: 'Rs. 500', page: 1, quote: 'Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card', note: 'Charged every year for this card variant.' },
-]
+  {
+    label: "Late payment fee",
+    value: "Rs. 1,300",
+    page: 3,
+    quote: "More than Rs. 50,000 Rs. 1,300",
+    note: "Highest slab: total due above Rs. 50,000.",
+  },
+  {
+    label: "Interest rate",
+    value: "3.75% per month",
+    page: 2,
+    quote: "3.75% per month (45% annually)",
+    note: "Charged when the full bill is not paid.",
+  },
+  {
+    label: "Annual fee",
+    value: "Rs. 500",
+    page: 1,
+    quote: "Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card",
+    note: "Charged every year for this card variant.",
+  },
+];
 
 export default function Landing() {
-  const { hash } = useLocation()
+  const { hash } = useLocation();
   // "/#how-it-works" from other pages: scroll once the section exists.
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-  }, [hash])
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
   return (
     <>
       <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
       <Hero />
       <StatsStrip />
       <HowItWorks />
-      <BuiltOnResearch />
+      <Features />
     </>
-  )
+  );
 }
 
 function Hero() {
+  const rich = useRichEffects();
+  const theme = useTheme();
+  const headline = useRef<HTMLHeadingElement>(null);
   return (
     <section className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 mask-b-from-40% opacity-60 dark:opacity-100">
-        <Noise opacity={0.05} fps={12} contrast={0.6} />
-      </div>
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:py-16 lg:grid-cols-12">
+      {rich && (
+        // Dim and masked so the text on top keeps full contrast. Static fallback = the plain page background.
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 opacity-35 mask-b-from-30% mask-r-from-55% dark:opacity-50"
+        >
+          <Suspense fallback={null}>
+            <LiquidEther
+              colors={["#10B981", "#34D399", "#059669"]}
+              lightMode={theme === "light"}
+              intensity={1}
+              autoIntensity={1.8}
+              autoSpeed={0.3}
+              mouseForce={12}
+              cursorSize={90}
+              resolution={0.4}
+              maxDevicePixelRatio={1.5}
+              clickBurst={false}
+            />
+          </Suspense>
+        </div>
+      )}
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:py-16 lg:grid-cols-12 [&>*]:min-w-0">
         <div className="flex flex-col items-start gap-6 lg:col-span-6">
           <div className="flex flex-col gap-4">
-            <h1 className="text-display-sm font-semibold md:text-display-lg">
-              <BlurText
-                text="Spot Every Hidden Bank Charge Before You Sign."
-                trigger="load"
-                delay={60}
-                stepDuration={0.3}
-                blur={8}
-                distance={8}
+            <h1
+              ref={headline}
+              className="text-display-sm font-semibold md:text-display-lg"
+            >
+              <VariableProximity
+                label="Spot Every Hidden Bank Charge Before You Sign."
+                containerRef={headline}
+                fromFontVariationSettings="'wght' 600"
+                toFontVariationSettings="'wght' 800"
+                radius={110}
+                falloff="gaussian"
               />
             </h1>
             <p className="max-w-prose text-body-lg text-muted-foreground">
-              Upload an Indian credit card MITC or personal loan KFS PDF. FeeLens AI lists every fee and penalty with the page
-              it is on and the exact words from the document.
+              Upload an Indian credit card MITC or personal loan KFS PDF.
+              FeeLens AI lists every fee and penalty with the page it is on and
+              the exact words from the document.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button asChild size="lg">
-              <Link to="/upload">Analyze a document</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
+            <CtaButton to="/upload">Analyze a document</CtaButton>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="bg-background/80"
+            >
               <Link to="/demo">Try a demo</Link>
             </Button>
           </div>
@@ -76,20 +147,28 @@ function Hero() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 /** The Stitch floating fee card, filled with a real example. Pick a fee to see its quote (React Bits AnimatedList). */
 function ExampleCard() {
-  const [selected, setSelected] = useState(0)
-  const fee = EXAMPLE[selected]!
+  const [selected, setSelected] = useState(0);
+  const fee = EXAMPLE[selected]!;
   return (
-    <article className="overflow-hidden rounded-xl border bg-card" aria-labelledby="example-title">
+    <article
+      className="overflow-hidden rounded-xl border bg-card"
+      aria-labelledby="example-title"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface-high px-6 py-3">
-        <h2 id="example-title" className="text-label-sm font-medium text-muted-foreground">
+        <h2
+          id="example-title"
+          className="text-label-sm font-medium text-muted-foreground"
+        >
           Example · HDFC Bank Swiggy ORNGE credit card MITC
         </h2>
-        <span className="font-mono text-mono-sm text-faint">3 of 12 fees shown</span>
+        <span className="font-mono text-mono-sm text-faint">
+          3 of 12 fees shown
+        </span>
       </div>
       <div className="flex flex-col gap-5 p-6">
         <AnimatedList
@@ -110,73 +189,101 @@ function ExampleCard() {
           accentColor="var(--primary)"
           style={
             {
-              '--al-tile': 'var(--background)',
-              '--al-tile-edge': 'var(--border)',
-              '--al-tile-highlight': 'transparent',
-              '--al-tile-shadow': 'none',
-              '--al-ink': 'var(--foreground)',
-              '--al-muted': 'var(--muted-foreground)',
-              '--al-ring-fill': 'transparent',
+              "--al-tile": "var(--background)",
+              "--al-tile-edge": "var(--border)",
+              "--al-tile-highlight": "transparent",
+              "--al-tile-shadow": "none",
+              "--al-ink": "var(--foreground)",
+              "--al-muted": "var(--muted-foreground)",
+              "--al-ring-fill": "transparent",
             } as React.CSSProperties
           }
           renderItem={(_, index, isSelected) => {
-            const row = EXAMPLE[index]!
+            const row = EXAMPLE[index]!;
             return (
               <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-0.5">
-                <span className={cn('text-label-md whitespace-nowrap', isSelected ? 'text-foreground' : 'text-muted-foreground')}>{row.label}</span>
+                <span
+                  className={cn(
+                    "text-label-md whitespace-nowrap",
+                    isSelected ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {row.label}
+                </span>
                 <span className="flex items-center gap-3">
-                  <span className="font-mono text-mono-md font-medium whitespace-nowrap">{row.value}</span>
+                  <span className="font-mono text-mono-md font-medium whitespace-nowrap">
+                    {row.value}
+                  </span>
                   <VerifiedPill page={row.page} />
                 </span>
               </span>
-            )
+            );
           }}
         />
-        <div className="flex flex-col gap-2 rounded-lg border bg-background p-4" aria-live="polite">
-          <span className="text-label-sm text-faint">Exact quote · page {fee.page}</span>
-          <p className="font-mono text-mono-sm leading-relaxed text-muted-foreground">“{fee.quote}”</p>
+        <div
+          className="flex flex-col gap-2 rounded-lg border bg-background p-4"
+          aria-live="polite"
+        >
+          <span className="text-label-sm text-faint">
+            Exact quote · page {fee.page}
+          </span>
+          <p className="font-mono text-mono-sm leading-relaxed text-muted-foreground">
+            “{fee.quote}”
+          </p>
           <p className="text-label-sm text-muted-foreground">{fee.note}</p>
         </div>
       </div>
     </article>
-  )
+  );
 }
 
 function VerifiedPill({ page }: { page: number }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
       <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-      <span className="font-mono text-mono-sm whitespace-nowrap">Page {page} · Verified</span>
+      <span className="font-mono text-mono-sm whitespace-nowrap">
+        Page {page} · Verified
+      </span>
     </span>
-  )
+  );
 }
 
 function StatsStrip() {
-  const state = useExperiments()
-  const real = state.status === 'ready' ? e1(state.rows, 'real') : null
+  const state = useExperiments();
+  const real = state.status === "ready" ? e1(state.rows, "real") : null;
   return (
     <section aria-label="Study in numbers" className="border-y bg-card">
       <div className="mx-auto grid max-w-6xl gap-5 px-5 py-6 sm:px-8 md:grid-cols-3 md:gap-4 md:divide-x">
         <Stat value={30} label="real bank documents collected" />
         <Stat value={10} label="Indian banks" />
         <div className="flex flex-col items-center justify-center gap-1 text-center">
-          {state.status === 'loading' && <Skeleton className="h-5 w-56" />}
+          {state.status === "loading" && <Skeleton className="h-5 w-56" />}
           {real ? (
             <>
               <p className="font-mono text-mono-md font-medium text-primary-text">
-                <CountUp to={real.prompting.accuracy * 100} decimals={1} suffix="%" duration={1.2} /> accuracy
+                <CountUp
+                  to={real.prompting.accuracy * 100}
+                  decimals={1}
+                  suffix="%"
+                  duration={1.2}
+                />{" "}
+                accuracy
               </p>
-              <p className="text-label-sm text-faint">Prompting · {real.prompting.config.docs} real documents</p>
+              <p className="text-label-sm text-faint">
+                Prompting · {real.prompting.config.docs} real documents
+              </p>
             </>
           ) : (
-            state.status !== 'loading' && (
-              <p className="text-label-sm text-faint">Accuracy results are offline right now</p>
+            state.status !== "loading" && (
+              <p className="text-label-sm text-faint">
+                Accuracy results are offline right now
+              </p>
             )
           )}
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
@@ -187,38 +294,43 @@ function Stat({ value, label }: { value: number; label: string }) {
       </p>
       <p className="font-mono text-mono-md text-muted-foreground">{label}</p>
     </div>
-  )
+  );
 }
 
 const STEPS = [
   {
     icon: FileUp,
-    title: '01. Upload PDF',
-    text: 'Drop an Indian credit card MITC, personal loan KFS or bank schedule of charges.',
+    title: "01. Upload PDF",
+    text: "Drop an Indian credit card MITC, personal loan KFS or bank schedule of charges.",
   },
   {
     icon: FileSearch,
-    title: '02. AI Reads & Extracts',
-    text: 'Gemini reads the whole document in one pass and returns all 12 fees, each with its page and an exact quote.',
+    title: "02. AI Reads & Extracts",
+    text: "Gemini reads the whole document in one pass and returns all 12 fees, each with its page and an exact quote.",
   },
   {
     icon: ShieldCheck,
-    title: '03. See Every Charge & Proof',
-    text: 'A value is marked Verified only when its quote is found word for word in your PDF. Unusually high fees get a red flag.',
+    title: "03. See Every Charge & Proof",
+    text: "A value is marked Verified only when its quote is found word for word in your PDF. Unusually high fees get a red flag.",
   },
-]
+];
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8">
+    <section
+      id="how-it-works"
+      aria-labelledby="how-title"
+      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8"
+    >
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h2 id="how-title" className="text-headline-lg font-semibold">
             How It Works
           </h2>
           <p className="max-w-prose text-body-md text-muted-foreground">
-            Three steps from bank fine print to a list of fees you can check yourself. Questions about the document are
-            answered in a chat that quotes the matching pages.
+            Three steps from bank fine print to a list of fees you can check
+            yourself. Questions about the document are answered in a chat that
+            quotes the matching pages.
           </p>
         </div>
         <ol className="grid gap-6 md:grid-cols-3">
@@ -228,17 +340,28 @@ function HowItWorks() {
                 <div className="flex items-center justify-between">
                   <span
                     className={cn(
-                      'inline-flex size-10 items-center justify-center rounded-lg border bg-background',
-                      index === 2 ? 'text-primary-text' : 'text-muted-foreground',
+                      "inline-flex size-10 items-center justify-center rounded-lg border bg-background",
+                      index === 2
+                        ? "text-primary-text"
+                        : "text-muted-foreground",
                     )}
                   >
                     <step.icon className="size-5" aria-hidden="true" />
                   </span>
-                  {index < 2 && <ArrowRight className="hidden size-4 text-faint md:block" aria-hidden="true" />}
+                  {index < 2 && (
+                    <ArrowRight
+                      className="hidden size-4 text-faint md:block"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-headline-md font-semibold">{step.title}</h3>
-                  <p className="text-body-md text-muted-foreground">{step.text}</p>
+                  <h3 className="text-headline-md font-semibold">
+                    {step.title}
+                  </h3>
+                  <p className="text-body-md text-muted-foreground">
+                    {step.text}
+                  </p>
                 </div>
               </Spotlight>
             </li>
@@ -246,74 +369,247 @@ function HowItWorks() {
         </ol>
       </div>
     </section>
-  )
+  );
 }
 
-const BAR_ORDER: Method[] = ['regex', 'rag', 'prompting']
+// ---------- Features (Magic Bento) ----------
 
-function BuiltOnResearch() {
-  const state = useExperiments()
-  const real = state.status === 'ready' ? e1(state.rows, 'real') : null
+interface Feature {
+  id: string;
+  icon: ReactNode;
+  label: string;
+  title: string;
+  description: string;
+  visual?: ReactNode;
+  colSpan?: number;
+  rowSpan?: number;
+}
+
+function useFeatures(): Feature[] {
+  const state = useExperiments();
+  const real = state.status === "ready" ? e1(state.rows, "real") : null;
+  const icon = (Icon: typeof Flag) => (
+    <Icon className="size-4" aria-hidden="true" />
+  );
+  return [
+    {
+      id: "fees",
+      icon: icon(FileSearch),
+      label: "Results",
+      title: "All 12 fees, each with its page and quote",
+      description:
+        "Annual fee, interest, late fee, penal charges, forex markup and more. Tap a fee to read the exact sentence.",
+      visual: <FeeRowsVisual />,
+      colSpan: 2,
+      rowSpan: 2,
+    },
+    {
+      id: "research",
+      icon: icon(Target),
+      label: "Research",
+      title: real
+        ? `${pct(real.prompting.accuracy)} field accuracy`
+        : "Field accuracy",
+      description: real
+        ? `Prompting · ${real.prompting.config.docs} real documents. Same answer key: RAG ${pct(real.rag.accuracy)}, regex ${pct(real.regex.accuracy)}.`
+        : state.status === "loading"
+          ? "Loading the study results…"
+          : "Study results are offline right now.",
+      visual: real ? (
+        <AccuracyBars
+          rows={[
+            ["Prompting", real.prompting.accuracy, "bg-method-prompting"],
+            ["RAG", real.rag.accuracy, "bg-method-rag"],
+            ["Regex", real.regex.accuracy, "bg-method-regex"],
+          ]}
+        />
+      ) : undefined,
+      colSpan: 2,
+    },
+    {
+      id: "flags",
+      icon: icon(Flag),
+      label: "Red flags",
+      title: "Red flags against other banks",
+      description:
+        "A fee is flagged when it is higher than most of the same fee in the real documents we studied.",
+      visual: <FlagVisual />,
+    },
+    {
+      id: "chat",
+      icon: icon(MessageSquareText),
+      label: "Ask the document",
+      title: "Ask the document",
+      description:
+        "Questions are answered only from the PDF, with the page of every quote.",
+      visual: <ChatVisual />,
+    },
+    {
+      id: "compare",
+      icon: icon(GitCompareArrows),
+      label: "Compare",
+      title: "Compare two cards",
+      description:
+        "Put two analyses side by side and see which one is cheaper, fee by fee.",
+      colSpan: 2,
+    },
+    {
+      id: "calculator",
+      icon: icon(Calculator),
+      label: "Calculator",
+      title: "Cost calculator",
+      description:
+        "Paying late, closing early or withdrawing cash: see the extra cost from this document’s own fees.",
+      colSpan: 2,
+    },
+  ];
+}
+
+function Features() {
+  const rich = useRichEffects();
+  const theme = useTheme();
+  const features = useFeatures();
   return (
-    <section aria-labelledby="research-title" className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <div className="grid items-center gap-10 rounded-xl border bg-card p-6 sm:p-8 lg:grid-cols-12">
-        <div className="flex flex-col items-start gap-4 lg:col-span-6">
-          <h2 id="research-title" className="text-headline-lg font-semibold">
-            Built on Research
+    <section
+      aria-labelledby="features-title"
+      className="mx-auto max-w-6xl px-5 pb-20 sm:px-8"
+    >
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h2 id="features-title" className="text-headline-lg font-semibold">
+            Everything In One Report
           </h2>
           <p className="max-w-prose text-body-md text-muted-foreground">
-            We compared three ways to pull the 12 fees out of real Indian bank documents: keyword rules (regex), plain
-            prompting (the whole document to the AI) and RAG (only the passages that match each fee). Prompting was the most
-            accurate, so the results page uses it. RAG quoted the document word for word every time, so the document chat
-            uses it.
+            What you get after one upload. Figures in the research tile come
+            live from our study.
           </p>
-          <Link
-            to="/research"
-            className="inline-flex min-h-10 items-center gap-1 rounded-sm text-label-md font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Read the research <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
         </div>
-        <figure className="flex flex-col gap-4 rounded-xl border bg-background p-6 lg:col-span-6">
-          <figcaption className="flex items-center justify-between gap-3">
-            <span className="text-label-sm text-muted-foreground">Field accuracy, main comparison (E1)</span>
-            <span className="font-mono text-mono-sm text-faint">
-              {real ? `n = ${real.prompting.config.docs} real documents` : 'real documents'}
-            </span>
-          </figcaption>
-          <div className="flex flex-col gap-3">
-            {BAR_ORDER.map((method) => {
-              const value = real?.[method].accuracy
-              const best = method === 'prompting'
-              return (
-                <div key={method} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className={cn('text-label-sm', best ? 'text-foreground' : 'text-muted-foreground')}>
-                      {METHOD_NAMES[method]}
-                    </span>
-                    {value == null ? (
-                      <Skeleton className="h-4 w-10" />
-                    ) : (
-                      <span className={cn('font-mono text-mono-sm', best ? 'text-primary-text' : 'text-faint')}>{pct(value)}</span>
-                    )}
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-surface-high">
-                    {value != null && (
-                      <div
-                        className={cn('h-full rounded-full', best ? 'bg-primary' : 'bg-border-strong')}
-                        style={{ width: `${value * 100}%` }}
-                      />
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          {state.status === 'error' && (
-            <p className="text-label-sm text-faint">The results server is offline. Open the research page later.</p>
-          )}
-        </figure>
+        <Button asChild variant="link" className="px-0">
+          <Link to="/research">
+            Read the research <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
       </div>
+      {rich ? (
+        <Suspense fallback={<StaticFeatures features={features} />}>
+          <MagicBento
+            items={features}
+            columns={4}
+            rowHeight={180}
+            gap={16}
+            radius={12}
+            theme={theme}
+            glowColor="#10B981"
+            textAutoHide={false}
+            enableStars={false}
+            enableTilt={false}
+            enableMagnetism={false}
+            clickEffect={false}
+            spotlightRadius={260}
+          />
+        </Suspense>
+      ) : (
+        <StaticFeatures features={features} />
+      )}
     </section>
-  )
+  );
+}
+
+/** Same content without the effect: phones, reduced motion, low-power devices, and while Magic Bento loads. */
+function StaticFeatures({ features }: { features: Feature[] }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {features.map((item) => (
+        <li
+          key={item.id}
+          className={cn(
+            "flex flex-col gap-3 rounded-xl border bg-card p-5",
+            item.colSpan === 2 && "lg:col-span-2",
+            item.rowSpan === 2 && "lg:row-span-2",
+          )}
+        >
+          <span className="flex items-center gap-2 text-label-sm text-muted-foreground">
+            {item.icon}
+            {item.label}
+          </span>
+          {item.visual && <div aria-hidden="true">{item.visual}</div>}
+          <div className="mt-auto flex flex-col gap-1">
+            <h3 className="text-title-md font-semibold">{item.title}</h3>
+            <p className="text-body-md text-muted-foreground">
+              {item.description}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FeeRowsVisual() {
+  return (
+    <div className="flex flex-col gap-2">
+      {EXAMPLE.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2"
+        >
+          <span className="truncate text-label-md text-muted-foreground">
+            {row.label}
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="font-mono text-mono-sm">{row.value}</span>
+            <span className="rounded-full bg-primary-container px-2 py-0.5 font-mono text-mono-sm text-on-primary-container">
+              p{row.page}
+            </span>
+          </span>
+        </div>
+      ))}
+      <span className="text-label-sm text-faint">
+        Example · HDFC Swiggy ORNGE
+      </span>
+    </div>
+  );
+}
+
+function AccuracyBars({ rows }: { rows: [string, number, string][] }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {rows.map(([name, value, color]) => (
+        <div
+          key={name}
+          className="grid grid-cols-[5.5rem_1fr_3.5rem] items-center gap-3 text-label-sm"
+        >
+          <span className="text-muted-foreground">{name}</span>
+          <span className="h-2 overflow-hidden rounded-full bg-surface-high">
+            <span
+              className={cn("block h-full rounded-full", color)}
+              style={{ width: `${value * 100}%` }}
+            />
+          </span>
+          <span className="text-right font-mono">{pct(value)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FlagVisual() {
+  return (
+    <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-error-container px-2.5 py-1 text-label-sm text-on-error-container">
+      <Flag className="size-3.5" aria-hidden="true" /> Higher than most cards
+    </span>
+  );
+}
+
+function ChatVisual() {
+  return (
+    <div className="flex flex-col gap-1.5 text-label-sm">
+      <span className="self-end rounded-lg bg-surface-high px-2.5 py-1.5">
+        What is the late fee?
+      </span>
+      <span className="self-start rounded-lg border bg-background px-2.5 py-1.5">
+        Up to Rs. 1,300 <span className="font-mono text-faint">(page 3)</span>
+      </span>
+    </div>
+  );
 }

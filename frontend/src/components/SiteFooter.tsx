@@ -1,13 +1,13 @@
 // Layout from the Stitch "Landing" footer. The privacy line was changed: see MEMORY.md (design changes).
-import { Link } from 'react-router'
-import { LogoMark } from '@/components/Logo'
+import { Link } from "react-router";
+import { LogoMark } from "@/components/Logo";
 
 const LINKS = [
-  { to: '/#how-it-works', label: 'How it works' },
-  { to: '/research', label: 'Research' },
-  { to: '/demo', label: 'Demo' },
-  { to: '/login', label: 'Sign In' },
-]
+  { to: "/#how-it-works", label: "How it works" },
+  { to: "/research", label: "Research" },
+  { to: "/demo", label: "Demo" },
+  { to: "/login", label: "Sign In" },
+];
 
 export function SiteFooter() {
   return (
@@ -19,11 +19,15 @@ export function SiteFooter() {
             <span className="text-label-md font-medium">FeeLens AI</span>
           </div>
           <p className="text-label-sm text-faint">
-            Upload only sample or public bank documents: files are read by Google Gemini. Not financial advice; check the
-            original document before you sign.
+            Upload only sample or public bank documents: files are read by
+            Google Gemini. Not financial advice; check the original document
+            before you sign.
           </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1"
+        >
           {LINKS.map((link) => (
             <Link
               key={link.to}
@@ -33,9 +37,11 @@ export function SiteFooter() {
               {link.label}
             </Link>
           ))}
-          <span className="font-mono text-mono-sm text-faint">© 2026 FeeLens AI · University of Mumbai B.Sc. project</span>
+          <span className="font-mono text-mono-sm text-faint">
+            © 2026 FeeLens AI · University of Mumbai B.Sc. project
+          </span>
         </nav>
       </div>
     </footer>
-  )
+  );
 }

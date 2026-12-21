@@ -1,39 +1,121 @@
-// Rebuilt from the Stitch "feelens_ai_dashboard" screen. No made-up rows: recent analyses load from
-// GET /api/analyses once sign-in is connected; until then the table shows its empty state.
-import { FileSearch } from 'lucide-react'
-import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
-import { EmptyState, PageBody, PageHeader, Panel } from '@/components/PageParts'
-import { checkPdf, PdfDropzone } from '@/components/PdfDropzone'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useAuth } from '@/context/AuthContext'
+// Rebuilt from the Stitch "feelens_ai_dashboard" screen, wired to GET /api/analyses.
+// shadcn Card stat tiles (real counts from the user's own analyses), quick upload, recent analyses.
+import { FileSearch, Flag, ListChecks, ScanSearch } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
+import {
+  EmptyState,
+  PageBody,
+  PageHeader,
+  Panel,
+} from "@/components/PageParts";
+import { checkPdf, PdfDropzone } from "@/components/PdfDropzone";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useAuth } from "@/context/AuthContext";
+import { errorText } from "@/lib/admin";
+import {
+  listAnalyses,
+  shortDate,
+  type HistoryItem,
+  type Page,
+} from "@/lib/history";
 
-const COLUMNS = ['Bank', 'Card / product', 'Fees found', 'Red flags', 'Date']
+const RECENT = 5;
+// The API returns at most 50 rows per page; the stat tiles count those.
+const COUNTED = 50;
 
 export default function Dashboard() {
-  const navigate = useNavigate()
-  const profile = useAuth()
-  const firstName = profile.status === 'signed-in' ? profile.profile.name.split(' ')[0] : null
+  const navigate = useNavigate();
+  const auth = useAuth();
+  const firstName =
+    auth.status === "signed-in" ? auth.profile.name.split(" ")[0] : null;
+  const [data, setData] = useState<Page<HistoryItem> | null>(null);
+
+  useEffect(() => {
+    listAnalyses(0, COUNTED, "").then(setData, (caught) =>
+      toast.error("Your analyses could not load", {
+        description: errorText(caught),
+      }),
+    );
+  }, []);
+
+  const items = data?.items ?? [];
+  const counted =
+    items.length < (data?.total ?? 0) ? ` in your last ${items.length}` : "";
+  const stats = [
+    {
+      icon: ScanSearch,
+      title: "Analyses",
+      value: data?.total,
+      note: "Documents you have scanned",
+    },
+    {
+      icon: ListChecks,
+      title: "Fees found",
+      value: items.reduce((sum, i) => sum + i.fees_found, 0),
+      note: `Charges found${counted}`,
+    },
+    {
+      icon: Flag,
+      title: "Red flags",
+      value: items.reduce((sum, i) => sum + i.red_flag_count, 0),
+      note: `Fees higher than most cards${counted}`,
+    },
+  ];
 
   return (
     <PageBody>
-      {profile.status === 'loading' ? (
+      {auth.status === "loading" ? (
         <Skeleton className="h-14 w-72" />
       ) : (
         <PageHeader
-          title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
+          title={firstName ? `Welcome back, ${firstName}` : "Dashboard"}
           description="Review your recent bank document scans or upload a new agreement."
         />
       )}
+
+      <section aria-label="Your numbers" className="grid gap-4 sm:grid-cols-3">
+        {stats.map((stat) => (
+          <Card key={stat.title} className="gap-2">
+            <CardHeader>
+              <CardDescription className="flex items-center gap-2">
+                <stat.icon className="size-4" aria-hidden="true" /> {stat.title}
+              </CardDescription>
+              <CardTitle className="font-mono text-headline-lg">
+                {data ? stat.value : <Skeleton className="h-8 w-12" />}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-label-sm text-faint">
+              {stat.note}
+            </CardContent>
+          </Card>
+        ))}
+      </section>
 
       <section aria-label="Quick upload">
         <PdfDropzone
           compact
           onFile={(file) => {
-            const error = checkPdf(file)
-            if (error) toast.error(error)
-            else navigate('/upload', { state: { file } })
+            const error = checkPdf(file);
+            if (error) toast.error(error);
+            else navigate("/upload", { state: { file } });
           }}
         />
       </section>
@@ -43,25 +125,82 @@ export default function Dashboard() {
           <h2 id="recent-title" className="text-headline-md font-semibold">
             Recent Analyses
           </h2>
-          <span className="font-mono text-mono-sm text-faint">0 documents</span>
+          <Link
+            to="/history"
+            className="text-label-md text-muted-foreground hover:text-foreground"
+          >
+            View all
+          </Link>
         </div>
         <Panel className="overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-background hover:bg-background">
-                {COLUMNS.map((name) => (
-                  <TableHead key={name} className="px-6 text-label-sm text-faint">
-                    {name}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-          </Table>
-          <EmptyState icon={FileSearch} title="No analyses yet">
-            Upload a credit card MITC or loan KFS PDF. Each analysis you run is listed here.
-          </EmptyState>
+          {data === null ? (
+            <div className="flex flex-col gap-2 p-4">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-10 w-full" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <EmptyState icon={FileSearch} title="No analyses yet">
+              Upload a credit card MITC or loan KFS PDF. Each analysis you run
+              is listed here.
+            </EmptyState>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <caption className="sr-only">Your latest analyses</caption>
+                <TableHeader>
+                  <TableRow className="bg-background hover:bg-background">
+                    {[
+                      "Document",
+                      "Variant",
+                      "Fees found",
+                      "Red flags",
+                      "Date",
+                    ].map((name) => (
+                      <TableHead
+                        key={name}
+                        className="px-6 text-label-sm text-faint"
+                      >
+                        {name}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.slice(0, RECENT).map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="px-6">
+                        <Link
+                          to={`/analyses/${item.id}`}
+                          className="block max-w-64 truncate font-medium hover:underline"
+                        >
+                          {item.file_name}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="px-6 text-muted-foreground">
+                        {item.target_variant ?? "—"}
+                      </TableCell>
+                      <TableCell className="px-6 font-mono">
+                        {item.fees_found} / 12
+                      </TableCell>
+                      <TableCell className="px-6">
+                        {item.red_flag_count > 0 ? (
+                          <Badge variant="risk">{item.red_flag_count}</Badge>
+                        ) : (
+                          <span className="text-faint">None</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="px-6 font-mono text-mono-sm text-muted-foreground">
+                        {shortDate(item.created_at)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </Panel>
       </section>
     </PageBody>
-  )
+  );
 }
