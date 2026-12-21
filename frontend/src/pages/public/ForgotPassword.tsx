@@ -1,21 +1,27 @@
 // Password reset with a 6-digit code, rebuilt from the Stitch "feelens_ai_forgot_password" screen.
 // One page, three steps: /forgot-password -> /verify-otp -> /reset-password.
-// UI only: the Supabase calls (resetPasswordForEmail, verifyOtp, updateUser) are wired in the next step.
-import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react'
+// Supabase: resetPasswordForEmail sends the code (Brevo SMTP, "Reset password" template shows {{ .Token }}),
+// verifyOtp({ type: 'recovery' }) checks it and signs the user in, updateUser sets the new password.
+import { ArrowLeft, Check, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { PasswordStrength } from '@/components/AuthForm'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { Label } from '@/components/ui/label'
+import { authMessage, useAuth } from '@/context/AuthContext'
+import { MIN_PASSWORD } from '@/lib/password'
+import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
 const STEPS = ['Email', 'Verify Code', 'New Password'] as const
 const PATHS = ['/forgot-password', '/verify-otp', '/reset-password']
-const MIN_PASSWORD = 8
+const RESEND_SECONDS = 60
+const SENT = 'If this email is registered, a code has been sent.'
 
 export default function ForgotPassword() {
   const { pathname, state } = useLocation()
@@ -23,6 +29,11 @@ export default function ForgotPassword() {
   const step = Math.max(0, PATHS.indexOf(pathname))
   const email = (state as { email?: string } | null)?.email ?? ''
   const go = (next: number, nextEmail = email) => navigate(PATHS[next]!, { state: { email: nextEmail } })
+  const auth = useAuth()
+
+  // A reload loses the email (step 2) and the new-password step needs the session the code created.
+  if (step === 1 && !email) return <Navigate to="/forgot-password" replace />
+  if (step === 2 && auth.status === 'signed-out') return <Navigate to="/forgot-password" replace />
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 px-5 py-10">
@@ -35,7 +46,7 @@ export default function ForgotPassword() {
         <Stepper step={step} />
         {step === 0 && <EmailStep defaultEmail={email} onDone={(value) => go(1, value)} />}
         {step === 1 && <CodeStep email={email} onDone={() => go(2)} />}
-        {step === 2 && <PasswordStep />}
+        {step === 2 && <PasswordStep ready={auth.status === 'signed-in'} />}
         <Link
           to="/login"
           className="inline-flex min-h-10 items-center gap-1.5 self-center rounded-sm text-label-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -66,7 +77,9 @@ function Stepper({ step }: { step: number }) {
               >
                 {done ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
               </span>
-              <span className={cn('text-label-sm whitespace-nowrap', current ? 'text-foreground' : 'text-faint', !current && 'max-sm:sr-only')}>
+              <span
+                className={cn('text-label-sm whitespace-nowrap', current ? 'text-foreground' : 'text-faint', !current && 'max-sm:sr-only')}
+              >
                 {label}
                 {done && <span className="sr-only"> (done)</span>}
               </span>
@@ -81,7 +94,8 @@ function Stepper({ step }: { step: number }) {
 
 function EmailStep({ defaultEmail, onDone }: { defaultEmail: string; onDone: (email: string) => void }) {
   const [error, setError] = useState('')
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [busy, setBusy] = useState(false)
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const input = event.currentTarget.elements.namedItem('email') as HTMLInputElement
     if (!input.checkValidity()) {
@@ -89,8 +103,17 @@ function EmailStep({ defaultEmail, onDone }: { defaultEmail: string; onDone: (em
       input.focus()
       return
     }
-    toast.info('If this email is registered, a code has been sent.')
-    onDone(input.value)
+    setBusy(true)
+    const email = input.value.trim()
+    const { error: sendError } = await supabase.auth.resetPasswordForEmail(email)
+    setBusy(false)
+    // Never say whether the email has an account; only problems like rate limits are shown.
+    if (sendError && sendError.status !== 400 && sendError.status !== 404) {
+      setError(authMessage(sendError))
+      return toast.error(authMessage(sendError))
+    }
+    toast.success(SENT)
+    onDone(email)
   }
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -120,7 +143,8 @@ function EmailStep({ defaultEmail, onDone }: { defaultEmail: string; onDone: (em
           </p>
         )}
       </div>
-      <Button type="submit" size="lg">
+      <Button type="submit" size="lg" disabled={busy}>
+        {busy && <Loader2 className="animate-spin" aria-hidden="true" />}
         Send Verification Code
       </Button>
     </form>
@@ -130,17 +154,37 @@ function EmailStep({ defaultEmail, onDone }: { defaultEmail: string; onDone: (em
 function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  const [wait, setWait] = useState(60)
+  const [wait, setWait] = useState(RESEND_SECONDS)
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (wait <= 0) return
     const timer = setTimeout(() => setWait(wait - 1), 1000)
     return () => clearTimeout(timer)
   }, [wait])
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (code.length !== 6) return setError('Enter all 6 digits from the email.')
+    setBusy(true)
+    const { error: verifyError } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
+    setBusy(false)
+    if (verifyError) {
+      const message =
+        verifyError.code === 'otp_expired' || verifyError.status === 403
+          ? authMessage({ ...verifyError, code: 'otp_expired' })
+          : authMessage(verifyError)
+      setError(message)
+      return toast.error(message)
+    }
+    toast.success('Code accepted')
     onDone()
+  }
+
+  const resend = async () => {
+    setWait(RESEND_SECONDS)
+    const { error: sendError } = await supabase.auth.resetPasswordForEmail(email)
+    if (sendError && sendError.status !== 400 && sendError.status !== 404) toast.error(authMessage(sendError))
+    else toast.success('If this email is registered, a new code has been sent.')
   }
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
@@ -180,7 +224,8 @@ function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
           </p>
         )}
       </div>
-      <Button type="submit" size="lg">
+      <Button type="submit" size="lg" disabled={busy}>
+        {busy && <Loader2 className="animate-spin" aria-hidden="true" />}
         Verify Code
       </Button>
       <Button
@@ -188,10 +233,7 @@ function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
         variant="ghost"
         disabled={wait > 0}
         className="self-center text-label-md text-muted-foreground"
-        onClick={() => {
-          toast.info('If this email is registered, a new code has been sent.')
-          setWait(60)
-        }}
+        onClick={resend}
       >
         {wait > 0 ? `Resend code in 0:${String(wait).padStart(2, '0')}` : 'Resend code'}
       </Button>
@@ -199,26 +241,28 @@ function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   )
 }
 
-/** 0-4: length, mixed case, a digit, a symbol. */
-const strength = (password: string) =>
-  password.length < MIN_PASSWORD
-    ? Math.min(1, password.length)
-    : 1 + [/[a-z]/.test(password) && /[A-Z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length
-const STRENGTH = ['Too short', 'Weak', 'Fair', 'Good', 'Strong']
-
-function PasswordStep() {
+function PasswordStep({ ready }: { ready: boolean }) {
+  const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
-  const score = strength(password)
+  const [busy, setBusy] = useState(false)
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`)
     if (password !== confirm) return setError('The two passwords do not match.')
     setError('')
-    toast.info('Accounts are not open yet', { description: 'Password reset is connected in the next step.' })
+    setBusy(true)
+    const { error: updateError } = await supabase.auth.updateUser({ password })
+    setBusy(false)
+    if (updateError) {
+      setError(authMessage(updateError))
+      return toast.error(authMessage(updateError))
+    }
+    toast.success('Password updated. You are signed in.')
+    navigate('/dashboard', { replace: true })
   }
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -251,16 +295,7 @@ function PasswordStep() {
             {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
           </Button>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n} className={cn('h-1 rounded-full', n <= score ? (score >= 3 ? 'bg-primary' : 'bg-warning') : 'bg-surface-highest')} />
-            ))}
-          </div>
-          <span id="strength" className="w-16 text-right text-label-sm text-muted-foreground">
-            {password ? STRENGTH[score] : ''}
-          </span>
-        </div>
+        <PasswordStrength password={password} id="strength" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="confirm-password" className="text-label-md text-muted-foreground">
@@ -280,7 +315,8 @@ function PasswordStep() {
           {error}
         </p>
       )}
-      <Button type="submit" size="lg">
+      <Button type="submit" size="lg" disabled={busy || !ready}>
+        {busy && <Loader2 className="animate-spin" aria-hidden="true" />}
         Update Password
       </Button>
     </form>

@@ -1,0 +1,119 @@
+// Who is logged in: the Supabase session plus the user's own `profiles` row (name, avatar, role, blocked).
+// RLS lets each user read only their own profile row, so no backend call is needed here.
+import type { Session } from '@supabase/supabase-js'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase'
+
+export interface Profile {
+  name: string
+  email: string
+  role: 'user' | 'admin'
+  avatarUrl: string | null
+}
+
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signed-out' }
+  | { status: 'signed-in'; session: Session; profile: Profile }
+
+const AuthContext = createContext<AuthState>({ status: 'loading' })
+
+export const useAuth = () => useContext(AuthContext)
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut()
+  if (error) toast.error('Could not sign out', { description: authMessage(error) })
+  else toast.success('Signed out')
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  // undefined = not known yet, null = nobody signed in.
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [state, setState] = useState<AuthState>({ status: 'loading' })
+
+  useEffect(() => {
+    // Fires once at start (INITIAL_SESSION) and on every sign-in, sign-out and token refresh.
+    // No Supabase calls inside this callback (supabase-js can deadlock); the profile loads in the effect below.
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const userId = session?.user.id
+  useEffect(() => {
+    if (session === undefined) return
+    if (!session) return setState({ status: 'signed-out' })
+    // A new person: "loading" until their profile is read, so guards never see a stale "signed-out".
+    setState({ status: 'loading' })
+    let active = true
+    ;(async () => {
+      const { data: row, error } = await supabase
+        .from('profiles')
+        .select('full_name, avatar_url, role, is_blocked')
+        .eq('id', session.user.id)
+        .maybeSingle()
+      if (!active) return
+      if (row?.is_blocked) {
+        await supabase.auth.signOut()
+        toast.error('This account is blocked', { description: 'Contact the site admin if you think this is a mistake.' })
+        return
+      }
+      if (error) toast.error('Could not load your profile', { description: error.message })
+      const meta = session.user.user_metadata
+      setState({
+        status: 'signed-in',
+        session,
+        profile: {
+          name: row?.full_name || meta.full_name || meta.name || session.user.email?.split('@')[0] || 'Account',
+          email: session.user.email ?? '',
+          role: row?.role === 'admin' ? 'admin' : 'user',
+          avatarUrl: row?.avatar_url || meta.avatar_url || meta.picture || null,
+        },
+      })
+    })()
+    return () => {
+      active = false
+    }
+    // Reload the profile only when the person changes, not on every token refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, session === null])
+
+  return <AuthContext value={state}>{children}</AuthContext>
+}
+
+/** "Vardhan Suryawanshi" -> "VS" */
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join('')
+
+/** Plain-language text for a Supabase Auth error (codes: supabase.com/docs/guides/auth/debugging/error-codes). */
+export function authMessage(error: { code?: string; message: string; status?: number }): string {
+  switch (error.code) {
+    case 'invalid_credentials':
+      return 'Wrong email or password.'
+    case 'email_not_confirmed':
+      return 'Confirm your email first: open the link we sent you.'
+    case 'user_banned':
+      return 'This account is blocked.'
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'An account with this email already exists. Sign in instead.'
+    case 'weak_password':
+      return 'This password is too weak. Use a longer one with numbers and symbols.'
+    case 'same_password':
+      return 'Choose a password that is different from your old one.'
+    case 'otp_expired':
+      return 'That code is wrong or has expired. Check the latest email or send a new code.'
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Too many attempts. Wait a minute, then try again.'
+    case 'signup_disabled':
+      return 'New accounts are turned off right now.'
+  }
+  if (error.status === 0 || /fetch/i.test(error.message)) return 'Could not reach the login server. Check your connection.'
+  return error.message
+}

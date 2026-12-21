@@ -7,14 +7,14 @@ import { EmptyState, PageBody, PageHeader, Panel } from '@/components/PageParts'
 import { checkPdf, PdfDropzone } from '@/components/PdfDropzone'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useProfile } from '@/lib/profile'
+import { useAuth } from '@/context/AuthContext'
 
 const COLUMNS = ['Bank', 'Card / product', 'Fees found', 'Red flags', 'Date']
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const profile = useProfile()
-  const firstName = profile.status === 'ready' ? profile.profile.name.split(' ')[0] : null
+  const profile = useAuth()
+  const firstName = profile.status === 'signed-in' ? profile.profile.name.split(' ')[0] : null
 
   return (
     <PageBody>

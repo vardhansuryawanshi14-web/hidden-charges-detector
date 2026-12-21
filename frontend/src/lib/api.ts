@@ -31,5 +31,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { data } = await supabase.auth.getSession()
   const headers = new Headers(init.headers)
   if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
-  return request<T>(path, init, headers)
+  try {
+    return await request<T>(path, init, headers)
+  } catch (error) {
+    // Blocked while signed in: the backend refuses every call, so end the session with a clear message.
+    if (error instanceof ApiError && error.status === 403 && error.message === 'This account is blocked') {
+      const { toast } = await import('sonner')
+      await supabase.auth.signOut()
+      toast.error('This account is blocked', { description: 'You have been signed out.' })
+    }
+    throw error
+  }
 }

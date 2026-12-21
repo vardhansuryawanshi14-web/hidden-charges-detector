@@ -5,8 +5,6 @@ import type { CSSProperties } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Logo, LogoMark } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +20,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
-import { initials, useProfile } from '@/lib/profile'
+import { UserMenu } from '@/components/UserMenu'
+import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 
 export interface NavItem {
@@ -100,7 +99,7 @@ export function AppShell({ items, admin = false, railPaths }: Props) {
         </SidebarContent>
         <SidebarFooter className="gap-3 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
           <ThemeToggle className="self-start group-data-[collapsible=icon]:self-center" />
-          <Account admin={admin} />
+          <Account />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
@@ -119,38 +118,21 @@ export function AppShell({ items, admin = false, railPaths }: Props) {
   )
 }
 
-/** Name and email (or role) of the logged-in person; a sign-in link when nobody is signed in. */
-function Account({ admin }: { admin: boolean }) {
-  const state = useProfile()
-  const box = 'flex w-full items-center gap-3 border-t pt-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-t-0'
-  if (state.status === 'loading') {
+/** Avatar, name and email (or "Admin"), opening the account menu. Guards make sure someone is signed in here. */
+function Account() {
+  const auth = useAuth()
+  const box = 'flex w-full items-center border-t pt-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-t-0'
+  if (auth.status !== 'signed-in') {
     return (
-      <div className={box}>
+      <div className={cn(box, 'gap-3')}>
         <Skeleton className="size-8 rounded-full" />
         <Skeleton className="h-4 flex-1 group-data-[collapsible=icon]:hidden" />
       </div>
     )
   }
-  if (state.status === 'signed-out') {
-    return (
-      <div className={box}>
-        <Button asChild variant="outline" className="h-9 w-full group-data-[collapsible=icon]:hidden">
-          <Link to="/login">Sign In</Link>
-        </Button>
-      </div>
-    )
-  }
-  const { profile } = state
   return (
-    <div className={box} title={`${profile.name} (${profile.email})`}>
-      <Avatar className="size-8 border">
-        {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt="" />}
-        <AvatarFallback className="bg-surface-high font-mono text-mono-sm">{initials(profile.name)}</AvatarFallback>
-      </Avatar>
-      <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-        <span className="truncate text-label-md font-medium">{profile.name}</span>
-        <span className="truncate text-label-sm text-faint">{admin ? 'Admin' : profile.email}</span>
-      </div>
+    <div className={box}>
+      <UserMenu profile={auth.profile} variant="full" side="top" align="start" className="group-data-[collapsible=icon]:w-auto" />
     </div>
   )
 }

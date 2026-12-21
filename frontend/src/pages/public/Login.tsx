@@ -13,7 +13,8 @@ const PILL =
 /** The open tab follows the address: /login or /register. */
 export default function Login() {
   const navigate = useNavigate()
-  const tab = useLocation().pathname === '/register' ? '/register' : '/login'
+  const location = useLocation()
+  const tab = location.pathname === '/register' ? '/register' : '/login'
   const signIn = tab === '/login'
 
   return (
@@ -30,7 +31,7 @@ export default function Login() {
           <h1 id="auth-title" className="sr-only">
             {signIn ? 'Sign in to FeeLens AI' : 'Create a FeeLens AI account'}
           </h1>
-          <Tabs value={tab} onValueChange={(next) => navigate(next, { replace: true })} className="gap-6">
+          <Tabs value={tab} onValueChange={(next) => navigate(next, { replace: true, state: location.state })} className="gap-6">
             <TabsList aria-label="Sign in or sign up" className="grid h-auto! w-full grid-cols-2 gap-1 rounded-full border bg-background p-1">
               <TabsTrigger value="/login" className={PILL}>
                 Log In

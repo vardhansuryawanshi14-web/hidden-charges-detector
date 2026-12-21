@@ -5,6 +5,8 @@ import { Link, NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
+import { UserMenu } from '@/components/UserMenu'
+import { useAuth } from '@/context/AuthContext'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
@@ -21,6 +23,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   )
 
 export function SiteNavbar() {
+  const auth = useAuth()
+  const signedIn = auth.status === 'signed-in'
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
@@ -39,9 +43,13 @@ export function SiteNavbar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
-          <Button asChild variant="outline" className="hidden h-9 md:inline-flex">
-            <Link to="/login">Sign In</Link>
-          </Button>
+          {signedIn ? (
+            <UserMenu profile={auth.profile} />
+          ) : (
+            <Button asChild variant="outline" className="hidden h-9 md:inline-flex">
+              <Link to="/login">Sign In</Link>
+            </Button>
+          )}
           <Button asChild className="hidden h-9 md:inline-flex">
             <Link to="/upload">Analyze a document</Link>
           </Button>
@@ -67,11 +75,13 @@ export function SiteNavbar() {
                 ))}
               </nav>
               <div className="mt-auto flex flex-col gap-3 p-4">
-                <SheetClose asChild>
-                  <Button asChild variant="outline" size="lg">
-                    <Link to="/login">Sign In</Link>
-                  </Button>
-                </SheetClose>
+                {!signedIn && (
+                  <SheetClose asChild>
+                    <Button asChild variant="outline" size="lg">
+                      <Link to="/login">Sign In</Link>
+                    </Button>
+                  </SheetClose>
+                )}
                 <SheetClose asChild>
                   <Button asChild size="lg">
                     <Link to="/upload">Analyze a document</Link>
