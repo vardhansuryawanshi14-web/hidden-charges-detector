@@ -32,10 +32,6 @@ const router = createBrowserRouter([
         children: [
           { index: true, lazy: page(() => import('@/pages/public/Landing')) },
           { path: 'demo', lazy: page(() => import('@/pages/public/Demo')) },
-          {
-            path: 'research',
-            lazy: page(() => import('@/pages/public/Research')),
-          },
           { path: 'about', lazy: page(() => import('@/pages/public/About')) },
           { path: '*', element: <ErrorPage notFound /> },
         ],

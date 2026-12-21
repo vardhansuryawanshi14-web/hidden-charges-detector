@@ -37,10 +37,10 @@ type State =
   | { status: "error" }
   | { status: "ready"; rows: ExperimentRow[] };
 
-// One request per visit: Landing and Research share it.
+// One request per visit (Landing research tile).
 let request: Promise<ExperimentRow[]> | null = null;
 
-/** Research results from the backend. Never hard-coded: the page shows a skeleton, then the real numbers. */
+/** Research results from the backend. Never hard-coded: a skeleton first, then the real numbers. */
 export function useExperiments(): State {
   const [state, setState] = useState<State>({ status: "loading" });
   useEffect(() => {

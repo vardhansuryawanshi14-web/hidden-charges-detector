@@ -7,12 +7,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { PasswordStrength } from "@/components/AuthForm";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EtherBackground } from "@/components/EtherBackground";
-import { GlowCard } from "@/components/GlowCard";
 import { Card } from "@/components/ui/card";
 import {
   InputOTP,
@@ -45,35 +42,25 @@ export default function ForgotPassword() {
     return <Navigate to="/forgot-password" replace />;
 
   return (
-    <div className="relative isolate flex min-h-svh overflow-hidden flex-col items-center justify-center gap-6 px-5 py-10">
-      <EtherBackground />
+    <AuthShell>
       <title>{`${STEPS[step]} | Reset password | FeeLens AI`}</title>
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-      <Logo />
-      <GlowCard className="w-full max-w-md">
-        <Card className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
-          <main className="flex flex-col">
-            <Stepper step={step} />
-            {step === 0 && (
-              <EmailStep
-                defaultEmail={email}
-                onDone={(value) => go(1, value)}
-              />
-            )}
-            {step === 1 && <CodeStep email={email} onDone={() => go(2)} />}
-            {step === 2 && <PasswordStep ready={auth.status === "signed-in"} />}
-            <Link
-              to="/login"
-              className="inline-flex min-h-10 items-center gap-1.5 self-center rounded-sm text-label-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" /> Back to Login
-            </Link>
-          </main>
-        </Card>
-      </GlowCard>
-    </div>
+      <Card className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
+        <main className="flex flex-col">
+          <Stepper step={step} />
+          {step === 0 && (
+            <EmailStep defaultEmail={email} onDone={(value) => go(1, value)} />
+          )}
+          {step === 1 && <CodeStep email={email} onDone={() => go(2)} />}
+          {step === 2 && <PasswordStep ready={auth.status === "signed-in"} />}
+          <Link
+            to="/login"
+            className="inline-flex min-h-10 items-center gap-1.5 self-center rounded-sm text-label-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back to Login
+          </Link>
+        </main>
+      </Card>
+    </AuthShell>
   );
 }
 

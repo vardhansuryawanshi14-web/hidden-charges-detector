@@ -70,13 +70,16 @@ export default function Landing() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <>
+    // isolate: a layer of its own, so the fixed effect paints above the body background.
+    <div className="relative isolate">
       <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
+      {/* One fixed Liquid Ether behind the whole page; sections are transparent or glass on top of it. */}
+      <EtherBackground className="fixed" />
       <Hero />
       <StatsStrip />
       <HowItWorks />
       <Features />
-    </>
+    </div>
   );
 }
 
@@ -84,7 +87,6 @@ function Hero() {
   const headline = useRef<HTMLHeadingElement>(null);
   return (
     <section className="relative isolate overflow-hidden">
-      <EtherBackground className="mask-b-from-50%" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:pt-32 md:pb-16 lg:grid-cols-12 [&>*]:min-w-0">
         <div className="relative flex flex-col items-start gap-6 lg:col-span-6">
           {/* Soft fade behind the text only, so the headline stays readable over the effect. */}
@@ -234,7 +236,10 @@ function StatsStrip() {
   const state = useExperiments();
   const real = state.status === "ready" ? e1(state.rows, "real") : null;
   return (
-    <section aria-label="Study in numbers" className="border-y bg-card">
+    <section
+      aria-label="Study in numbers"
+      className="border-y border-black/5 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-black/40"
+    >
       <div className="mx-auto grid max-w-6xl gap-5 px-5 py-6 sm:px-8 md:grid-cols-3 md:gap-4 md:divide-x">
         <Stat value={30} label="real bank documents collected" />
         <Stat value={10} label="Indian banks" />
@@ -470,11 +475,6 @@ function Features() {
             live from our study.
           </p>
         </div>
-        <Button asChild variant="link" className="px-0">
-          <Link to="/research">
-            Read the research <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
       </div>
       {rich ? (
         <Suspense fallback={<StaticFeatures features={features} />}>

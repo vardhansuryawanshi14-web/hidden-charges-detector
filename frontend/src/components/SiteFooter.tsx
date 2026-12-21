@@ -4,14 +4,13 @@ import { LogoMark } from "@/components/Logo";
 
 const LINKS = [
   { to: "/#how-it-works", label: "How it works" },
-  { to: "/research", label: "Research" },
   { to: "/demo", label: "Demo" },
   { to: "/login", label: "Sign In" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-background">
+    <footer className="border-t border-black/5 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-black/40">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center">
         <div className="flex max-w-md flex-col gap-2">
           <div className="flex items-center gap-2">
