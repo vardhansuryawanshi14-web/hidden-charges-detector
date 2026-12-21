@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { GlowCard } from "@/components/GlowCard";
+import CountUp from "@/components/reactbits/CountUp";
 import { cn } from "@/lib/utils";
 
 /** Page width and padding used by every signed-in page (Stitch: max-w-5xl, 32/48px padding). */
@@ -147,7 +148,14 @@ export function StatCard({
       {value === undefined ? (
         <span className="h-9 w-16 animate-pulse rounded-md bg-muted" />
       ) : (
-        <p className="font-mono text-display-sm font-semibold">{value}</p>
+        <p className="font-mono text-display-sm font-semibold">
+          {/* Numbers count up each time the card scrolls into view (React Bits Count Up). */}
+          {typeof value === "number" ? (
+            <CountUp to={value} separator="," duration={1} replayOnView />
+          ) : (
+            value
+          )}
+        </p>
       )}
       {progress !== undefined && (
         <span aria-hidden="true" className="h-0.5 overflow-hidden rounded-full bg-border">

@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { UserMenu } from "@/components/UserMenu";
+import { UserAvatar, UserMenu } from "@/components/UserMenu";
 import { signOut, useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -220,27 +220,39 @@ function NavList({ items, admin }: { items: NavItem[]; admin: boolean }) {
   );
 }
 
-/** Role badge, theme toggle and Log out. Collapsed: stacked icons. */
+/** The signed-in person (avatar, name, role; opens Profile), theme toggle and Log out. Collapsed: stacked icons. */
 function SidebarBottom({ admin }: { admin: boolean }) {
   const navigate = useNavigate();
+  const auth = useAuth();
+  const { setOpenMobile } = useSidebar();
   return (
     <div className="flex items-center justify-between gap-2 border-t border-sidebar-border pt-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:border-t-0">
-      <span
-        className={cn(
-          "eyebrow rounded-md border px-2 py-0.5 text-[0.625rem] group-data-[collapsible=icon]:px-1",
-          admin
-            ? "border-primary-icon/40 bg-primary-container text-on-primary-container"
-            : "text-muted-foreground",
-        )}
-      >
-        <span className="group-data-[collapsible=icon]:hidden">
-          {admin ? "Admin" : "User"}
-        </span>
-        <span aria-hidden="true" className="hidden group-data-[collapsible=icon]:inline">
-          {admin ? "A" : "U"}
-        </span>
-      </span>
-      <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
+      {auth.status === "signed-in" ? (
+        <Link
+          to="/profile"
+          onClick={() => setOpenMobile(false)}
+          title="Open your profile"
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:flex-none"
+        >
+          <UserAvatar profile={auth.profile} />
+          <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+            <span className="truncate text-label-md font-medium">
+              {auth.profile.name}
+            </span>
+            <span
+              className={cn(
+                "eyebrow text-[0.625rem]",
+                admin ? "text-primary-text" : "text-faint",
+              )}
+            >
+              {auth.profile.role === "admin" ? "Admin" : "User"}
+            </span>
+          </span>
+        </Link>
+      ) : (
+        <Skeleton className="size-8 rounded-full" />
+      )}
+      <div className="flex items-center gap-0.5 group-data-[collapsible=icon]:flex-col">
         <ThemeToggle />
         <Button
           variant="ghost"

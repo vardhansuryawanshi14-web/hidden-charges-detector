@@ -1,7 +1,7 @@
 // Landing page in the author's CivicPulse layout: fixed calm Liquid Ether behind everything, centred hero
 // (pill, two-line Blur Text headline, CTAs), "What you get" bento of GlowCards with small previews,
 // an interactive late-payment cost section, "Who it's for", the real E1 accuracy (from /api/experiments,
-// hidden when the backend is offline) and a final CTA with drifting particles.
+// hidden when the backend is offline) and a final CTA. Every GlowCard has small drifting particles.
 // Every number on this page is real: values from data/ground_truth/real_ground_truth.csv and the HDFC Swiggy
 // KFS (data/raw_real_text/cc_hdfc_swiggy_kfs.json); previews are marked "Example".
 import {
@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
@@ -541,18 +541,6 @@ function AccuracyStrip() {
 
 /* ---------- Final CTA ---------- */
 
-// Decorative particles: left %, duration s, delay s, sideways drift px.
-const PARTICLES = [
-  [8, 9, 0, 10],
-  [18, 11, 3, -14],
-  [31, 8, 5, 8],
-  [44, 12, 1, -6],
-  [57, 10, 6, 12],
-  [69, 9, 2, -10],
-  [81, 11, 4, 6],
-  [92, 8, 7, -8],
-];
-
 function FinalCta() {
   return (
     <section
@@ -565,26 +553,6 @@ function FinalCta() {
           aria-hidden="true"
           className="absolute inset-x-[15%] top-0 h-px bg-primary-icon shadow-[0_0_24px_4px_color-mix(in_oklab,var(--glow-edge)_45%,transparent)]"
         />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          {PARTICLES.map(([left, dur, delay, drift], i) => (
-            <span
-              key={i}
-              className="particle"
-              style={
-                {
-                  left: `${left}%`,
-                  "--dur": `${dur}s`,
-                  "--delay": `${delay}s`,
-                  "--drift": `${drift}px`,
-                  "--rest": `${20 + ((i * 23) % 60)}%`,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </span>
         <div className="relative flex flex-col items-center gap-6">
           <MessageSquareText
             className="size-6 text-primary-icon"
