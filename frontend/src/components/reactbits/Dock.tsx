@@ -146,8 +146,10 @@ const TILE = 'pointer-events-none absolute left-0 top-0 w-[var(--dock-base)] h-[
 const FACE =
   'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
 
+// FeeLens change: on hover / keyboard focus a tile takes on its colour (--dock-hover, default the accent):
+// tinted face, coloured icon, coloured rim and a soft glow.
 const FACE_TILE =
-  'overflow-hidden [background:var(--dock-tile)] [box-shadow:inset_0_0_0_1px_var(--dock-tile-edge),inset_0_1px_0_var(--dock-tile-highlight),var(--dock-tile-shadow)] [font-size:calc(var(--dock-base)*0.44)]';
+  'overflow-hidden [background:var(--dock-tile)] [box-shadow:inset_0_0_0_1px_var(--dock-tile-edge),inset_0_1px_0_var(--dock-tile-highlight),var(--dock-tile-shadow)] [font-size:calc(var(--dock-base)*0.44)] [transition:filter_0.2s_ease,color_0.2s_ease,box-shadow_0.2s_ease] group-hover:text-[color:var(--dock-hover,var(--dock-accent))] group-focus-visible:text-[color:var(--dock-hover,var(--dock-accent))] group-hover:[background:linear-gradient(color-mix(in_oklab,var(--dock-hover,var(--dock-accent))_16%,transparent),color-mix(in_oklab,var(--dock-hover,var(--dock-accent))_16%,transparent)),var(--dock-tile)] group-hover:[box-shadow:inset_0_0_0_1px_color-mix(in_oklab,var(--dock-hover,var(--dock-accent))_55%,transparent),0_0_18px_-4px_var(--dock-hover,var(--dock-accent))]';
 
 const FACE_BARE = '[font-size:calc(var(--dock-base)*0.62)]';
 

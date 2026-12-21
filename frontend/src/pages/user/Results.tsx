@@ -1,5 +1,5 @@
 // Rebuilt from the Stitch "feelens_ai_analysis_results" screen, wired to GET /api/analyses/{id}.
-// React Bits: Animated List (the 12 fees), Glass Surface (floating "Ask the document" button), Dock (quick actions,
+// React Bits: Animated List (the 12 fees), Dock (quick actions, incl. Ask the document,
 // desktop). shadcn: Context Menu (right-click a fee), Sheet (chat), Dialog + Combobox (re-run for another variant),
 // Alert Dialog (delete), Dropdown Menu (quick actions on phones), Badge, Skeleton, Spinner.
 import {
@@ -24,7 +24,6 @@ import { Combobox } from "@/components/Combobox";
 import { EmptyState, Panel } from "@/components/PageParts";
 import AnimatedList from "@/components/reactbits/AnimatedList";
 import Dock from "@/components/reactbits/Dock";
-import GlassSurface from "@/components/reactbits/GlassSurface";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -301,7 +300,6 @@ export default function Results() {
       </div>
 
       <QuickDock actions={actions} busy={busy} hasVariants={hasVariants} />
-      <AskButton onClick={actions.ask} />
 
       <Sheet open={chatOpen} onOpenChange={setChatOpen}>
         <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
@@ -640,6 +638,8 @@ function QuickDock({
               icon: icon(Trash2),
               label: "Delete analysis",
               onClick: actions.remove,
+              // Delete lights up red on hover, the others lime.
+              className: "[--dock-hover:var(--destructive)]",
             },
           ]}
         />
@@ -684,34 +684,6 @@ function MobileActions({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/** React Bits Glass Surface: small floating button that opens the chat Sheet. */
-function AskButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="fixed right-5 bottom-5 z-40 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-24"
-    >
-      <GlassSurface
-        width={196}
-        height={48}
-        borderRadius={24}
-        backgroundOpacity={0.12}
-        blur={10}
-        className="text-foreground"
-      >
-        <span className="flex items-center gap-2 text-label-md font-medium">
-          <MessageSquare
-            className="size-4 text-primary-text"
-            aria-hidden="true"
-          />{" "}
-          Ask the document
-        </span>
-      </GlassSurface>
-    </button>
   );
 }
 

@@ -38,6 +38,8 @@ type BlurTextProps = {
   focusOnHover?: boolean;
   /** FeeLens addition: extra classes for one word (e.g. the serif accent word in the hero). */
   wordClassName?: (word: string, index: number) => string | undefined;
+  /** FeeLens addition: play again every time the text scrolls back into view (trigger "view"). */
+  replayOnView?: boolean;
 };
 
 interface EffectConfig {
@@ -218,6 +220,7 @@ const startPhase = (trigger: BlurTextTrigger): Phase =>
 const BlurText = ({
   text = '',
   wordClassName,
+  replayOnView = false,
   delay = 200,
   className = '',
   animateBy = 'words',
@@ -320,6 +323,22 @@ const BlurText = ({
     observer.observe(element);
     return () => observer.disconnect();
   }, [phase, trigger, threshold, rootMargin]);
+
+  // replayOnView: reset to hidden when the text leaves the screen, so it animates again on the way back.
+  useEffect(() => {
+    if (!replayOnView || trigger !== 'view') return undefined;
+    const element = ref.current;
+    if (!element) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setPhase(current => (current === 'from' ? 'in' : current));
+        else setPhase('from');
+      },
+      { threshold, rootMargin }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [replayOnView, trigger, threshold, rootMargin]);
 
   useEffect(() => {
     let timer = 0;

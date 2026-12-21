@@ -17,9 +17,10 @@ import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
 import BlurText from "@/components/reactbits/BlurText";
+import CountUp from "@/components/reactbits/CountUp";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { e1, pct, useExperiments } from "@/lib/experiments";
+import { e1, useExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
 
 export default function Landing() {
@@ -83,11 +84,13 @@ function Hero() {
           <BlurText
             text="Every hidden charge in your loan,"
             delay={70}
+            replayOnView
             className="justify-center"
           />
           <BlurText
             text="found before you sign."
             delay={70}
+            replayOnView
             className="justify-center text-primary-text"
           />
         </h1>
@@ -289,7 +292,9 @@ function WhatYouGet() {
           text="Late by N months, early closure or a cash withdrawal."
         >
           <PreviewHead>60 days late on ₹40,000</PreviewHead>
-          <p className="font-mono text-headline-lg font-semibold">₹4,059</p>
+          <p className="font-mono text-headline-lg font-semibold">
+            <CountUp to={4059} prefix="₹" separator="," duration={1.2} replayOnView />
+          </p>
           <span className="h-1 rounded-full bg-border">
             <span className="block h-full w-2/3 rounded-full bg-primary-icon" />
           </span>
@@ -414,7 +419,13 @@ function LateCost() {
           <div className="flex flex-col gap-1 border-t pt-4">
             <dt className="eyebrow">Extra you pay</dt>
             <dd className="font-mono text-display-sm font-semibold text-primary-text">
-              {inr(cost.total)}
+              <CountUp
+                to={Math.round(cost.total)}
+                prefix="₹"
+                separator=","
+                duration={0.6}
+                replayOnView
+              />
             </dd>
           </div>
         </dl>
@@ -504,7 +515,13 @@ function AccuracyStrip() {
     >
       <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-5 py-6 text-center font-mono text-mono-md sm:px-8">
         <span className="text-headline-md font-semibold text-primary-text">
-          {pct(best.accuracy)}
+          <CountUp
+            to={Number((best.accuracy * 100).toFixed(1))}
+            decimals={1}
+            suffix="%"
+            duration={1.2}
+            replayOnView
+          />
         </span>
         <span aria-hidden="true" className="text-faint">
           ·
@@ -514,7 +531,8 @@ function AccuracyStrip() {
           ·
         </span>
         <span className="text-muted-foreground">
-          {best.config.docs} real documents
+          <CountUp to={best.config.docs ?? 0} duration={1} replayOnView /> real
+          documents
         </span>
       </p>
     </section>

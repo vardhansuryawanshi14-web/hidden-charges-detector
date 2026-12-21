@@ -24,6 +24,8 @@ interface CountUpProps {
   format?: 'standard' | 'compact';
   trigger?: 'view' | 'load';
   replayOnHover?: boolean;
+  /** FeeLens addition: count again from the start every time the number scrolls back into view. */
+  replayOnView?: boolean;
   onStart?: () => void;
   onEnd?: () => void;
 }
@@ -191,6 +193,7 @@ export default function CountUp({
   format = 'standard',
   trigger = 'view',
   replayOnHover = false,
+  replayOnView = false,
   onStart,
   onEnd
 }: CountUpProps) {
@@ -205,7 +208,7 @@ export default function CountUp({
   const startedRef = useRef(false);
   const runningRef = useRef(false);
   const [play, setPlay] = useState<Play | null>(null);
-  const isInView = useInView(ref, { once: true, margin: '0px' });
+  const isInView = useInView(ref, { once: !replayOnView, margin: '0px' });
   const active = trigger === 'load' || isInView;
   const compact = format === 'compact';
   const places = decimals ?? Math.max(getDecimalPlaces(from), getDecimalPlaces(to));
@@ -255,12 +258,13 @@ export default function CountUp({
     startedRef.current = true;
     setPlay(previous => ({
       id: (previous?.id || 0) + 1,
-      from: valueRef.current,
+      // replayOnView: each new entry into view counts up from the start again.
+      from: replayOnView && previous?.to === endValue ? startValue : valueRef.current,
       to: endValue,
       spin: false,
       wait: true
     }));
-  }, [active, startWhen, endValue]);
+  }, [active, startWhen, endValue, replayOnView, startValue]);
 
   useEffect(() => {
     const live = latestRef.current;
