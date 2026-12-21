@@ -283,6 +283,37 @@
   .particle { animation: none; opacity: 0.35; bottom: var(--rest, 30%); }
 }
 
+/* Landing scroll reveal: blur-in + slide up each time it enters the view, when Landing.tsx adds .is-in (IntersectionObserver).
+   Uses `translate` (not `transform`), so a revealed GlowCard keeps its hover lift; --reveal-delay staggers.
+   Unlayered on purpose, so this transition list wins over .glow-card's (it keeps the hover parts). */
+.reveal {
+  opacity: 0;
+  translate: 0 18px;
+  filter: blur(8px);
+  transition:
+    opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    translate 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    filter 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 250ms ease-out;
+}
+.reveal.is-in {
+  opacity: 1;
+  translate: 0 0;
+  filter: none;
+}
+
+/* Hero scroll hint: gentle up-down loop. */
+@keyframes hint-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 6px; }
+}
+.hint-bob { animation: hint-bob 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: none; filter: none; transition: none; }
+  .hint-bob { animation: none; }
+}
 
 
 /* Card hover (React Bits Border Glow / Magic Bento edge light), used by <GlowCard>, <Card> and <Panel>.

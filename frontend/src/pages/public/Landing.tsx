@@ -12,7 +12,13 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
@@ -24,9 +30,10 @@ import { e1, useExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
 
 export default function Landing() {
+  const root = useReveal();
   return (
     // isolate: a layer of its own, so the fixed effect paints above the body background.
-    <div className="relative isolate">
+    <div ref={root} className="relative isolate">
       <title>FeeLens AI | Every hidden charge, found before you sign</title>
       <EtherBackground className="fixed" />
       <Hero />
@@ -38,6 +45,40 @@ export default function Landing() {
     </div>
   );
 }
+
+/** Scroll reveal: every `.reveal` element inside the returned ref gets `.is-in` while it is in view
+ *  (CSS in index.css does the blur-in + slide up; reduced motion shows it at once). Elements added later,
+ *  such as the accuracy strip after its data loads, are picked up too. */
+function useReveal() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        // In view: show; out of view: hide again, so it replays on the way back (like the hero).
+        for (const entry of entries)
+          entry.target.classList.toggle("is-in", entry.isIntersecting);
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    );
+    const watch = () =>
+      node
+        .querySelectorAll(".reveal")
+        .forEach((el) => seen.observe(el));
+    watch();
+    const added = new MutationObserver(watch);
+    added.observe(node, { childList: true, subtree: true });
+    return () => {
+      seen.disconnect();
+      added.disconnect();
+    };
+  }, []);
+  return root;
+}
+
+/** Stagger for the nth revealed item. */
+const delay = (i: number) => ({ "--reveal-delay": `${i * 150}ms` }) as CSSProperties;
 
 /** Section heading: small uppercase eyebrow + title (+ optional line of text). */
 function SectionHead({
@@ -53,12 +94,21 @@ function SectionHead({
 }) {
   return (
     <div className="flex max-w-2xl flex-col gap-3">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="text-headline-lg font-semibold sm:text-display-sm">
+      <p className="eyebrow reveal">{eyebrow}</p>
+      <h2
+        id={id}
+        className="reveal text-headline-lg font-semibold sm:text-display-sm"
+        style={delay(1)}
+      >
         {title}
       </h2>
       {children && (
-        <p className="text-body-md text-muted-foreground">{children}</p>
+        <p
+          className="reveal text-body-md text-muted-foreground"
+          style={delay(2)}
+        >
+          {children}
+        </p>
       )}
     </div>
   );
@@ -66,11 +116,12 @@ function SectionHead({
 
 function Hero() {
   return (
-    <section className="relative px-5 pt-36 pb-20 sm:px-8 md:pt-44 md:pb-28">
+    // Exactly the first screen: pt clears the floating navbar, pb leaves room for the scroll hint.
+    <section className="relative flex min-h-[100svh] flex-col justify-center px-5 pt-24 pb-28 sm:px-8">
       {/* Soft fade behind the text so it stays readable over the effect. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-96 max-w-3xl rounded-full bg-background/70 blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-96 max-w-3xl -translate-y-1/2 rounded-full bg-background/70 blur-3xl"
       />
       <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-7 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-background/60 px-3 py-1 text-label-sm text-muted-foreground backdrop-blur-md">
@@ -83,13 +134,15 @@ function Hero() {
         <h1 className="flex flex-col items-center text-[clamp(1.5rem,4.6vw,3rem)] leading-[1.12] font-semibold tracking-[-0.03em]">
           <BlurText
             text="Every hidden charge in your loan,"
-            delay={70}
+            delay={120}
+            stepDuration={0.5}
             replayOnView
             className="justify-center"
           />
           <BlurText
             text="found before you sign."
-            delay={70}
+            delay={120}
+            stepDuration={0.5}
             replayOnView
             className="justify-center text-primary-text"
           />
@@ -116,7 +169,47 @@ function Hero() {
           Credit card MITCs · Loan KFS · 10 Indian banks
         </p>
       </div>
+      <ScrollHint />
     </section>
+  );
+}
+
+/** "SCROLL" + a small mouse at the bottom of the hero; bobs gently, fades out once the page is scrolled,
+ *  and scrolls to "What you get" when clicked. */
+function ScrollHint() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 40);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  function next() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("what-you-get")
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
+  return (
+    <button
+      type="button"
+      onClick={next}
+      tabIndex={scrolled ? -1 : 0}
+      aria-hidden={scrolled}
+      aria-label="Scroll to what you get"
+      className={cn(
+        "absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-lg px-3 py-2 transition-opacity duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        scrolled && "pointer-events-none opacity-0",
+      )}
+    >
+      <span className="eyebrow">Scroll</span>
+      <span
+        aria-hidden="true"
+        className="hint-bob flex h-8 w-5 justify-center rounded-full border border-primary-icon/70 pt-1.5"
+      >
+        <span className="h-2 w-px rounded-full bg-primary-icon" />
+      </span>
+    </button>
   );
 }
 
@@ -139,18 +232,24 @@ const RATES = [
 ];
 
 function Tile({
+  index,
   title,
   text,
   className,
   children,
 }: {
+  index: number;
   title: string;
   text: string;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <GlowCard as="li" className={cn("flex flex-col gap-5 p-5", className)}>
+    <GlowCard
+      as="li"
+      className={cn("reveal flex flex-col gap-5 p-5", className)}
+      style={delay(index)}
+    >
       {/* The preview is a picture of the feature: hidden from screen readers, the text below says it. */}
       <div
         aria-hidden="true"
@@ -179,6 +278,7 @@ function WhatYouGet() {
   const top = Math.max(...RATES.map((r) => r.rate));
   return (
     <section
+      id="what-you-get"
       aria-labelledby="get-title"
       className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8"
     >
@@ -192,6 +292,7 @@ function WhatYouGet() {
       </SectionHead>
       <ul className="grid gap-4 md:grid-cols-2 lg:auto-rows-[minmax(220px,auto)] lg:grid-cols-4">
         <Tile
+          index={1}
           title="12 fees, each with page and quote"
           text="A value is marked verified only when its quote is found word for word in your PDF."
           className="md:col-span-2 lg:row-span-2"
@@ -226,6 +327,7 @@ function WhatYouGet() {
           </p>
         </Tile>
         <Tile
+          index={2}
           title="Red flags against other banks"
           text="A fee higher than 75% of the cards in our study gets a red flag."
           className="md:col-span-2"
@@ -260,6 +362,7 @@ function WhatYouGet() {
           ))}
         </Tile>
         <Tile
+          index={3}
           title="Ask the document"
           text="Chat with your PDF. Every answer cites its page."
         >
@@ -272,6 +375,7 @@ function WhatYouGet() {
           </p>
         </Tile>
         <Tile
+          index={4}
           title="Compare two cards"
           text="Side by side, the cheaper value highlighted."
         >
@@ -288,6 +392,7 @@ function WhatYouGet() {
           </div>
         </Tile>
         <Tile
+          index={5}
           title="Cost calculator"
           text="Late by N months, early closure or a cash withdrawal."
         >
@@ -300,6 +405,7 @@ function WhatYouGet() {
           </span>
         </Tile>
         <Tile
+          index={6}
           title="One-page PDF report"
           text="Download a summary to keep or share before you sign."
           className="md:col-span-2 lg:col-span-3"
@@ -370,7 +476,10 @@ function LateCost() {
         Real charges from the HDFC Bank Swiggy card Key Fact Statement: a late
         fee by bill size plus 3.75% interest a month.
       </SectionHead>
-      <GlowCard className="grid gap-8 p-6 md:grid-cols-[1fr_auto] md:p-8">
+      <GlowCard
+        className="reveal grid gap-8 p-6 md:grid-cols-[1fr_auto] md:p-8"
+        style={delay(1)}
+      >
         <div className="flex flex-col gap-8">
           <fieldset className="flex flex-col gap-3">
             <legend className="eyebrow mb-3">Amount you owe</legend>
@@ -480,11 +589,12 @@ function WhoFor() {
         title="Made for the people who sign"
       />
       <ul className="grid gap-4 md:grid-cols-3">
-        {AUDIENCE.map((item) => (
+        {AUDIENCE.map((item, i) => (
           <GlowCard
             as="li"
             key={item.title}
-            className="flex flex-col gap-4 p-6"
+            className="reveal flex flex-col gap-4 p-6"
+            style={delay(i + 1)}
           >
             <span className="inline-flex size-10 items-center justify-center rounded-lg border bg-background/70">
               <item.icon
@@ -513,7 +623,7 @@ function AccuracyStrip() {
       aria-label="Accuracy on real documents"
       className="border-y border-black/5 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-black/40"
     >
-      <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-5 py-6 text-center font-mono text-mono-md sm:px-8">
+      <p className="reveal mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-5 py-6 text-center font-mono text-mono-md sm:px-8">
         <span className="text-headline-md font-semibold text-primary-text">
           <CountUp
             to={Number((best.accuracy * 100).toFixed(1))}
@@ -547,7 +657,7 @@ function FinalCta() {
       aria-labelledby="cta-title"
       className="mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8"
     >
-      <GlowCard className="relative overflow-hidden px-6 py-16 text-center">
+      <GlowCard className="reveal relative overflow-hidden px-6 py-16 text-center">
         {/* Soft lime glow line along the top edge. */}
         <span
           aria-hidden="true"
