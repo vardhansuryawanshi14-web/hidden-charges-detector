@@ -11,6 +11,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
 import { Card } from "@/components/ui/card";
 import {
@@ -44,7 +45,8 @@ export default function ForgotPassword() {
     return <Navigate to="/forgot-password" replace />;
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 px-5 py-10">
+    <div className="relative isolate flex min-h-svh overflow-hidden flex-col items-center justify-center gap-6 px-5 py-10">
+      <EtherBackground />
       <title>{`${STEPS[step]} | Reset password | FeeLens AI`}</title>
       <div className="absolute top-4 right-4">
         <ThemeToggle />

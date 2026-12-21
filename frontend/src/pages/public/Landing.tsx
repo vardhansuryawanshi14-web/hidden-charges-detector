@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router";
+import { EtherBackground } from "@/components/EtherBackground";
 import { CtaButton } from "@/components/CtaButton";
 import { Spotlight } from "@/components/Spotlight";
 import AnimatedList from "@/components/reactbits/AnimatedList";
@@ -34,7 +35,6 @@ import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // Heavy WebGL effects: separate downloads, only on capable screens (see lib/effects.ts).
-const LiquidEther = lazy(() => import("@/components/reactbits/LiquidEther"));
 const MagicBento = lazy(() => import("@/components/reactbits/MagicBento"));
 
 // Real values from data/ground_truth/real_ground_truth.csv (R06, HDFC Swiggy ORNGE), checked against the PDF.
@@ -42,10 +42,10 @@ const MagicBento = lazy(() => import("@/components/reactbits/MagicBento"));
 const EXAMPLE = [
   {
     label: "Late payment fee",
-    value: "Rs. 1,300",
+    value: "₹1,300",
     page: 3,
     quote: "More than Rs. 50,000 Rs. 1,300",
-    note: "Highest slab: total due above Rs. 50,000.",
+    note: "Highest slab: total due above ₹50,000.",
   },
   {
     label: "Interest rate",
@@ -56,7 +56,7 @@ const EXAMPLE = [
   },
   {
     label: "Annual fee",
-    value: "Rs. 500",
+    value: "₹500",
     page: 1,
     quote: "Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card",
     note: "Charged every year for this card variant.",
@@ -81,35 +81,17 @@ export default function Landing() {
 }
 
 function Hero() {
-  const rich = useRichEffects();
-  const theme = useTheme();
   const headline = useRef<HTMLHeadingElement>(null);
   return (
     <section className="relative isolate overflow-hidden">
-      {rich && (
-        // Dim and masked so the text on top keeps full contrast. Static fallback = the plain page background.
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 opacity-35 mask-b-from-30% mask-r-from-55% dark:opacity-50"
-        >
-          <Suspense fallback={null}>
-            <LiquidEther
-              colors={["#10B981", "#34D399", "#059669"]}
-              lightMode={theme === "light"}
-              intensity={1}
-              autoIntensity={1.8}
-              autoSpeed={0.3}
-              mouseForce={12}
-              cursorSize={90}
-              resolution={0.4}
-              maxDevicePixelRatio={1.5}
-              clickBurst={false}
-            />
-          </Suspense>
-        </div>
-      )}
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:py-16 lg:grid-cols-12 [&>*]:min-w-0">
-        <div className="flex flex-col items-start gap-6 lg:col-span-6">
+      <EtherBackground className="mask-b-from-50%" />
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:pt-32 md:pb-16 lg:grid-cols-12 [&>*]:min-w-0">
+        <div className="relative flex flex-col items-start gap-6 lg:col-span-6">
+          {/* Soft fade behind the text only, so the headline stays readable over the effect. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-16 -inset-y-12 -z-10 bg-[radial-gradient(closest-side,var(--background)_35%,transparent)] opacity-90"
+          />
           <div className="flex flex-col gap-4">
             <h1
               ref={headline}
@@ -419,7 +401,11 @@ function useFeatures(): Feature[] {
         <AccuracyBars
           rows={[
             ["Prompting", real.prompting.accuracy, "bg-method-prompting"],
-            ["RAG", real.rag.accuracy, "bg-method-rag"],
+            [
+              "RAG",
+              real.rag.accuracy,
+              "bg-[color-mix(in_oklab,var(--primary)_35%,var(--muted-foreground))]",
+            ],
             ["Regex", real.regex.accuracy, "bg-method-regex"],
           ]}
         />
@@ -505,7 +491,7 @@ function Features() {
             enableTilt={false}
             enableMagnetism={false}
             clickEffect={false}
-            spotlightRadius={260}
+            spotlightRadius={340}
           />
         </Suspense>
       ) : (
@@ -608,7 +594,7 @@ function ChatVisual() {
         What is the late fee?
       </span>
       <span className="self-start rounded-lg border bg-background px-2.5 py-1.5">
-        Up to Rs. 1,300 <span className="font-mono text-faint">(page 3)</span>
+        Up to ₹1,300 <span className="font-mono text-faint">(page 3)</span>
       </span>
     </div>
   );

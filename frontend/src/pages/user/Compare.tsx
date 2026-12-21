@@ -27,6 +27,7 @@ import { errorText } from "@/lib/admin";
 import { NOT_PRESENT } from "@/lib/analysis";
 import { api } from "@/lib/api";
 import { listAnalyses, shortDate, type HistoryItem } from "@/lib/history";
+import { rupees } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 interface CompareResult {
@@ -201,7 +202,7 @@ export default function Compare() {
                           {value === NOT_PRESENT ? (
                             <span className="text-faint">Not stated</span>
                           ) : (
-                            value
+                            rupees(value)
                           )}
                           {cheaper && (
                             <span className="ml-2 font-sans text-label-sm">

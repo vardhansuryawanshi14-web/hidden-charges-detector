@@ -125,8 +125,8 @@ const THEMES: Record<'dark' | 'light', Record<string, string | number>> = {
     '--mb-cursor-stroke': 'rgba(18, 16, 22, 0.9)',
     '--mb-ring': 'rgba(18, 16, 22, 0.85)',
     '--mb-focus': 'rgba(244, 244, 245, 0.5)',
-    '--mb-glow-alpha': 0.85,
-    '--mb-spot-alpha': 0.07
+    '--mb-glow-alpha': 1,
+    '--mb-spot-alpha': 0.16
   },
   light: {
     '--mb-surface': '#fafafa',
@@ -148,8 +148,8 @@ const THEMES: Record<'dark' | 'light', Record<string, string | number>> = {
     '--mb-cursor-stroke': '#ffffff',
     '--mb-ring': '#ffffff',
     '--mb-focus': 'rgba(24, 24, 27, 0.4)',
-    '--mb-glow-alpha': 0.5,
-    '--mb-spot-alpha': 0.035
+    '--mb-glow-alpha': 0.85,
+    '--mb-spot-alpha': 0.09
   }
 };
 
@@ -171,7 +171,7 @@ const LIGHT_CLASS = 'pointer-events-none absolute inset-0 z-[1] rounded-[inherit
 const STARS_CLASS = 'pointer-events-none absolute inset-0 z-[1] block h-full w-full';
 const RIM_CLASS =
   'pointer-events-none absolute inset-0 z-[3] rounded-[inherit] [box-shadow:inset_0_0_0_1px_var(--mb-edge),inset_0_1px_0_var(--mb-highlight)]';
-const BORDER_CLASS = 'pointer-events-none absolute inset-0 z-[4] box-border rounded-[inherit] p-px';
+const BORDER_CLASS = 'pointer-events-none absolute inset-0 z-[4] box-border rounded-[inherit] p-[1.5px]';
 const CONTENT_CLASS = 'relative z-[2] box-border flex min-h-0 flex-1 flex-col gap-3 p-[var(--mb-pad)]';
 const HEADER_CLASS =
   'flex min-w-0 items-center gap-2 text-[12px] leading-4 font-medium text-[color:var(--mb-muted)] [[data-image]_&]:text-[rgba(244,244,245,0.72)]';

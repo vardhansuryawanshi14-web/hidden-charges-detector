@@ -82,6 +82,7 @@ import {
 import { ApiError } from "@/lib/api";
 import { useReducedMotion } from "@/lib/effects";
 import { useTheme } from "@/lib/theme";
+import { rupees } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 type Load =
@@ -457,7 +458,7 @@ function FeeList({
                       missing && "text-faint",
                     )}
                   >
-                    {missing ? "Not stated" : f.value}
+                    {missing ? "Not stated" : rupees(f.value)}
                   </span>
                   {!missing && f.page && (
                     <Badge variant="outline" className="font-mono">
@@ -520,7 +521,7 @@ function Evidence({
       <div className="flex flex-col gap-1">
         <h2 className="text-headline-md font-semibold">{field.label}</h2>
         <p className={cn("font-mono text-mono-lg", missing && "text-faint")}>
-          {missing ? "Not stated in this document" : field.value}
+          {missing ? "Not stated in this document" : rupees(field.value)}
         </p>
       </div>
       {!missing && (

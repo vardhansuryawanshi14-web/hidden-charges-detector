@@ -2,6 +2,7 @@
 import { FileText } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { AuthForm } from "@/components/AuthForm";
+import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -24,7 +25,8 @@ export default function Login() {
       <title>{`${signIn ? "Sign In" : "Sign Up"} | FeeLens AI`}</title>
       <ExamplePanel />
 
-      <main className="relative flex flex-col items-center justify-center gap-6 px-5 py-10 sm:px-8">
+      <main className="relative isolate overflow-hidden flex flex-col items-center justify-center gap-6 px-5 py-10 sm:px-8">
+        <EtherBackground />
         <div className="absolute top-4 right-4">
           <ThemeToggle />
         </div>
