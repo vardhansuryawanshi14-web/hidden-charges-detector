@@ -30,7 +30,11 @@ export function SiteNavbar() {
                 <>
                   <UserMenu profile={auth.profile} />
                   <Button asChild size="sm" className="h-9">
-                    <Link to="/dashboard">Dashboard</Link>
+                    {auth.profile.role === "admin" ? (
+                      <Link to="/admin">Admin</Link>
+                    ) : (
+                      <Link to="/dashboard">Dashboard</Link>
+                    )}
                   </Button>
                 </>
               ) : (
