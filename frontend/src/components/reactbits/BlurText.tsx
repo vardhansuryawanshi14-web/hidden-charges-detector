@@ -36,6 +36,8 @@ type BlurTextProps = {
   color?: string;
   fromColor?: string;
   focusOnHover?: boolean;
+  /** FeeLens addition: extra classes for one word (e.g. the serif accent word in the hero). */
+  wordClassName?: (word: string, index: number) => string | undefined;
 };
 
 interface EffectConfig {
@@ -215,6 +217,7 @@ const startPhase = (trigger: BlurTextTrigger): Phase =>
 
 const BlurText = ({
   text = '',
+  wordClassName,
   delay = 200,
   className = '',
   animateBy = 'words',
@@ -424,7 +427,7 @@ const BlurText = ({
         {groups.map((indices, w) => (
           <span
             key={`word-${w}`}
-            className="inline-flex"
+            className={`inline-flex ${wordClassName?.(words[w], w) ?? ''}`}
             style={wordStyle(w)}
             onPointerEnter={focusOnHover ? () => setFocusWord(w) : undefined}
             onPointerLeave={focusOnHover ? () => setFocusWord(-1) : undefined}

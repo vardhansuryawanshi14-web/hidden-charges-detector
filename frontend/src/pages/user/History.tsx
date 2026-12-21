@@ -486,7 +486,8 @@ function PhoneList({
       maxHeight="none"
       radius={8}
       gap={6}
-      accentColor="var(--primary)"
+      itemClassName="glow-card"
+      accentColor="var(--primary-icon)"
       style={
         {
           "--al-tile": "var(--card)",

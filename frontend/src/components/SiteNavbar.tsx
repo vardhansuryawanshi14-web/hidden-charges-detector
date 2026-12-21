@@ -77,11 +77,11 @@ export function SiteNavbar() {
             key={pathname + theme}
             isFixed
             position="right"
-            colors={["#047857", "#10B981"]}
-            accentColor="#10B981"
+            colors={theme === "dark" ? ["#3F5208", "#C6F432"] : ["#65A30D", "#C6F432"]}
+            accentColor={theme === "dark" ? "#C6F432" : "#4D7C0F"}
             // Effect props need real colours: --foreground in each theme.
-            menuButtonColor={theme === "dark" ? "#F4F4F5" : "#09090B"}
-            openMenuButtonColor={theme === "dark" ? "#F4F4F5" : "#09090B"}
+            menuButtonColor={theme === "dark" ? "#FFFFFF" : "#0B0B0C"}
+            openMenuButtonColor={theme === "dark" ? "#FFFFFF" : "#0B0B0C"}
             displaySocials={false}
             displayItemNumbering={false}
             logo={<Logo />}

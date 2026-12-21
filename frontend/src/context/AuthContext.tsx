@@ -21,6 +21,10 @@ const AuthContext = createContext<AuthState>({ status: 'loading' })
 
 export const useAuth = () => useContext(AuthContext)
 
+// The Profile page calls reloadProfile() after saving a new name or photo, so the sidebar shows it at once.
+const reloaders = new Set<() => void>()
+export const reloadProfile = () => reloaders.forEach((reload) => reload())
+
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
   if (error) toast.error('Could not sign out', { description: authMessage(error) })
@@ -31,6 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // undefined = not known yet, null = nobody signed in.
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [state, setState] = useState<AuthState>({ status: 'loading' })
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    const reload = () => setVersion((v) => v + 1)
+    reloaders.add(reload)
+    return () => {
+      reloaders.delete(reload)
+    }
+  }, [])
 
   useEffect(() => {
     // Fires once at start (INITIAL_SESSION) and on every sign-in, sign-out and token refresh.
@@ -44,7 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (session === undefined) return
     if (!session) return setState({ status: 'signed-out' })
     // A new person: "loading" until their profile is read, so guards never see a stale "signed-out".
-    setState({ status: 'loading' })
+    // A reload for the same person keeps the page as it is while the new row loads.
+    setState((prev) => (prev.status === 'signed-in' && prev.session.user.id === session.user.id ? prev : { status: 'loading' }))
     let active = true
     ;(async () => {
       const { data: row, error } = await supabase
@@ -76,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // Reload the profile only when the person changes, not on every token refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, session === null])
+  }, [userId, session === null, version])
 
   return <AuthContext value={state}>{children}</AuthContext>
 }

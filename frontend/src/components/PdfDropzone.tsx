@@ -61,7 +61,7 @@ export function PdfDropzone({
       onDrop={drop}
       className={cn(
         "glow-card rounded-xl border border-dashed border-border-strong bg-card transition-colors duration-[120ms]",
-        over && "border-primary bg-surface-high",
+        over && "border-primary-icon bg-surface-high",
         compact
           ? "flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center"
           : "flex flex-col items-center gap-4 px-6 py-14 text-center",

@@ -316,7 +316,7 @@ const parseColor = (() => {
       context ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
       if (context) {
         context.clearRect(0, 0, 1, 1);
-        context.fillStyle = '#10B981';
+        context.fillStyle = '#C6F432';
         context.fillStyle = key;
         context.fillRect(0, 0, 1, 1);
         rgb = Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
@@ -1176,7 +1176,7 @@ const Folder = ({
   label,
   mode = 'flap',
   variant = 'solid',
-  color = '#10B981',
+  color = '#C6F432',
   paperColor = '#ffffff',
   tabPosition = 'right',
   layout = 'spread',

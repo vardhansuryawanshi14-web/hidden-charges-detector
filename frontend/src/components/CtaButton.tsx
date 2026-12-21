@@ -1,5 +1,5 @@
 // Main calls to action ("Analyze a document", "Sign In", "Get started") use the React Bits Specular Button,
-// recoloured to the FeeLens green. Every other button stays a shadcn Button.
+// recoloured to the FeeLens lime with black text. Every other button stays a shadcn Button.
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import SpecularButton, {
@@ -25,11 +25,11 @@ export function CtaButton({
   return (
     <SpecularButton
       // Effect props need real colour values (CLAUDE.md exception); they match --primary / --primary-hover.
-      tint="#10B981"
+      tint="#C6F432"
       tintOpacity={1}
-      textColor="#09090B"
-      lineColor="#ECFDF5"
-      baseColor="#047857"
+      textColor="#0B0B0C"
+      lineColor="#F7FFDB"
+      baseColor="#84CC16"
       radius={8}
       idleIntensity={0.25}
       intensity={0.8}

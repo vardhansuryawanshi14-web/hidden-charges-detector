@@ -335,7 +335,7 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
 };
 
 const LiquidEther = ({
-  colors = ['#10B981', '#34D399', '#059669'],
+  colors = ['#C6F432', '#E4FF8A', '#84CC16'],
   intensity = 1,
   mouseForce = 20,
   cursorSize = 100,

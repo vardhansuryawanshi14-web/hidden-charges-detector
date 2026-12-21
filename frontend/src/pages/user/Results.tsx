@@ -424,7 +424,7 @@ function FeeList({
       radius={8}
       gap={6}
       itemClassName="glow-card"
-      accentColor="var(--primary)"
+      accentColor="var(--primary-icon)"
       style={
         {
           "--al-tile": "var(--card)",
@@ -608,7 +608,7 @@ function QuickDock({
           theme={theme}
           baseItemSize={44}
           magnification={reduced ? 44 : 58}
-          accentColor="#10B981"
+          accentColor={theme === "dark" ? "#C6F432" : "#65A30D"}
           items={[
             {
               icon:

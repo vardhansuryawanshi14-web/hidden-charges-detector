@@ -1,6 +1,6 @@
 // Landing page, rebuilt from the Stitch "feelens_ai_landing_page" screen.
 // React Bits: Liquid Ether (hero background, lazy), Blur Text (headline), Specular Button (main CTA),
-// Animated List (example card), Count Up (stats), Spotlight Card (steps), Magic Bento (features, lazy).
+// Animated List (example card), Count Up (stats). Every card is a GlowCard (Border Glow-style hover).
 import {
   ArrowRight,
   Calculator,
@@ -13,8 +13,6 @@ import {
   Target,
 } from "lucide-react";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useState,
   type ReactNode,
@@ -30,13 +28,11 @@ import BlurText from "@/components/reactbits/BlurText";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useReducedMotion, useRichEffects } from "@/lib/effects";
+import { useReducedMotion } from "@/lib/effects";
 import { e1, pct, useExperiments } from "@/lib/experiments";
-import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // Heavy WebGL effects: separate downloads, only on capable screens (see lib/effects.ts).
-const MagicBento = lazy(() => import("@/components/reactbits/MagicBento"));
 
 // Real values from data/ground_truth/real_ground_truth.csv (R06, HDFC Swiggy ORNGE), checked against the PDF.
 // The app found all three with a verified quote. None is a red flag for this card.
@@ -101,7 +97,12 @@ function Hero() {
             >
               {/* React Bits Blur Text: words go from blurred to sharp one by one (instant with reduced motion). */}
               <BlurText
-                text="Spot Every Hidden Bank Charge Before You Sign."
+                text="Spot every hidden bank charge before you sign."
+                wordClassName={(word) =>
+                  word === "hidden"
+                    ? "font-serif text-[1.1em] font-normal italic tracking-normal text-primary-text"
+                    : undefined
+                }
                 animateBy="words"
                 direction="top"
                 delay={90}
@@ -181,7 +182,7 @@ function ExampleCard() {
           maxHeight="none"
           radius={8}
           gap={6}
-          accentColor="var(--primary)"
+          accentColor="var(--primary-icon)"
           style={
             {
               "--al-tile": "var(--background)",
@@ -370,7 +371,7 @@ function HowItWorks() {
   );
 }
 
-// ---------- Features (Magic Bento) ----------
+// ---------- Features (bento of GlowCards) ----------
 
 interface Feature {
   id: string;
@@ -420,7 +421,7 @@ function useFeatures(): Feature[] {
             [
               "RAG",
               real.rag.accuracy,
-              "bg-[color-mix(in_oklab,var(--primary)_35%,var(--muted-foreground))]",
+              "bg-method-rag",
             ],
             ["Regex", real.regex.accuracy, "bg-method-regex"],
           ]}
@@ -468,8 +469,6 @@ function useFeatures(): Feature[] {
 }
 
 function Features() {
-  const rich = useRichEffects();
-  const theme = useTheme();
   const features = useFeatures();
   return (
     <section
@@ -487,40 +486,21 @@ function Features() {
           </p>
         </div>
       </div>
-      {rich ? (
-        <Suspense fallback={<StaticFeatures features={features} />}>
-          <MagicBento
-            items={features}
-            columns={4}
-            rowHeight={180}
-            gap={16}
-            radius={12}
-            theme={theme}
-            glowColor="#10B981"
-            textAutoHide={false}
-            enableStars={false}
-            enableTilt={false}
-            enableMagnetism={false}
-            clickEffect={false}
-            spotlightRadius={340}
-          />
-        </Suspense>
-      ) : (
-        <StaticFeatures features={features} />
-      )}
+      <BentoFeatures features={features} />
     </section>
   );
 }
 
-/** Same content without the effect: phones, reduced motion, low-power devices, and while Magic Bento loads. */
-function StaticFeatures({ features }: { features: Feature[] }) {
+/** The bento grid: every tile is a GlowCard (lift + lime edge light + spotlight on hover, like every card). */
+function BentoFeatures({ features }: { features: Feature[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(180px,auto)] lg:grid-cols-4">
       {features.map((item) => (
-        <li
+        <GlowCard
+          as="li"
           key={item.id}
           className={cn(
-            "glow-card flex flex-col gap-3 rounded-xl border bg-card p-5",
+            "flex flex-col gap-3 p-5",
             item.colSpan === 2 && "lg:col-span-2",
             item.rowSpan === 2 && "lg:row-span-2",
           )}
@@ -536,7 +516,7 @@ function StaticFeatures({ features }: { features: Feature[] }) {
               {item.description}
             </p>
           </div>
-        </li>
+        </GlowCard>
       ))}
     </ul>
   );

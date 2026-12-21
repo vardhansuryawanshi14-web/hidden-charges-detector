@@ -39,7 +39,7 @@ export interface StaggeredMenuProps {
 
 export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   position = 'right',
-  colors = ['#059669', '#10B981'],
+  colors = ['#84CC16', '#C6F432'],
   items = [],
   socialItems = [],
   displaySocials = true,
@@ -48,7 +48,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   menuButtonColor = '#fff',
   openMenuButtonColor = '#fff',
   changeMenuColorOnOpen = true,
-  accentColor = '#10B981',
+  accentColor = '#C6F432',
   isFixed = false,
   closeOnClickAway = true,
   onMenuOpen,

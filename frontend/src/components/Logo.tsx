@@ -23,7 +23,7 @@ export function LogoMark({ className }: { className?: string }) {
           width="12"
           height="12"
           rx="2.5"
-          className="stroke-primary"
+          className="stroke-primary-icon"
           strokeWidth="1.5"
         />
         <path
@@ -32,7 +32,7 @@ export function LogoMark({ className }: { className?: string }) {
           strokeWidth="1.4"
           strokeLinecap="round"
         />
-        <circle cx="10.5" cy="10.5" r="1.5" className="fill-primary" />
+        <circle cx="10.5" cy="10.5" r="1.5" className="fill-primary-icon" />
       </svg>
     </span>
   );
@@ -57,7 +57,7 @@ export function Logo({
       {/* Hover / keyboard focus: soft green glow, icon grows a little, name brightens. */}
       <LogoMark className="transition-[box-shadow,transform] duration-250 ease-out group-hover/logo:scale-105 group-hover/logo:shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_40%,transparent)] group-focus-visible/logo:scale-105 group-focus-visible/logo:shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_40%,transparent)] motion-reduce:transition-none" />
       {!hideName && (
-        <span className="text-title-md font-semibold tracking-tight text-foreground/85 transition-colors duration-250 group-hover/logo:text-foreground group-focus-visible/logo:text-foreground">
+        <span className="text-title-md font-semibold tracking-tight whitespace-nowrap text-foreground/85 transition-colors duration-250 group-hover/logo:text-foreground group-focus-visible/logo:text-foreground">
           FeeLens AI
         </span>
       )}

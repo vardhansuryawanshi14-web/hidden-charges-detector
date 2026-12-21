@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -15,6 +16,7 @@
     --font-sans: 'Inter Variable', ui-sans-serif, sans-serif;
     --font-heading: var(--font-sans);
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
     /* Stitch type scale: text-display-lg, text-headline-md, text-mono-sm ... */
     --text-display-lg: 3rem;
@@ -53,6 +55,7 @@
     --color-faint: var(--faint);
     --color-primary-hover: var(--primary-hover);
     --color-primary-text: var(--primary-text);
+    --color-primary-icon: var(--primary-icon);
     --color-primary-container: var(--primary-container);
     --color-on-primary-container: var(--on-primary-container);
     --color-warning: var(--warning);
@@ -107,112 +110,119 @@
     --radius-4xl: 9999px;
 }
 
-/* Light: white ground, same green accent. Small green / amber / red text uses darker shades for 4.5:1. */
+/* Light: pure white ground. Lime #C6F432 stays on buttons (black text); lime is unreadable as text on white,
+   so accent icons use #65A30D and small accent text the darker #4D7C0F (4.5:1). Red flags #DC2626. */
 :root {
     --background: #FFFFFF;
-    --foreground: #09090B;
+    --foreground: #0B0B0C;
     --card: #FAFAFA;
-    --card-foreground: #09090B;
-    --glow-fill: 6%;
+    --card-foreground: #0B0B0C;
+    --glow-fill: 10%;
+    --glow-edge: #65A30D;
+    --lift-shadow: 0 18px 36px -18px rgb(11 11 12 / 0.28), 0 0 24px -12px rgb(101 163 13 / 0.35);
     --popover: #FFFFFF;
-    --popover-foreground: #09090B;
+    --popover-foreground: #0B0B0C;
     --surface-high: #F4F4F5;
-    --surface-highest: #E4E4E7;
-    --primary: #10B981;
-    --primary-hover: #059669;
-    --primary-foreground: #09090B;
-    --primary-text: #047857;
-    --primary-container: #ECFDF5;
-    --on-primary-container: #047857;
+    --surface-highest: #E5E5E5;
+    --primary: #C6F432;
+    --primary-hover: #B4E01F;
+    --primary-foreground: #0B0B0C;
+    --primary-text: #4D7C0F;
+    --primary-icon: #65A30D;
+    --primary-container: #F4FCDC;
+    --on-primary-container: #3F6212;
     --secondary: #F4F4F5;
-    --secondary-foreground: #09090B;
+    --secondary-foreground: #0B0B0C;
     --muted: #F4F4F5;
     --muted-foreground: #52525B;
     --faint: #6B6B74;
     --accent: #F4F4F5;
-    --accent-foreground: #09090B;
-    --destructive: #B91C1C;
+    --accent-foreground: #0B0B0C;
+    --destructive: #DC2626;
     --warning: #B45309;
     --warning-container: #FFFBEB;
     --on-warning-container: #92400E;
     --error-container: #FEF2F2;
     --on-error-container: #B91C1C;
-    --border: #E4E4E7;
+    --border: #E5E5E5;
     --border-strong: #D4D4D8;
     --input: #8A8A94; /* field borders need 3:1 against white */
-    --ring: #059669;
-    --method-regex: #64748B;
-    --method-prompting: #059669;
-    --method-rag: #4F46E5;
-    --chart-1: #059669;
-    --chart-2: #4F46E5;
-    --chart-3: #64748B;
+    --ring: #65A30D;
+    --method-regex: #A1A1AA;
+    --method-prompting: #65A30D;
+    --method-rag: #3F3F46;
+    --chart-1: #65A30D;
+    --chart-2: #3F3F46;
+    --chart-3: #A1A1AA;
     --chart-4: #B45309;
-    --chart-5: #A1A1AA;
-    --sidebar: #FAFAFA;
-    --admin-sidebar: #F4F4F5;
+    --chart-5: #D4D4D8;
+    --sidebar: rgb(255 255 255 / 0.6);
+    --admin-sidebar: rgb(244 244 245 / 0.75);
     --sidebar-foreground: #52525B;
-    --sidebar-primary: #10B981;
-    --sidebar-primary-foreground: #09090B;
+    --sidebar-primary: #C6F432;
+    --sidebar-primary-foreground: #0B0B0C;
     --sidebar-accent: #F4F4F5;
-    --sidebar-accent-foreground: #09090B;
-    --sidebar-border: #E4E4E7;
-    --sidebar-ring: #059669;
-    --dot: rgb(9 9 11 / 0.08);
+    --sidebar-accent-foreground: #0B0B0C;
+    --sidebar-border: #E5E5E5;
+    --sidebar-ring: #65A30D;
+    --dot: rgb(11 11 12 / 0.08);
 }
 
-/* Dark (default): deep obsidian ground, charcoal cards, 1px zinc borders. */
+/* Dark (default): midnight black ground, near-black cards, pure white text, one lime accent. */
 .dark {
-    --background: #09090B;
-    --foreground: #F4F4F5;
-    --card: #121215;
-    --card-foreground: #F4F4F5;
+    --background: #0B0B0C;
+    --foreground: #FFFFFF;
+    --card: #141416;
+    --card-foreground: #FFFFFF;
     --glow-fill: 9%;
-    --popover: #121215;
-    --popover-foreground: #F4F4F5;
-    --surface-high: #18181B;
-    --surface-highest: #1F1F23;
-    --primary: #10B981;
-    --primary-hover: #059669;
-    --primary-foreground: #09090B;
-    --primary-text: #10B981;
-    --primary-container: #003824;
-    --on-primary-container: #6FFBBE;
-    --secondary: #18181B;
-    --secondary-foreground: #F4F4F5;
-    --muted: #18181B;
+    --glow-edge: #C6F432;
+    --lift-shadow: 0 20px 44px -16px rgb(0 0 0 / 0.75), 0 0 32px -12px rgb(198 244 50 / 0.3);
+    --popover: #141416;
+    --popover-foreground: #FFFFFF;
+    --surface-high: #1A1A1D;
+    --surface-highest: #222225;
+    --primary: #C6F432;
+    --primary-hover: #D4FA5E;
+    --primary-foreground: #0B0B0C;
+    --primary-text: #C6F432;
+    --primary-icon: #C6F432;
+    --primary-container: #232E09;
+    --on-primary-container: #D9FA7A;
+    --secondary: #1A1A1D;
+    --secondary-foreground: #FFFFFF;
+    --muted: #1A1A1D;
     --muted-foreground: #A1A1AA;
     --faint: #84848D;
-    --accent: #18181B;
-    --accent-foreground: #F4F4F5;
+    --accent: #1A1A1D;
+    --accent-foreground: #FFFFFF;
     --destructive: #F87171;
     --warning: #F59E0B;
     --warning-container: #2A1700;
     --on-warning-container: #FFB95F;
     --error-container: #2A0A0A;
     --on-error-container: #FCA5A5;
-    --border: #27272A;
-    --border-strong: #3F3F46;
-    --input: #5E5E68; /* Stitch uses #27272A; brighter so field edges reach 3:1 */
-    --ring: #10B981;
-    --method-regex: #64748B;
-    --method-prompting: #10B981;
-    --method-rag: #818CF8;
-    --chart-1: #10B981;
-    --chart-2: #818CF8;
-    --chart-3: #64748B;
+    --border: #232326;
+    --border-strong: #3A3A3F;
+    --input: #5E5E68; /* brighter than --border so field edges reach 3:1 */
+    --ring: #C6F432;
+    --method-regex: #71717A;
+    --method-prompting: #C6F432;
+    --method-rag: #E4E4E7;
+    --chart-1: #C6F432;
+    --chart-2: #E4E4E7;
+    --chart-3: #71717A;
     --chart-4: #F59E0B;
-    --chart-5: #3F3F46;
-    --sidebar: #0C0C0F;
-    --admin-sidebar: #070709;
+    --chart-5: #3A3A3F;
+    --sidebar: rgb(0 0 0 / 0.4);
+    --admin-sidebar: rgb(0 0 0 / 0.6);
     --sidebar-foreground: #A1A1AA;
-    --sidebar-primary: #10B981;
-    --sidebar-primary-foreground: #09090B;
-    --sidebar-accent: #18181B;
-    --sidebar-accent-foreground: #F4F4F5;
-    --sidebar-border: #27272A;
-    --sidebar-ring: #10B981;
-    --dot: rgb(244 244 245 / 0.07);
+    --sidebar-primary: #C6F432;
+    --sidebar-primary-foreground: #0B0B0C;
+    --sidebar-accent: #1A1A1D;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #232326;
+    --sidebar-ring: #C6F432;
+    --dot: rgb(255 255 255 / 0.07);
 }
 
 @layer base {
@@ -245,12 +255,17 @@
 }
 
 
-/* Card hover glow (React Bits Border Glow / Magic Bento edge light), used by <GlowCard>, <Card> and <Panel>.
-   ::before = green light on the 1px border, brightest where the pointer is (GlowCard.tsx sets --glow-x/y).
-   ::after  = soft green spotlight inside the card. Both fade in on hover; only on devices that can hover. */
+/* Card hover (React Bits Border Glow / Magic Bento edge light), used by <GlowCard>, <Card> and <Panel>.
+   The card lifts (-4px, 1.01) with a deeper shadow; ::before = lime light on the 1px border, brightest where
+   the pointer is (GlowCard.tsx sets --glow-x/y); ::after = soft lime spotlight inside. Only on devices that
+   can hover. `.glow-flat` keeps the glow but skips the lift (very large boxes such as the chat).
+   Reduced motion: glow only, no lift, no fades. */
 @layer components {
   .glow-card {
     position: relative;
+    transition:
+      transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 250ms ease-out;
   }
   .glow-card::before,
   .glow-card::after {
@@ -267,7 +282,7 @@
     padding: 1px;
     background: radial-gradient(
       240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-      var(--primary),
+      var(--glow-edge),
       transparent 70%
     );
     -webkit-mask:
@@ -290,10 +305,48 @@
     .glow-card:hover::after {
       opacity: 1;
     }
+    .glow-card:not(.glow-flat):hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: var(--lift-shadow);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
+    .glow-card,
     .glow-card::before,
     .glow-card::after {
+      transition: none;
+    }
+    .glow-card:not(.glow-flat):hover {
+      transform: none;
+    }
+  }
+}
+
+/* Sidebar links, React Bits "Line Sidebar" effect (AppSidebar.tsx sets --near: 0 far .. 1 under the pointer).
+   Near items shift right and brighten; the line before each label grows near the pointer and on hover. */
+@layer components {
+  .nav-item > a {
+    transform: translateX(calc(var(--near, 0) * 6px));
+    color: color-mix(in oklab, var(--foreground) calc(var(--near, 0) * 100%), var(--muted-foreground));
+    transition: transform 160ms ease-out, color 160ms ease-out;
+  }
+  .nav-line {
+    width: calc(12px + var(--near, 0) * 6px);
+    transition: width 200ms ease-out;
+  }
+  .nav-item > a:hover .nav-line,
+  .nav-item > a:focus-visible .nav-line {
+    width: 24px;
+  }
+  [data-collapsible="icon"] .nav-item > a {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-item > a {
+      transform: none;
+      transition: none;
+    }
+    .nav-line {
       transition: none;
     }
   }

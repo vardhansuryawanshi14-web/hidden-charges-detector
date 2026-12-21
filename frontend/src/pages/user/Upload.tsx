@@ -107,8 +107,8 @@ export default function Upload() {
       <Folder
         key={file ? file.name + file.size : "empty"}
         items={file ? [{ title: file.name, description: size(file.size) }] : []}
-        color="#10B981"
-        paperColor={theme === "dark" ? "#F4F4F5" : "#FFFFFF"}
+        color={theme === "dark" ? "#C6F432" : "#84CC16"}
+        paperColor="#FFFFFF"
         theme={theme}
         size={0.8}
         layout="stack"

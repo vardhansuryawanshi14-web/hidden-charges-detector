@@ -21,9 +21,9 @@ export function EtherBackground({ className }: { className?: string }) {
       )}
     >
       <Suspense fallback={null}>
-        {/* Effect props need real colours: FeeLens green with a touch of teal. */}
+        {/* Effect props need real colours: FeeLens lime, deep olive to bright lime (darker in light mode so it shows on white). */}
         <LiquidEther
-          colors={["#0D9488", "#10B981", "#34D399"]}
+          colors={theme === "dark" ? ["#3F5208", "#C6F432", "#E4FF8A"] : ["#4D7C0F", "#84CC16", "#C6F432"]}
           lightMode={theme === "light"}
           intensity={1.3}
           autoIntensity={1.45}

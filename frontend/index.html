@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#0B0B0C" />
     <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
     <meta
       name="description"
@@ -22,7 +22,8 @@
     <!-- Runs before the first paint, so the wrong theme never flashes. Dark is the default. -->
     <script>
       try {
-        if (localStorage.getItem('theme') === 'light') {
+        var theme = localStorage.getItem('theme')
+        if (theme === 'light' || (theme === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.remove('dark')
           document.querySelector('meta[name="theme-color"]').content = '#FFFFFF'
         }
@@ -30,7 +31,7 @@
     </script>
     <style>
       html { background: #ffffff; color-scheme: light; }
-      html.dark { background: #09090b; color-scheme: dark; }
+      html.dark { background: #0b0b0c; color-scheme: dark; }
     </style>
   </head>
   <body>

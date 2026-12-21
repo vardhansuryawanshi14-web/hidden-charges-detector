@@ -1,5 +1,5 @@
-// The signed-in person's avatar and name, with a menu: Dashboard, Settings, (Admin area), Sign out.
-import { LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
+// The signed-in person's avatar and name, with a menu: name + email, Profile, (Admin area), Sign out.
+import { LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -88,13 +88,8 @@ export function UserMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/dashboard">
-            <LayoutDashboard aria-hidden="true" /> Dashboard
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
           <Link to="/profile">
-            <Settings aria-hidden="true" /> Settings
+            <UserRound aria-hidden="true" /> Profile
           </Link>
         </DropdownMenuItem>
         {profile.role === "admin" && (
