@@ -398,7 +398,7 @@ function WhatYouGet() {
         >
           <PreviewHead>60 days late on ₹40,000</PreviewHead>
           <p className="font-mono text-headline-lg font-semibold">
-            <CountUp to={4059} prefix="₹" separator="," duration={1.2} replayOnView />
+            <CountUp to={4059} prefix="₹" separator="," duration={2.5} replayOnView />
           </p>
           <span className="h-1 rounded-full bg-border">
             <span className="block h-full w-2/3 rounded-full bg-primary-icon" />
@@ -532,7 +532,7 @@ function LateCost() {
                 to={Math.round(cost.total)}
                 prefix="₹"
                 separator=","
-                duration={0.6}
+                duration={1.2}
                 replayOnView
               />
             </dd>
@@ -629,7 +629,7 @@ function AccuracyStrip() {
             to={Number((best.accuracy * 100).toFixed(1))}
             decimals={1}
             suffix="%"
-            duration={1.2}
+            duration={2.5}
             replayOnView
           />
         </span>
@@ -641,7 +641,7 @@ function AccuracyStrip() {
           ·
         </span>
         <span className="text-muted-foreground">
-          <CountUp to={best.config.docs ?? 0} duration={1} replayOnView /> real
+          <CountUp to={best.config.docs ?? 0} duration={2} replayOnView /> real
           documents
         </span>
       </p>
