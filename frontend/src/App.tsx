@@ -133,14 +133,6 @@ const router = createBrowserRouter([
                 element: <Navigate to="/admin/analyses?view=review" replace />,
               },
               {
-                path: 'demo-documents',
-                lazy: page(() => import('@/pages/admin/DemoLibrary')),
-              },
-              {
-                path: 'research',
-                lazy: page(() => import('@/pages/admin/ResearchManager')),
-              },
-              {
                 path: 'settings',
                 lazy: page(() => import('@/pages/admin/Settings')),
               },

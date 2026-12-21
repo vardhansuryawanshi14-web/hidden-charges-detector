@@ -573,7 +573,7 @@ const AUDIENCE: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: ShieldCheck,
     title: "Admins and reviewers",
-    text: "Check AI values against the document text, correct them, and keep the demo library up to date.",
+    text: "Check AI values against the document text, and correct them.",
   },
 ];
 

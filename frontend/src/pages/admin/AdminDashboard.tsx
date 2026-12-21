@@ -1,13 +1,12 @@
 // Admin Overview (Stitch "feelens_ai_admin_control_center"): real numbers from GET /api/admin/stats.
 // Loading shows skeletons for at most 15 s; an error or timeout shows the message and a Retry button.
-// Review & Correct and Settings are not in the admin sidebar (author's decision 2026-12-22), so they open from here.
+// Review & Correct (the "Needs review" tab of Analyses) also opens from a button here.
 import {
   Activity,
   AlertTriangle,
   ClipboardCheck,
   FileText,
   Flag,
-  Settings,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -112,11 +111,6 @@ export default function AdminDashboard() {
             <Button asChild variant="outline" size="sm">
               <Link to="/admin/analyses?view=review">
                 <ClipboardCheck aria-hidden="true" /> Review & Correct
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/admin/settings">
-                <Settings aria-hidden="true" /> Settings
               </Link>
             </Button>
           </div>

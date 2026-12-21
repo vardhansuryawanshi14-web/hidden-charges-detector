@@ -39,16 +39,6 @@ export interface AuditEntry {
   created_at: string;
 }
 
-export interface DemoDocument {
-  id: string;
-  file_name: string;
-  bank: string | null;
-  doc_type: string | null;
-  page_count: number | null;
-  is_public: boolean;
-  created_at: string;
-  analyses: number;
-}
 
 export const errorText = (caught: unknown) =>
   caught instanceof ApiError
