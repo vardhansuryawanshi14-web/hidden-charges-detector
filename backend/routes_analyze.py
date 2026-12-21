@@ -75,7 +75,7 @@ def load_analysis(analysis_id: uuid.UUID) -> dict | None:
     """One analysis with its document name and 12 fields, or None."""
     with engine.connect() as conn:
         row = conn.execute(text(
-            "select a.*, d.file_name, d.page_count from public.analyses a "
+            "select a.*, d.file_name, d.page_count, d.doc_type from public.analyses a "
             "join public.documents d on d.id = a.document_id where a.id = :id"), {"id": analysis_id}).first()
         if row is None:
             return None
