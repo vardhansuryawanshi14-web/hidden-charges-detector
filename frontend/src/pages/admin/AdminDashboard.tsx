@@ -1,12 +1,14 @@
 // Rebuilt from the Stitch "feelens_ai_admin_control_center" screen. Cards show skeletons until GET /api/admin/stats is
 // connected with sign-in; no made-up numbers. The pipeline status is live now (public GET /health).
 import { Activity, AlertTriangle, FileText, Flag, Users } from "lucide-react";
-import { useEffect, useState, type ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   EmptyState,
   PageBody,
   PageHeader,
   Panel,
+  StatCard,
 } from "@/components/PageParts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { publicApi } from "@/lib/api";
@@ -15,7 +17,7 @@ import { cn } from "@/lib/utils";
 // The four totals GET /api/admin/stats returns (Stitch's "pending reviews" and "latency" are not measured).
 const KPIS: {
   label: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   amber?: boolean;
 }[] = [
   { label: "Total users", icon: Users },
@@ -78,25 +80,13 @@ export default function AdminDashboard() {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {KPIS.map((kpi) => (
-          <Panel
+          <StatCard
             key={kpi.label}
-            as="article"
-            className="flex flex-col gap-3 p-5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-label-md text-muted-foreground">
-                {kpi.label}
-              </h2>
-              <kpi.icon
-                className={cn(
-                  "size-4",
-                  kpi.amber ? "text-warning" : "text-faint",
-                )}
-                aria-hidden="true"
-              />
-            </div>
-            <Skeleton className="h-8 w-20" />
-          </Panel>
+            icon={kpi.icon}
+            label={kpi.label}
+            value={undefined}
+            tone={kpi.amber ? "warning" : "primary"}
+          />
         ))}
       </section>
 

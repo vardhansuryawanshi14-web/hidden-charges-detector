@@ -112,3 +112,55 @@ export function EmptyState({
     </div>
   );
 }
+
+/**
+ * Stat card (CivicPulse style): small uppercase label, tiny icon, big number, a note and a thin
+ * lime progress line. `value` undefined = still loading (skeleton); `progress` 0..1, left out = no line.
+ */
+export function StatCard({
+  icon: Icon,
+  label,
+  value,
+  note,
+  progress,
+  tone = "primary",
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: ReactNode | undefined;
+  note?: string;
+  progress?: number;
+  tone?: "primary" | "warning";
+}) {
+  return (
+    <GlowCard as="article" className="flex flex-col gap-3 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="eyebrow">{label}</h2>
+        <Icon
+          className={cn(
+            "size-4",
+            tone === "warning" ? "text-warning" : "text-primary-icon",
+          )}
+          aria-hidden="true"
+        />
+      </div>
+      {value === undefined ? (
+        <span className="h-9 w-16 animate-pulse rounded-md bg-muted" />
+      ) : (
+        <p className="font-mono text-display-sm font-semibold">{value}</p>
+      )}
+      {progress !== undefined && (
+        <span aria-hidden="true" className="h-0.5 overflow-hidden rounded-full bg-border">
+          <span
+            className={cn(
+              "block h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none",
+              tone === "warning" ? "bg-warning" : "bg-primary-icon",
+            )}
+            style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }}
+          />
+        </span>
+      )}
+      {note && <p className="text-label-sm text-faint">{note}</p>}
+    </GlowCard>
+  );
+}

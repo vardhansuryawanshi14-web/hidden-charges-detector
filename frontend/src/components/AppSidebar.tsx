@@ -4,10 +4,12 @@
 // brighten (CSS variable --near, set in onPointerMove; styles in index.css), the hovered line grows, and the
 // active page has a full lime line and a glowing dot that slide between items (Framer Motion layoutId).
 // Phones get the same items in a slide-in sheet (shadcn does that by itself).
-import type { LucideIcon } from "lucide-react";
+// Bottom of the sidebar: role badge (USER / ADMIN), theme toggle, Log out. Above every page: a slim glass
+// header with the page title left and the account (name, role, avatar menu) right (CivicPulse layout).
+import { LogOut, type LucideIcon } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { useRef, type CSSProperties, type PointerEvent } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -25,8 +27,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/UserMenu";
-import { useAuth } from "@/context/AuthContext";
+import { signOut, useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -74,11 +77,6 @@ export function AppShell({ items, admin = false, railPaths }: Props) {
               title="Collapse sidebar (Ctrl+B)"
             />
           </div>
-          {admin && (
-            <span className="self-start rounded-md border border-primary-icon/40 bg-primary-container px-1.5 py-0.5 text-label-sm font-medium text-on-primary-container group-data-[collapsible=icon]:self-center group-data-[collapsible=icon]:px-1">
-              Admin
-            </span>
-          )}
           <Link
             to="/"
             aria-label="FeeLens AI home"
@@ -97,22 +95,22 @@ export function AppShell({ items, admin = false, railPaths }: Props) {
             <NavList items={items} admin={admin} />
           </nav>
         </SidebarContent>
-        <SidebarFooter className="gap-3 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
-          <ThemeToggle className="self-start group-data-[collapsible=icon]:self-center" />
-          <Account />
+        <SidebarFooter className="p-4 group-data-[collapsible=icon]:px-0">
+          <SidebarBottom admin={admin} />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
-        <MobileBar />
+        <TopBar items={items} />
         <a
           href="#main"
           className="sr-only z-50 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {/* SidebarInset is already the page's <main> landmark; this is only the skip-link target. */}
+        <div id="main" tabIndex={-1} className="flex-1 outline-none">
           <Outlet />
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
@@ -222,40 +220,81 @@ function NavList({ items, admin }: { items: NavItem[]; admin: boolean }) {
   );
 }
 
-/** Avatar, name and email (or "Admin"), opening the account menu. Guards make sure someone is signed in here. */
-function Account() {
-  const auth = useAuth();
-  const box =
-    "flex w-full items-center border-t border-sidebar-border pt-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-t-0";
-  if (auth.status !== "signed-in") {
-    return (
-      <div className={cn(box, "gap-3")}>
-        <Skeleton className="size-8 rounded-full" />
-        <Skeleton className="h-4 flex-1 group-data-[collapsible=icon]:hidden" />
-      </div>
-    );
-  }
+/** Role badge, theme toggle and Log out. Collapsed: stacked icons. */
+function SidebarBottom({ admin }: { admin: boolean }) {
+  const navigate = useNavigate();
   return (
-    <div className={box}>
-      <UserMenu
-        profile={auth.profile}
-        variant="full"
-        side="top"
-        align="start"
-        className="group-data-[collapsible=icon]:w-auto"
-      />
+    <div className="flex items-center justify-between gap-2 border-t border-sidebar-border pt-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:border-t-0">
+      <span
+        className={cn(
+          "eyebrow rounded-md border px-2 py-0.5 text-[0.625rem] group-data-[collapsible=icon]:px-1",
+          admin
+            ? "border-primary-icon/40 bg-primary-container text-on-primary-container"
+            : "text-muted-foreground",
+        )}
+      >
+        <span className="group-data-[collapsible=icon]:hidden">
+          {admin ? "Admin" : "User"}
+        </span>
+        <span aria-hidden="true" className="hidden group-data-[collapsible=icon]:inline">
+          {admin ? "A" : "U"}
+        </span>
+      </span>
+      <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
+        <ThemeToggle />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground hover:text-foreground"
+          aria-label="Log out"
+          title="Log out"
+          onClick={async () => {
+            await signOut();
+            navigate("/", { replace: true });
+          }}
+        >
+          <LogOut aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   );
 }
 
-/** Phones: the sidebar becomes a slide-in sheet, opened from this bar. */
-function MobileBar() {
-  const { isMobile } = useSidebar();
-  if (!isMobile) return null;
+// Titles for pages that are not sidebar items.
+const EXTRA_TITLES: [RegExp, string][] = [
+  [/^\/analyses\/[^/]+\/ask$/, "Ask the document"],
+  [/^\/analyses\/[^/]+$/, "Results"],
+  [/^\/calculator/, "Cost calculator"],
+];
+
+function pageTitle(items: NavItem[], pathname: string) {
+  const item = items.find((i) => i.to === pathname);
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur-xl">
-      <SidebarTrigger className="size-10" aria-label="Open navigation" />
-      <Logo />
+    item?.label ??
+    EXTRA_TITLES.find(([pattern]) => pattern.test(pathname))?.[1] ??
+    items.find((i) => pathname.startsWith(`${i.to}/`))?.label ??
+    ""
+  );
+}
+
+/** Slim glass header: (phone: menu button) page title left; name, role and avatar menu right. */
+function TopBar({ items }: { items: NavItem[] }) {
+  const { pathname } = useLocation();
+  const { isMobile } = useSidebar();
+  const auth = useAuth();
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/70 px-3 backdrop-blur-xl sm:px-5">
+      {isMobile && (
+        <SidebarTrigger className="size-10" aria-label="Open navigation" />
+      )}
+      <p className="min-w-0 flex-1 truncate text-label-lg font-medium">
+        {pageTitle(items, pathname)}
+      </p>
+      {auth.status === "signed-in" ? (
+        <UserMenu profile={auth.profile} variant="full" />
+      ) : (
+        <Skeleton className="size-8 rounded-full" />
+      )}
     </header>
   );
 }

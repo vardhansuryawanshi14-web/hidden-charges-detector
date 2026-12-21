@@ -18,7 +18,7 @@ export default function Login() {
 
   return (
     <AuthShell>
-      <title>{`${signIn ? "Sign In" : "Sign Up"} | FeeLens AI`}</title>
+      <title>{`${signIn ? "Sign in" : "Sign up"} | FeeLens AI`}</title>
       <main>
         <Card glow={false} className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
           <section aria-labelledby="auth-title">
@@ -40,10 +40,10 @@ export default function Login() {
                   className="grid h-auto! w-full grid-cols-2 gap-1 rounded-full border bg-background p-1"
                 >
                   <TabsTrigger value="/login" className={PILL}>
-                    Log In
+                    Sign in
                   </TabsTrigger>
                   <TabsTrigger value="/register" className={PILL}>
-                    Sign Up
+                    Sign up
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="/login">

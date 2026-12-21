@@ -9,16 +9,10 @@ import {
   PageBody,
   PageHeader,
   Panel,
+  StatCard,
 } from "@/components/PageParts";
 import { checkPdf, PdfDropzone } from "@/components/PdfDropzone";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -59,24 +53,33 @@ export default function Dashboard() {
   const items = data?.items ?? [];
   const counted =
     items.length < (data?.total ?? 0) ? ` in your last ${items.length}` : "";
+  const done = items.filter((i) => i.status === "done").length;
+  const fees = items.reduce((sum, i) => sum + i.fees_found, 0);
+  const flags = items.reduce((sum, i) => sum + i.red_flag_count, 0);
+  // Thin progress lines: finished share, share of the 12 fees found, share of fees flagged.
+  const share = (part: number, whole: number) => (whole ? part / whole : 0);
   const stats = [
     {
       icon: ScanSearch,
       title: "Analyses",
       value: data?.total,
-      note: "Documents you have scanned",
+      note: `${done} finished${counted}`,
+      progress: share(done, items.length),
     },
     {
       icon: ListChecks,
       title: "Fees found",
-      value: items.reduce((sum, i) => sum + i.fees_found, 0),
-      note: `Charges found${counted}`,
+      value: data && fees,
+      note: `Of 12 fees per finished document${counted}`,
+      progress: share(fees, done * 12),
     },
     {
       icon: Flag,
       title: "Red flags",
-      value: items.reduce((sum, i) => sum + i.red_flag_count, 0),
+      value: data && flags,
       note: `Fees higher than most cards${counted}`,
+      progress: share(flags, fees),
+      tone: "warning" as const,
     },
   ];
 
@@ -93,19 +96,15 @@ export default function Dashboard() {
 
       <section aria-label="Your numbers" className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.title} className="gap-2">
-            <CardHeader>
-              <CardDescription className="flex items-center gap-2">
-                <stat.icon className="size-4" aria-hidden="true" /> {stat.title}
-              </CardDescription>
-              <CardTitle className="font-mono text-headline-lg">
-                {data ? stat.value : <Skeleton className="h-8 w-12" />}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-label-sm text-faint">
-              {stat.note}
-            </CardContent>
-          </Card>
+          <StatCard
+            key={stat.title}
+            icon={stat.icon}
+            label={stat.title}
+            value={data ? stat.value : undefined}
+            note={stat.note}
+            progress={data ? stat.progress : undefined}
+            tone={stat.tone}
+          />
         ))}
       </section>
 

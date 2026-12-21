@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
-import { LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -17,7 +16,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
         className="absolute top-4 left-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-label-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        <LogoMark className="size-7 rounded-md" />
         Back to home
       </Link>
       <div className="absolute top-4 right-4">

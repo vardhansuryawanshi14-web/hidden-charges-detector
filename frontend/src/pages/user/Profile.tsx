@@ -425,15 +425,14 @@ function AppearanceCard() {
       title="Appearance"
       description="System follows your device's dark or light setting."
     >
-      <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-2">
+      <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-2">
         {THEMES.map(({ value, label, icon: Icon }) => {
           const selected = choice === value;
           return (
             <button
               key={value}
               type="button"
-              role="radio"
-              aria-checked={selected}
+              aria-pressed={selected}
               onClick={() => {
                 if (selected) return;
                 setTheme(value);

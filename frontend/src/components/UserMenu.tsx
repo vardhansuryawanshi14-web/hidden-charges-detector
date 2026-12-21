@@ -39,7 +39,7 @@ export function UserAvatar({
 
 interface Props {
   profile: Profile;
-  /** "full" shows the name next to the avatar (sidebar); "compact" shows the avatar only (navbar). */
+  /** "full" shows name + role before the avatar (app header); "compact" shows the avatar only (navbar). */
   variant?: "full" | "compact";
   align?: "start" | "end";
   side?: "top" | "bottom";
@@ -60,22 +60,22 @@ export function UserMenu({
         aria-label={`Account menu for ${profile.name}`}
         className={cn(
           "flex min-h-10 min-w-10 items-center gap-3 rounded-lg text-left outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring",
-          variant === "full" && "w-full p-1.5",
+          variant === "full" && "py-1 pr-1 pl-2",
           variant === "compact" && "justify-center",
           className,
         )}
       >
-        <UserAvatar profile={profile} />
         {variant === "full" && (
-          <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-label-md font-medium">
+          <span className="hidden min-w-0 flex-col items-end sm:flex">
+            <span className="max-w-40 truncate text-label-md font-medium">
               {profile.name}
             </span>
-            <span className="truncate text-label-sm text-faint">
-              {profile.role === "admin" ? "Admin" : profile.email}
+            <span className="eyebrow text-[0.625rem] text-faint">
+              {profile.role === "admin" ? "Admin" : "User"}
             </span>
           </span>
         )}
+        <UserAvatar profile={profile} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} side={side} className="w-60">
         <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">

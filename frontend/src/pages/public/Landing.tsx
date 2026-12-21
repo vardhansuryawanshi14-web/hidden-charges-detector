@@ -1,592 +1,593 @@
-// Landing page, rebuilt from the Stitch "feelens_ai_landing_page" screen.
-// React Bits: Liquid Ether (hero background, lazy), Blur Text (headline), Specular Button (main CTA),
-// Animated List (example card), Count Up (stats). Every card is a GlowCard (Border Glow-style hover).
+// Landing page in the author's CivicPulse layout: fixed calm Liquid Ether behind everything, centred hero
+// (pill, two-line Blur Text headline, CTAs), "What you get" bento of GlowCards with small previews,
+// an interactive late-payment cost section, "Who it's for", the real E1 accuracy (from /api/experiments,
+// hidden when the backend is offline) and a final CTA with drifting particles.
+// Every number on this page is real: values from data/ground_truth/real_ground_truth.csv and the HDFC Swiggy
+// KFS (data/raw_real_text/cc_hdfc_swiggy_kfs.json); previews are marked "Example".
 import {
-  ArrowRight,
-  Calculator,
-  FileSearch,
-  FileUp,
-  Flag,
-  GitCompareArrows,
+  FileText,
+  GraduationCap,
+  Landmark,
   MessageSquareText,
   ShieldCheck,
-  Target,
+  type LucideIcon,
 } from "lucide-react";
-import {
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
-import { Link, useLocation } from "react-router";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
-import { CtaButton } from "@/components/CtaButton";
 import { GlowCard } from "@/components/GlowCard";
-import { Spotlight } from "@/components/Spotlight";
-import AnimatedList from "@/components/reactbits/AnimatedList";
-import CountUp from "@/components/reactbits/CountUp";
 import BlurText from "@/components/reactbits/BlurText";
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useReducedMotion } from "@/lib/effects";
+import { Slider } from "@/components/ui/slider";
 import { e1, pct, useExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
 
-// Heavy WebGL effects: separate downloads, only on capable screens (see lib/effects.ts).
-
-// Real values from data/ground_truth/real_ground_truth.csv (R06, HDFC Swiggy ORNGE), checked against the PDF.
-// The app found all three with a verified quote. None is a red flag for this card.
-const EXAMPLE = [
-  {
-    label: "Late payment fee",
-    value: "₹1,300",
-    page: 3,
-    quote: "More than Rs. 50,000 Rs. 1,300",
-    note: "Highest slab: total due above ₹50,000.",
-  },
-  {
-    label: "Interest rate",
-    value: "3.75% per month",
-    page: 2,
-    quote: "3.75% per month (45% annually)",
-    note: "Charged when the full bill is not paid.",
-  },
-  {
-    label: "Annual fee",
-    value: "₹500",
-    page: 1,
-    quote: "Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card",
-    note: "Charged every year for this card variant.",
-  },
-];
-
 export default function Landing() {
-  const { hash } = useLocation();
-  // "/#how-it-works" from other pages: scroll once the section exists.
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash]);
   return (
     // isolate: a layer of its own, so the fixed effect paints above the body background.
     <div className="relative isolate">
-      <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
-      {/* One fixed Liquid Ether behind the whole page; sections are transparent or glass on top of it. */}
+      <title>FeeLens AI | Every hidden charge, found before you sign</title>
       <EtherBackground className="fixed" />
       <Hero />
-      <StatsStrip />
-      <HowItWorks />
-      <Features />
+      <WhatYouGet />
+      <LateCost />
+      <WhoFor />
+      <AccuracyStrip />
+      <FinalCta />
+    </div>
+  );
+}
+
+/** Section heading: small uppercase eyebrow + title (+ optional line of text). */
+function SectionHead({
+  id,
+  eyebrow,
+  title,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex max-w-2xl flex-col gap-3">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id} className="text-headline-lg font-semibold sm:text-display-sm">
+        {title}
+      </h2>
+      {children && (
+        <p className="text-body-md text-muted-foreground">{children}</p>
+      )}
     </div>
   );
 }
 
 function Hero() {
-  const still = useReducedMotion();
   return (
-    <section className="relative isolate overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:pt-32 md:pb-16 lg:grid-cols-12 [&>*]:min-w-0">
-        <div className="relative flex flex-col items-start gap-6 lg:col-span-6">
-          {/* Soft fade behind the text only, so the headline stays readable over the effect. */}
-          <div
+    <section className="relative px-5 pt-36 pb-20 sm:px-8 md:pt-44 md:pb-28">
+      {/* Soft fade behind the text so it stays readable over the effect. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-96 max-w-3xl rounded-full bg-background/70 blur-3xl"
+      />
+      <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-7 text-center">
+        <span className="inline-flex items-center gap-2 rounded-full border bg-background/60 px-3 py-1 text-label-sm text-muted-foreground backdrop-blur-md">
+          <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-16 -inset-y-12 -z-10 bg-[radial-gradient(closest-side,var(--background)_35%,transparent)] opacity-90"
+            className="size-1.5 rounded-full bg-primary-icon shadow-[0_0_8px_var(--glow-edge)]"
           />
-          <div className="flex flex-col gap-4">
-            <h1
-              className="text-display-sm font-semibold md:text-display-lg"
-            >
-              {/* React Bits Blur Text: words go from blurred to sharp one by one (instant with reduced motion). */}
-              <BlurText
-                text="Spot every hidden bank charge before you sign."
-                wordClassName={(word) =>
-                  word === "hidden"
-                    ? "font-serif text-[1.1em] font-normal italic tracking-normal text-primary-text"
-                    : undefined
-                }
-                animateBy="words"
-                direction="top"
-                delay={90}
-                trigger="load"
-              />
-            </h1>
-            <motion.p
-              initial={still ? false : { opacity: 0, filter: "blur(8px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-              className="max-w-prose text-body-lg text-muted-foreground"
-            >
-              Upload an Indian credit card MITC or personal loan KFS PDF.
-              FeeLens AI lists every fee and penalty with the page it is on and
-              the exact words from the document.
-            </motion.p>
-          </div>
-          <motion.div
-            initial={still ? false : { opacity: 0, filter: "blur(8px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            transition={{ delay: 0.95, duration: 0.5, ease: "easeOut" }}
-            className="flex flex-wrap items-center gap-3 pt-1"
+          AI-read bank fine print
+        </span>
+        <h1 className="flex flex-col items-center text-[clamp(1.5rem,4.6vw,3rem)] leading-[1.12] font-semibold tracking-[-0.03em]">
+          <BlurText
+            text="Every hidden charge in your loan,"
+            delay={70}
+            className="justify-center"
+          />
+          <BlurText
+            text="found before you sign."
+            delay={70}
+            className="justify-center text-primary-text"
+          />
+        </h1>
+        <p className="max-w-xl text-body-lg text-muted-foreground">
+          Upload an Indian credit card or loan document. FeeLens AI finds all 12
+          fees, shows the page and the exact sentence for each, and tells you
+          what being late really costs.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button asChild size="lg" className="h-11 px-5">
+            <Link to="/register">Sign up free</Link>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="h-11 bg-background/60 px-5 backdrop-blur-md"
           >
-            <CtaButton to="/upload">Analyze a document</CtaButton>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="bg-background/80"
-            >
-              <Link to="/demo">Try a demo</Link>
-            </Button>
-          </motion.div>
+            <Link to="/login">Sign in</Link>
+          </Button>
         </div>
-        <div className="lg:col-span-6">
-          <ExampleCard />
-        </div>
+        <p className="text-label-sm text-faint">
+          Credit card MITCs · Loan KFS · 10 Indian banks
+        </p>
       </div>
     </section>
   );
 }
 
-/** The Stitch floating fee card, filled with a real example. Pick a fee to see its quote (React Bits AnimatedList). */
-function ExampleCard() {
-  const [selected, setSelected] = useState(0);
-  const fee = EXAMPLE[selected]!;
+/* ---------- What you get (Magic Bento layout, every tile a GlowCard) ---------- */
+
+// HDFC Swiggy ORNGE (ground truth R06), checked against the PDF.
+const FEES = [
+  { label: "Late payment fee", value: "₹1,300", page: 3 },
+  { label: "Interest rate", value: "3.75% / month", page: 2 },
+  { label: "Annual fee", value: "₹500", page: 1 },
+  { label: "Forex markup", value: "Not stated", page: null },
+];
+
+// Monthly interest from the real ground truth (R09, R14, R06, R21).
+const RATES = [
+  { card: "ICICI 1838 Reserve", rate: 1.67 },
+  { card: "Kotak Private", rate: 3.5 },
+  { card: "HDFC Swiggy ORNGE", rate: 3.75 },
+  { card: "IndusInd Nexxt", rate: 3.83 },
+];
+
+function Tile({
+  title,
+  text,
+  className,
+  children,
+}: {
+  title: string;
+  text: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <GlowCard
-      as="article"
-      className="overflow-hidden"
-      aria-labelledby="example-title"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface-high px-6 py-3">
-        <h2
-          id="example-title"
-          className="text-label-sm font-medium text-muted-foreground"
-        >
-          Example · HDFC Bank Swiggy ORNGE credit card MITC
-        </h2>
-        <span className="font-mono text-mono-sm text-faint">
-          3 of 12 fees shown
-        </span>
+    <GlowCard as="li" className={cn("flex flex-col gap-5 p-5", className)}>
+      {/* The preview is a picture of the feature: hidden from screen readers, the text below says it. */}
+      <div
+        aria-hidden="true"
+        className="flex flex-1 flex-col justify-center gap-2 rounded-lg border bg-background/70 p-4"
+      >
+        {children}
       </div>
-      <div className="flex flex-col gap-5 p-6">
-        <AnimatedList
-          ariaLabel="Fees found in the example document"
-          items={EXAMPLE.map((row) => ({ id: row.label, title: row.label }))}
-          initialSelectedIndex={0}
-          onItemSelect={(_, index) => setSelected(index)}
-          selectOnHover={false}
-          showGradients={false}
-          displayScrollbar={false}
-          frame={false}
-          animation="slide"
-          animateOnce
-          width="100%"
-          maxHeight="none"
-          radius={8}
-          gap={6}
-          accentColor="var(--primary-icon)"
-          style={
-            {
-              "--al-tile": "var(--background)",
-              "--al-tile-edge": "var(--border)",
-              "--al-tile-highlight": "transparent",
-              "--al-tile-shadow": "none",
-              "--al-ink": "var(--foreground)",
-              "--al-muted": "var(--muted-foreground)",
-              "--al-ring-fill": "transparent",
-            } as React.CSSProperties
-          }
-          renderItem={(_, index, isSelected) => {
-            const row = EXAMPLE[index]!;
-            return (
-              <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-0.5">
-                <span
-                  className={cn(
-                    "text-label-md whitespace-nowrap",
-                    isSelected ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {row.label}
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="font-mono text-mono-md font-medium whitespace-nowrap">
-                    {row.value}
-                  </span>
-                  <VerifiedPill page={row.page} />
-                </span>
-              </span>
-            );
-          }}
-        />
-        <div
-          className="flex flex-col gap-2 rounded-lg border bg-background p-4"
-          aria-live="polite"
-        >
-          <span className="text-label-sm text-faint">
-            Exact quote · page {fee.page}
-          </span>
-          <p className="font-mono text-mono-sm leading-relaxed text-muted-foreground">
-            “{fee.quote}”
-          </p>
-          <p className="text-label-sm text-muted-foreground">{fee.note}</p>
-        </div>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-title-md font-semibold">{title}</h3>
+        <p className="text-body-md text-muted-foreground">{text}</p>
       </div>
     </GlowCard>
   );
 }
 
-function VerifiedPill({ page }: { page: number }) {
+function PreviewHead({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
-      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-      <span className="font-mono text-mono-sm whitespace-nowrap">
-        Page {page} · Verified
-      </span>
-    </span>
-  );
-}
-
-function StatsStrip() {
-  const state = useExperiments();
-  const real = state.status === "ready" ? e1(state.rows, "real") : null;
-  return (
-    <section
-      aria-label="Study in numbers"
-      className="border-y border-black/5 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-black/40"
-    >
-      <div className="mx-auto grid max-w-6xl gap-5 px-5 py-6 sm:px-8 md:grid-cols-3 md:gap-4 md:divide-x">
-        <Stat value={30} label="real bank documents collected" />
-        <Stat value={10} label="Indian banks" />
-        <div className="flex flex-col items-center justify-center gap-1 text-center">
-          {state.status === "loading" && <Skeleton className="h-5 w-56" />}
-          {real ? (
-            <>
-              <p className="font-mono text-mono-md font-medium text-primary-text">
-                <CountUp
-                  to={real.prompting.accuracy * 100}
-                  decimals={1}
-                  suffix="%"
-                  duration={1.2}
-                />{" "}
-                accuracy
-              </p>
-              <p className="text-label-sm text-faint">
-                Prompting · {real.prompting.config.docs} real documents
-              </p>
-            </>
-          ) : (
-            state.status !== "loading" && (
-              <p className="text-label-sm text-faint">
-                Accuracy results are offline right now
-              </p>
-            )
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="flex items-center justify-center gap-2 text-center">
-      <p className="font-mono text-mono-md font-medium">
-        <CountUp to={value} duration={1} />
-      </p>
-      <p className="font-mono text-mono-md text-muted-foreground">{label}</p>
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-label-sm text-muted-foreground">{children}</span>
+      <span className="eyebrow text-faint">Example</span>
     </div>
   );
 }
 
-const STEPS = [
+function WhatYouGet() {
+  const top = Math.max(...RATES.map((r) => r.rate));
+  return (
+    <section
+      aria-labelledby="get-title"
+      className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8"
+    >
+      <SectionHead
+        id="get-title"
+        eyebrow="What you get"
+        title="Every fee, with proof you can check"
+      >
+        One upload gives you the full list, the source of each value and the
+        tools to compare and plan.
+      </SectionHead>
+      <ul className="grid gap-4 md:grid-cols-2 lg:auto-rows-[minmax(220px,auto)] lg:grid-cols-4">
+        <Tile
+          title="12 fees, each with page and quote"
+          text="A value is marked verified only when its quote is found word for word in your PDF."
+          className="md:col-span-2 lg:row-span-2"
+        >
+          <PreviewHead>HDFC Swiggy ORNGE · KFS</PreviewHead>
+          <ul className="flex flex-col gap-1.5">
+            {FEES.map((fee) => (
+              <li
+                key={fee.label}
+                className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2"
+              >
+                <span className="text-label-md">{fee.label}</span>
+                <span className="flex items-center gap-2">
+                  <span className="font-mono text-mono-md font-medium">
+                    {fee.value}
+                  </span>
+                  {fee.page ? (
+                    <span className="rounded-full bg-primary-container px-2 py-0.5 text-mono-sm text-on-primary-container">
+                      p.{fee.page} ✓
+                    </span>
+                  ) : (
+                    <span className="rounded-full border px-2 py-0.5 text-mono-sm text-faint">
+                      none
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="rounded-md border border-dashed px-3 py-2 text-mono-sm text-muted-foreground">
+            “More than Rs. 50,000 Rs. 1,300” · page 3
+          </p>
+        </Tile>
+        <Tile
+          title="Red flags against other banks"
+          text="A fee higher than 75% of the cards in our study gets a red flag."
+          className="md:col-span-2"
+        >
+          <PreviewHead>Interest per month</PreviewHead>
+          {RATES.map((r) => (
+            <div
+              key={r.card}
+              className="grid grid-cols-[8.5rem_1fr_3.5rem] items-center gap-2"
+            >
+              <span className="truncate text-label-sm text-muted-foreground">
+                {r.card}
+              </span>
+              <span className="h-1.5 rounded-full bg-border">
+                <span
+                  className={cn(
+                    "block h-full rounded-full",
+                    r.rate === top ? "bg-destructive" : "bg-primary-icon",
+                  )}
+                  style={{ width: `${(r.rate / top) * 100}%` }}
+                />
+              </span>
+              <span
+                className={cn(
+                  "text-right font-mono text-mono-sm",
+                  r.rate === top && "text-destructive",
+                )}
+              >
+                {r.rate.toFixed(2)}%
+              </span>
+            </div>
+          ))}
+        </Tile>
+        <Tile
+          title="Ask the document"
+          text="Chat with your PDF. Every answer cites its page."
+        >
+          <p className="self-end rounded-lg rounded-br-sm bg-surface-high px-3 py-2 text-label-sm">
+            Late fee if I owe ₹30,000?
+          </p>
+          <p className="self-start rounded-lg rounded-bl-sm border bg-card px-3 py-2 text-label-sm">
+            ₹1,100 (for ₹25,001 to ₹50,000).{" "}
+            <span className="text-primary-text">Page 3</span>
+          </p>
+        </Tile>
+        <Tile
+          title="Compare two cards"
+          text="Side by side, the cheaper value highlighted."
+        >
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1.5 text-label-sm">
+            <span />
+            <span className="text-faint">Swiggy</span>
+            <span className="text-faint">Kotak C+</span>
+            <span className="text-muted-foreground">Annual fee</span>
+            <span className="font-mono text-primary-text">₹500</span>
+            <span className="font-mono">₹750</span>
+            <span className="text-muted-foreground">Interest</span>
+            <span className="font-mono">3.75%</span>
+            <span className="font-mono">3.75%</span>
+          </div>
+        </Tile>
+        <Tile
+          title="Cost calculator"
+          text="Late by N months, early closure or a cash withdrawal."
+        >
+          <PreviewHead>60 days late on ₹40,000</PreviewHead>
+          <p className="font-mono text-headline-lg font-semibold">₹4,059</p>
+          <span className="h-1 rounded-full bg-border">
+            <span className="block h-full w-2/3 rounded-full bg-primary-icon" />
+          </span>
+        </Tile>
+        <Tile
+          title="One-page PDF report"
+          text="Download a summary to keep or share before you sign."
+          className="md:col-span-2 lg:col-span-3"
+        >
+          <div className="flex items-center gap-4">
+            <span className="flex h-20 w-16 shrink-0 flex-col gap-1.5 rounded-md border bg-card p-2">
+              <span className="h-1.5 w-3/4 rounded-full bg-primary-icon" />
+              <span className="h-1 w-full rounded-full bg-border" />
+              <span className="h-1 w-5/6 rounded-full bg-border" />
+              <span className="h-1 w-full rounded-full bg-border" />
+              <span className="h-1 w-2/3 rounded-full bg-border" />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="flex items-center gap-2 text-label-md">
+                <FileText className="size-4 text-primary-icon" />
+                feelens-report.pdf
+              </span>
+              <span className="text-label-sm text-faint">
+                12 fees · red flags · sources
+              </span>
+            </span>
+          </div>
+        </Tile>
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- What a late payment really costs (interactive) ---------- */
+
+// HDFC Bank Swiggy KFS, pages 2-3: "Late Payment Charges (excl. GST) w.e.f. 1st Oct, 2025", by bill amount.
+const SLABS: [upTo: number, fee: number][] = [
+  [100, 0],
+  [500, 100],
+  [1000, 500],
+  [5000, 600],
+  [10000, 750],
+  [25000, 900],
+  [50000, 1100],
+  [Infinity, 1300],
+];
+// Same KFS, page 2: "3.75% per month (45% annually)".
+const YEARLY_RATE = 0.45;
+const AMOUNTS = [3000, 15000, 40000, 75000];
+const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+
+/** Late fee (slab) + simple interest for the days late. */
+function lateCost(outstanding: number, days: number) {
+  const fee = SLABS.find(([upTo]) => outstanding <= upTo)![1];
+  const interest = (outstanding * YEARLY_RATE * days) / 365;
+  return { fee, interest, total: fee + interest };
+}
+
+function LateCost() {
+  const [amount, setAmount] = useState(40000);
+  const [days, setDays] = useState(60);
+  const cost = lateCost(amount, days);
+  return (
+    <section
+      aria-labelledby="late-title"
+      className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8"
+    >
+      <SectionHead
+        id="late-title"
+        eyebrow="What a late payment really costs"
+        title="Pick a bill, slide the days"
+      >
+        Real charges from the HDFC Bank Swiggy card Key Fact Statement: a late
+        fee by bill size plus 3.75% interest a month.
+      </SectionHead>
+      <GlowCard className="grid gap-8 p-6 md:grid-cols-[1fr_auto] md:p-8">
+        <div className="flex flex-col gap-8">
+          <fieldset className="flex flex-col gap-3">
+            <legend className="eyebrow mb-3">Amount you owe</legend>
+            <div className="flex flex-wrap gap-2">
+              {AMOUNTS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={amount === value}
+                  onClick={() => setAmount(value)}
+                  className={cn(
+                    "min-h-10 rounded-lg border px-4 font-mono text-mono-md outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                    amount === value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-background/60 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {inr(value)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between">
+              <span id="days-label" className="eyebrow">
+                Days late
+              </span>
+              <span className="font-mono text-mono-md">{days} days</span>
+            </div>
+            <Slider
+              thumbLabel="Days late"
+              min={1}
+              max={90}
+              step={1}
+              value={[days]}
+              onValueChange={([value]) => setDays(value ?? 1)}
+            />
+          </div>
+        </div>
+        <dl
+          aria-live="polite"
+          className="grid content-start gap-4 rounded-lg border bg-background/70 p-5 md:min-w-72"
+        >
+          <Line label="Late payment fee" value={inr(cost.fee)} />
+          <Line label={`Interest, ${days} days`} value={inr(cost.interest)} />
+          <div className="flex flex-col gap-1 border-t pt-4">
+            <dt className="eyebrow">Extra you pay</dt>
+            <dd className="font-mono text-display-sm font-semibold text-primary-text">
+              {inr(cost.total)}
+            </dd>
+          </div>
+        </dl>
+        <p className="text-label-sm text-faint md:col-span-2">
+          Example, before GST. Simplified: interest is counted only for the days
+          late. Banks usually charge it from the purchase date, so the real cost
+          can be higher.
+        </p>
+      </GlowCard>
+    </section>
+  );
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-6">
+      <dt className="text-label-md text-muted-foreground">{label}</dt>
+      <dd className="font-mono text-mono-md font-medium">{value}</dd>
+    </div>
+  );
+}
+
+/* ---------- Who it's for ---------- */
+
+const AUDIENCE: { icon: LucideIcon; title: string; text: string }[] = [
   {
-    icon: FileUp,
-    title: "01. Upload PDF",
-    text: "Drop an Indian credit card MITC, personal loan KFS or bank schedule of charges.",
+    icon: Landmark,
+    title: "Borrowers",
+    text: "Taking a personal loan or a new card? See the processing fee, foreclosure charge and penal interest before you sign.",
   },
   {
-    icon: FileSearch,
-    title: "02. AI Reads & Extracts",
-    text: "Gemini reads the whole document in one pass and returns all 12 fees, each with its page and an exact quote.",
+    icon: GraduationCap,
+    title: "Students with a first card",
+    text: "Find out what a late payment, a cash withdrawal or spending abroad will cost, in plain words.",
   },
   {
     icon: ShieldCheck,
-    title: "03. See Every Charge & Proof",
-    text: "A value is marked Verified only when its quote is found word for word in your PDF. Unusually high fees get a red flag.",
+    title: "Admins and reviewers",
+    text: "Check AI values against the document text, correct them, and keep the demo library up to date.",
   },
 ];
 
-function HowItWorks() {
+function WhoFor() {
   return (
     <section
-      id="how-it-works"
-      aria-labelledby="how-title"
-      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8"
+      aria-labelledby="who-title"
+      className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8"
     >
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-2">
-          <h2 id="how-title" className="text-headline-lg font-semibold">
-            How It Works
-          </h2>
-          <p className="max-w-prose text-body-md text-muted-foreground">
-            Three steps from bank fine print to a list of fees you can check
-            yourself. Questions about the document are answered in a chat that
-            quotes the matching pages.
-          </p>
-        </div>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li key={step.title}>
-              <Spotlight className="flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      "inline-flex size-10 items-center justify-center rounded-lg border bg-background",
-                      index === 2
-                        ? "text-primary-text"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <step.icon className="size-5" aria-hidden="true" />
-                  </span>
-                  {index < 2 && (
-                    <ArrowRight
-                      className="hidden size-4 text-faint md:block"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-headline-md font-semibold">
-                    {step.title}
-                  </h3>
-                  <p className="text-body-md text-muted-foreground">
-                    {step.text}
-                  </p>
-                </div>
-              </Spotlight>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <SectionHead
+        id="who-title"
+        eyebrow="Who it's for"
+        title="Made for the people who sign"
+      />
+      <ul className="grid gap-4 md:grid-cols-3">
+        {AUDIENCE.map((item) => (
+          <GlowCard
+            as="li"
+            key={item.title}
+            className="flex flex-col gap-4 p-6"
+          >
+            <span className="inline-flex size-10 items-center justify-center rounded-lg border bg-background/70">
+              <item.icon
+                className="size-5 text-primary-icon"
+                aria-hidden="true"
+              />
+            </span>
+            <h3 className="text-title-md font-semibold">{item.title}</h3>
+            <p className="text-body-md text-muted-foreground">{item.text}</p>
+          </GlowCard>
+        ))}
+      </ul>
     </section>
   );
 }
 
-// ---------- Features (bento of GlowCards) ----------
+/* ---------- Accuracy (real E1 numbers; nothing shown while loading or when the backend is offline) ---------- */
 
-interface Feature {
-  id: string;
-  icon: ReactNode;
-  label: string;
-  title: string;
-  description: string;
-  visual?: ReactNode;
-  colSpan?: number;
-  rowSpan?: number;
-}
-
-function useFeatures(): Feature[] {
+function AccuracyStrip() {
   const state = useExperiments();
   const real = state.status === "ready" ? e1(state.rows, "real") : null;
-  const icon = (Icon: typeof Flag) => (
-    <Icon className="size-4" aria-hidden="true" />
-  );
-  return [
-    {
-      id: "fees",
-      icon: icon(FileSearch),
-      label: "Results",
-      title: "All 12 fees, each with its page and quote",
-      description:
-        "Annual fee, interest, late fee, penal charges, forex markup and more. Tap a fee to read the exact sentence.",
-      visual: <FeeRowsVisual />,
-      colSpan: 2,
-      rowSpan: 2,
-    },
-    {
-      id: "research",
-      icon: icon(Target),
-      label: "Research",
-      title: real
-        ? `${pct(real.prompting.accuracy)} field accuracy`
-        : "Field accuracy",
-      description: real
-        ? `Prompting · ${real.prompting.config.docs} real documents. Same answer key: RAG ${pct(real.rag.accuracy)}, regex ${pct(real.regex.accuracy)}.`
-        : state.status === "loading"
-          ? "Loading the study results…"
-          : "Study results are offline right now.",
-      visual: real ? (
-        <AccuracyBars
-          rows={[
-            ["Prompting", real.prompting.accuracy, "bg-method-prompting"],
-            [
-              "RAG",
-              real.rag.accuracy,
-              "bg-method-rag",
-            ],
-            ["Regex", real.regex.accuracy, "bg-method-regex"],
-          ]}
-        />
-      ) : undefined,
-      colSpan: 2,
-    },
-    {
-      id: "flags",
-      icon: icon(Flag),
-      label: "Red flags",
-      title: "Red flags against other banks",
-      description:
-        "A fee is flagged when it is higher than most of the same fee in the real documents we studied.",
-      visual: <FlagVisual />,
-    },
-    {
-      id: "chat",
-      icon: icon(MessageSquareText),
-      label: "Ask the document",
-      title: "Ask the document",
-      description:
-        "Questions are answered only from the PDF, with the page of every quote.",
-      visual: <ChatVisual />,
-    },
-    {
-      id: "compare",
-      icon: icon(GitCompareArrows),
-      label: "Compare",
-      title: "Compare two cards",
-      description:
-        "Put two analyses side by side and see which one is cheaper, fee by fee.",
-      colSpan: 2,
-    },
-    {
-      id: "calculator",
-      icon: icon(Calculator),
-      label: "Calculator",
-      title: "Cost calculator",
-      description:
-        "Paying late, closing early or withdrawing cash: see the extra cost from this document’s own fees.",
-      colSpan: 2,
-    },
-  ];
-}
-
-function Features() {
-  const features = useFeatures();
+  if (!real) return null;
+  const best = real.prompting;
   return (
     <section
-      aria-labelledby="features-title"
-      className="mx-auto max-w-6xl px-5 pb-20 sm:px-8"
+      aria-label="Accuracy on real documents"
+      className="border-y border-black/5 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-black/40"
     >
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h2 id="features-title" className="text-headline-lg font-semibold">
-            Everything In One Report
-          </h2>
-          <p className="max-w-prose text-body-md text-muted-foreground">
-            What you get after one upload. Figures in the research tile come
-            live from our study.
-          </p>
-        </div>
-      </div>
-      <BentoFeatures features={features} />
+      <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-5 py-6 text-center font-mono text-mono-md sm:px-8">
+        <span className="text-headline-md font-semibold text-primary-text">
+          {pct(best.accuracy)}
+        </span>
+        <span aria-hidden="true" className="text-faint">
+          ·
+        </span>
+        <span>Prompting</span>
+        <span aria-hidden="true" className="text-faint">
+          ·
+        </span>
+        <span className="text-muted-foreground">
+          {best.config.docs} real documents
+        </span>
+      </p>
     </section>
   );
 }
 
-/** The bento grid: every tile is a GlowCard (lift + lime edge light + spotlight on hover, like every card). */
-function BentoFeatures({ features }: { features: Feature[] }) {
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(180px,auto)] lg:grid-cols-4">
-      {features.map((item) => (
-        <GlowCard
-          as="li"
-          key={item.id}
-          className={cn(
-            "flex flex-col gap-3 p-5",
-            item.colSpan === 2 && "lg:col-span-2",
-            item.rowSpan === 2 && "lg:row-span-2",
-          )}
-        >
-          <span className="flex items-center gap-2 text-label-sm text-muted-foreground">
-            {item.icon}
-            {item.label}
-          </span>
-          {item.visual && <div aria-hidden="true">{item.visual}</div>}
-          <div className="mt-auto flex flex-col gap-1">
-            <h3 className="text-title-md font-semibold">{item.title}</h3>
-            <p className="text-body-md text-muted-foreground">
-              {item.description}
-            </p>
-          </div>
-        </GlowCard>
-      ))}
-    </ul>
-  );
-}
+/* ---------- Final CTA ---------- */
 
-function FeeRowsVisual() {
-  return (
-    <div className="flex flex-col gap-2">
-      {EXAMPLE.map((row) => (
-        <div
-          key={row.label}
-          className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2"
-        >
-          <span className="truncate text-label-md text-muted-foreground">
-            {row.label}
-          </span>
-          <span className="flex shrink-0 items-center gap-2">
-            <span className="font-mono text-mono-sm">{row.value}</span>
-            <span className="rounded-full bg-primary-container px-2 py-0.5 font-mono text-mono-sm text-on-primary-container">
-              p{row.page}
-            </span>
-          </span>
-        </div>
-      ))}
-      <span className="text-label-sm text-faint">
-        Example · HDFC Swiggy ORNGE
-      </span>
-    </div>
-  );
-}
+// Decorative particles: left %, duration s, delay s, sideways drift px.
+const PARTICLES = [
+  [8, 9, 0, 10],
+  [18, 11, 3, -14],
+  [31, 8, 5, 8],
+  [44, 12, 1, -6],
+  [57, 10, 6, 12],
+  [69, 9, 2, -10],
+  [81, 11, 4, 6],
+  [92, 8, 7, -8],
+];
 
-function AccuracyBars({ rows }: { rows: [string, number, string][] }) {
+function FinalCta() {
   return (
-    <div className="flex flex-col gap-1.5">
-      {rows.map(([name, value, color]) => (
-        <div
-          key={name}
-          className="grid grid-cols-[5.5rem_1fr_3.5rem] items-center gap-3 text-label-sm"
+    <section
+      aria-labelledby="cta-title"
+      className="mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8"
+    >
+      <GlowCard className="relative overflow-hidden px-6 py-16 text-center">
+        {/* Soft lime glow line along the top edge. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-[15%] top-0 h-px bg-primary-icon shadow-[0_0_24px_4px_color-mix(in_oklab,var(--glow-edge)_45%,transparent)]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
         >
-          <span className="text-muted-foreground">{name}</span>
-          <span className="h-2 overflow-hidden rounded-full bg-surface-high">
+          {PARTICLES.map(([left, dur, delay, drift], i) => (
             <span
-              className={cn("block h-full rounded-full", color)}
-              style={{ width: `${value * 100}%` }}
+              key={i}
+              className="particle"
+              style={
+                {
+                  left: `${left}%`,
+                  "--dur": `${dur}s`,
+                  "--delay": `${delay}s`,
+                  "--drift": `${drift}px`,
+                  "--rest": `${20 + ((i * 23) % 60)}%`,
+                } as CSSProperties
+              }
             />
-          </span>
-          <span className="text-right font-mono">{pct(value)}</span>
+          ))}
+        </span>
+        <div className="relative flex flex-col items-center gap-6">
+          <MessageSquareText
+            className="size-6 text-primary-icon"
+            aria-hidden="true"
+          />
+          <h2 id="cta-title" className="text-display-sm font-semibold">
+            Got a loan or card document?
+          </h2>
+          <p className="max-w-md text-body-md text-muted-foreground">
+            Make a free account and upload your first PDF.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="h-11 px-5">
+              <Link to="/register">Create account</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-11 px-5">
+              <Link to="/login">I already have one</Link>
+            </Button>
+          </div>
         </div>
-      ))}
-    </div>
-  );
-}
-
-function FlagVisual() {
-  return (
-    <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-error-container px-2.5 py-1 text-label-sm text-on-error-container">
-      <Flag className="size-3.5" aria-hidden="true" /> Higher than most cards
-    </span>
-  );
-}
-
-function ChatVisual() {
-  return (
-    <div className="flex flex-col gap-1.5 text-label-sm">
-      <span className="self-end rounded-lg bg-surface-high px-2.5 py-1.5">
-        What is the late fee?
-      </span>
-      <span className="self-start rounded-lg border bg-background px-2.5 py-1.5">
-        Up to ₹1,300 <span className="font-mono text-faint">(page 3)</span>
-      </span>
-    </div>
+      </GlowCard>
+    </section>
   );
 }

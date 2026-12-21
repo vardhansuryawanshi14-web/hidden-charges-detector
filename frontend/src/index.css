@@ -1,9 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -13,10 +11,10 @@
  * components never use hex values. One green accent; amber and red only for red flags and errors.
  */
 @theme inline {
-    --font-sans: 'Inter Variable', ui-sans-serif, sans-serif;
+    /* One monospace family for everything (headings, body, buttons, labels), as in the author's CivicPulse site. */
+    --font-sans: 'JetBrains Mono Variable', ui-monospace, monospace;
     --font-heading: var(--font-sans);
-    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-mono: var(--font-sans);
 
     /* Stitch type scale: text-display-lg, text-headline-md, text-mono-sm ... */
     --text-display-lg: 3rem;
@@ -247,11 +245,42 @@
     color: var(--on-primary-container);
   }
   input, textarea {
-    caret-color: var(--primary);
+    caret-color: var(--primary-icon);
   }
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Small uppercase letter-spaced label for section eyebrows and stat titles (author's CivicPulse style). */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Final CTA: a few lime particles drifting up. Decorative; still with reduced motion. */
+.particle {
+  position: absolute;
+  bottom: -8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--primary-icon);
+  box-shadow: 0 0 8px var(--glow-edge);
+  opacity: 0;
+  animation: particle-rise var(--dur, 9s) linear var(--delay, 0s) infinite;
+}
+@keyframes particle-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.7; }
+  100% { transform: translate(var(--drift, 12px), -260px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle { animation: none; opacity: 0.35; bottom: var(--rest, 30%); }
 }
 
 
@@ -330,13 +359,17 @@
     color: color-mix(in oklab, var(--foreground) calc(var(--near, 0) * 100%), var(--muted-foreground));
     transition: transform 160ms ease-out, color 160ms ease-out;
   }
+  /* The line is 24px wide and scaled (transform, no layout work): half by default, up to 3/4 near the pointer,
+     full on hover / keyboard focus. */
   .nav-line {
-    width: calc(12px + var(--near, 0) * 6px);
-    transition: width 200ms ease-out;
+    width: 24px;
+    transform-origin: left center;
+    transform: scaleX(calc(0.5 + var(--near, 0) * 0.25));
+    transition: transform 200ms ease-out;
   }
   .nav-item > a:hover .nav-line,
   .nav-item > a:focus-visible .nav-line {
-    width: 24px;
+    transform: scaleX(1);
   }
   [data-collapsible="icon"] .nav-item > a {
     transform: none;

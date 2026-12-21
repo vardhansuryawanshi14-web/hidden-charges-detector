@@ -204,7 +204,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           {busy === "email" && (
             <Loader2 className="animate-spin" aria-hidden="true" />
           )}
-          {signUp ? "Create Account" : "Sign In"}
+          {signUp ? "Create account" : "Sign in"}
         </CtaButton>
       </form>
     </div>
