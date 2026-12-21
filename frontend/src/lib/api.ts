@@ -33,12 +33,3 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
   return request<T>(path, init, headers)
 }
-
-/** One row of GET /api/experiments (the columns the website uses). */
-export interface Experiment {
-  experiment: string
-  method: 'regex' | 'prompting' | 'rag'
-  dataset: 'real' | 'synthetic'
-  accuracy: number
-  config: { docs: number }
-}

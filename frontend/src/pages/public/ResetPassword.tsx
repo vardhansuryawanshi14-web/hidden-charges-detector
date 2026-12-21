@@ -1,5 +1,2 @@
-import { PlaceholderPage } from '@/components/PlaceholderPage'
-
-export default function ResetPassword() {
-  return <PlaceholderPage title="Choose a new password" description="Set a new password for your account." />
-}
+// The new-password step of the password reset: same page as /forgot-password, step 3.
+export { default } from '@/pages/public/ForgotPassword'

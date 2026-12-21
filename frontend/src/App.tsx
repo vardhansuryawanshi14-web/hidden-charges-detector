@@ -29,10 +29,16 @@ const router = createBrowserRouter([
           { path: 'demo', lazy: page(() => import('@/pages/public/Demo')) },
           { path: 'research', lazy: page(() => import('@/pages/public/Research')) },
           { path: 'about', lazy: page(() => import('@/pages/public/About')) },
-          { path: 'forgot-password', lazy: page(() => import('@/pages/public/ForgotPassword')) },
-          { path: 'verify-otp', lazy: page(() => import('@/pages/public/VerifyOtp')) },
-          { path: 'reset-password', lazy: page(() => import('@/pages/public/ResetPassword')) },
           { path: '*', element: <ErrorPage notFound /> },
+        ],
+      },
+      {
+        // Password reset: one page, three steps (Stitch shows it without the site navbar).
+        lazy: page(() => import('@/pages/public/ForgotPassword')),
+        children: [
+          { path: 'forgot-password', element: <></> },
+          { path: 'verify-otp', element: <></> },
+          { path: 'reset-password', element: <></> },
         ],
       },
       {
@@ -67,6 +73,7 @@ const router = createBrowserRouter([
           { path: 'demo-documents', lazy: page(() => import('@/pages/admin/DemoLibrary')) },
           { path: 'research', lazy: page(() => import('@/pages/admin/ResearchManager')) },
           { path: 'settings', lazy: page(() => import('@/pages/admin/Settings')) },
+          { path: 'audit-log', lazy: page(() => import('@/pages/admin/AuditLog')) },
         ],
       },
     ],

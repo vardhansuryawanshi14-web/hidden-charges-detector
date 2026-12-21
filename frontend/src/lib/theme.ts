@@ -16,7 +16,7 @@ const subscribe = (listener: () => void) => {
 /** Switch the whole page to a theme and remember the choice. */
 export function setTheme(theme: Theme) {
   root.classList.toggle('dark', theme === 'dark')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070D1A' : '#F8FAFC')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#09090B' : '#FFFFFF')
   try {
     localStorage.setItem('theme', theme)
   } catch {

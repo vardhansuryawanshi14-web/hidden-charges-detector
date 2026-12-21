@@ -1,61 +1,40 @@
-// Credit: layout adapted from "Footer 2" by shadcnblocks (https://www.shadcnblocks.com), also listed on 21st.dev.
+// Layout from the Stitch "Landing" footer. The privacy line was changed: see MEMORY.md (design changes).
 import { Link } from 'react-router'
-import { Logo } from '@/components/Logo'
+import { LogoMark } from '@/components/Logo'
 
-const COLUMNS = [
-  {
-    title: 'Product',
-    links: [
-      { to: '/upload', label: 'Analyze a document' },
-      { to: '/demo', label: 'Try a demo' },
-      { to: '/about', label: 'How it works' },
-    ],
-  },
-  {
-    title: 'Project',
-    links: [{ to: '/research', label: 'Research results' }],
-  },
-  {
-    title: 'Account',
-    links: [
-      { to: '/login', label: 'Sign in' },
-      { to: '/register', label: 'Sign up' },
-    ],
-  },
+const LINKS = [
+  { to: '/#how-it-works', label: 'How it works' },
+  { to: '/research', label: 'Research' },
+  { to: '/demo', label: 'Demo' },
+  { to: '/login', label: 'Sign In' },
 ]
 
 export function SiteFooter() {
   return (
     <footer className="border-t bg-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.6fr_repeat(3,1fr)]">
-        <div className="space-y-3">
-          <Logo />
-          <p className="max-w-xs text-sm text-muted-foreground">
-            A B.Sc. Computer Science research project at the University of Mumbai.
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center">
+        <div className="flex max-w-md flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <LogoMark className="size-6 rounded-md" />
+            <span className="text-label-md font-medium">FeeLens AI</span>
+          </div>
+          <p className="text-label-sm text-faint">
+            Upload only sample or public bank documents: files are read by Google Gemini. Not financial advice; check the
+            original document before you sign.
           </p>
         </div>
-        {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-sm font-semibold">{column.title}</h2>
-            <ul className="mt-2">
-              {column.links.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="inline-flex min-h-10 items-center rounded text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <p className="border-t py-6 text-sm text-muted-foreground">
-          This is not financial advice. Always check the original document before you sign.
-        </p>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          {LINKS.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="inline-flex min-h-10 items-center rounded-sm text-label-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <span className="font-mono text-mono-sm text-faint">© 2026 FeeLens AI · University of Mumbai B.Sc. project</span>
+        </nav>
       </div>
     </footer>
   )

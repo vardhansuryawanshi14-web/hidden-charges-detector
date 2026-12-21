@@ -1,278 +1,318 @@
-import { ArrowRight, FileText, Upload } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
+// Landing page, rebuilt from the Stitch "feelens_ai_landing_page" screen.
+// Facts changed from the design: see MEMORY.md "Stitch design changes".
+import { ArrowRight, FileSearch, FileUp, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { FeePreviewCard } from '@/components/FeePreviewCard'
+import { Link, useLocation } from 'react-router'
+import { Spotlight } from '@/components/Spotlight'
+import AnimatedList from '@/components/reactbits/AnimatedList'
 import BlurText from '@/components/reactbits/BlurText'
 import CountUp from '@/components/reactbits/CountUp'
-import SoftAurora from '@/components/reactbits/SoftAurora'
-import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import { Badge } from '@/components/ui/badge'
+import Noise from '@/components/reactbits/Noise'
 import { Button } from '@/components/ui/button'
-import { publicApi, type Experiment } from '@/lib/api'
-import { useTheme, type Theme } from '@/lib/theme'
+import { Skeleton } from '@/components/ui/skeleton'
+import { e1, METHOD_NAMES, pct, useExperiments, type Method } from '@/lib/experiments'
 import { cn } from '@/lib/utils'
 
-const METHODS = [
-  { key: 'prompting', name: 'Plain prompting', detail: 'The AI reads the whole document in one go. Your results page uses this.' },
-  { key: 'rag', name: 'RAG', detail: 'The AI reads only the passages that match a question. The document chat uses this.' },
-  { key: 'regex', name: 'Keyword rules', detail: 'No AI. It looks for words like “late fee” and takes the number next to them.' },
-] as const
-
-// Real values from data/ground_truth/real_ground_truth.csv (R06), checked by hand against the PDF.
-const REAL_EXAMPLE = [
-  { label: 'Late payment fee', value: 'Rs. 1,300', page: 3, quote: 'More than Rs. 50,000 Rs. 1,300' },
-  { label: 'Interest rate', value: '3.75% per month', page: 2, quote: '3.75% per month (45% annually)' },
-  { label: 'Annual fee', value: 'Rs. 500', page: 1, quote: 'Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card' },
+// Real values from data/ground_truth/real_ground_truth.csv (R06, HDFC Swiggy ORNGE), checked against the PDF.
+// The app found all three with a verified quote. None is a red flag for this card.
+const EXAMPLE = [
+  { label: 'Late payment fee', value: 'Rs. 1,300', page: 3, quote: 'More than Rs. 50,000 Rs. 1,300', note: 'Highest slab: total due above Rs. 50,000.' },
+  { label: 'Interest rate', value: '3.75% per month', page: 2, quote: '3.75% per month (45% annually)', note: 'Charged when the full bill is not paid.' },
+  { label: 'Annual fee', value: 'Rs. 500', page: 1, quote: 'Swiggy ORNGE HDFC Bank Credit Rs. 500/- Card', note: 'Charged every year for this card variant.' },
 ]
 
 export default function Landing() {
-  const theme = useTheme()
+  const { hash } = useLocation()
+  // "/#how-it-works" from other pages: scroll once the section exists.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
   return (
     <>
-      <title>Hidden Charges Detector | Know what your loan really costs</title>
-      <Hero theme={theme} />
-      <Stats />
-      <HowItWorks theme={theme} />
-      <ResearchSection />
+      <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
+      <Hero />
+      <StatsStrip />
+      <HowItWorks />
+      <BuiltOnResearch />
     </>
   )
 }
 
-function Hero({ theme }: { theme: Theme }) {
-  const dark = theme === 'dark'
-  const reduced = useReducedMotion()
+function Hero() {
   return (
     <section className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-x-0 top-1/2 bottom-0 -z-10 mask-t-from-80% mask-b-from-60% mask-b-to-100% lg:top-0 lg:mask-t-from-100% lg:mask-l-from-30% lg:mask-l-to-85%">
-        <SoftAurora
-          color1={dark ? '#2563EB' : '#60A5FA'}
-          color2={dark ? '#22D3EE' : '#67E8F9'}
-          spectrum={0}
-          bandHeight={0.62}
-          tilt={-14}
-          speed={reduced ? 0 : 0.4}
-          brightness={dark ? 0.75 : 0.8}
-          opacity={dark ? 0.8 : 0.5}
-          clickPulse={false}
-          lightMode={!dark}
-        />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 mask-b-from-40% opacity-60 dark:opacity-100">
+        <Noise opacity={0.05} fps={12} contrast={0.6} />
       </div>
-
-      <div className="mx-auto grid max-w-7xl items-center gap-x-12 gap-y-24 px-5 pt-16 pb-28 sm:px-8 sm:pt-24 lg:min-h-[min(47rem,calc(100svh-4rem))] lg:grid-cols-[1.15fr_1fr] lg:py-20">
-        <div>
-          <h1 className="text-[3.25rem] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-7xl xl:text-[5.25rem]">
-            <BlurText text="Know what your loan" trigger="load" delay={70} className="max-w-[7em]" />{' '}
-            <span className="-mb-[0.12em] inline-block pb-[0.12em] text-brand">really costs</span>
-          </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
-            Banks put late fees, penalties and the true interest rate deep in the fine print. Upload the PDF and see every
-            charge, the page it is on and the exact words.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:py-16 lg:grid-cols-12">
+        <div className="flex flex-col items-start gap-6 lg:col-span-6">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-display-sm font-semibold md:text-display-lg">
+              <BlurText
+                text="Spot Every Hidden Bank Charge Before You Sign."
+                trigger="load"
+                delay={60}
+                stepDuration={0.3}
+                blur={8}
+                distance={8}
+              />
+            </h1>
+            <p className="max-w-prose text-body-lg text-muted-foreground">
+              Upload an Indian credit card MITC or personal loan KFS PDF. FeeLens AI lists every fee and penalty with the page
+              it is on and the exact words from the document.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button asChild size="lg">
-              <Link to="/upload">
-                <Upload aria-hidden="true" /> Analyze a document
-              </Link>
+              <Link to="/upload">Analyze a document</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/demo">Try a demo</Link>
             </Button>
           </div>
         </div>
-        <FeePreviewCard className="mx-auto lg:mr-0" />
+        <div className="lg:col-span-6">
+          <ExampleCard />
+        </div>
       </div>
     </section>
   )
 }
 
-/** Accuracy of each method on real documents (experiment E1). null = backend not reachable, so nothing is shown. */
-function useRealAccuracy() {
-  const [rows, setRows] = useState<Experiment[] | null>(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    publicApi<Experiment[]>('/api/experiments', { signal: controller.signal })
-      .then((all) => {
-        const real = all.filter((row) => row.experiment === 'E1' && row.dataset === 'real')
-        if (real.length) setRows(real)
-      })
-      .catch(() => {}) // offline: the stat stays hidden, as intended
-    return () => controller.abort()
-  }, [])
-  return rows
+/** The Stitch floating fee card, filled with a real example. Pick a fee to see its quote (React Bits AnimatedList). */
+function ExampleCard() {
+  const [selected, setSelected] = useState(0)
+  const fee = EXAMPLE[selected]!
+  return (
+    <article className="overflow-hidden rounded-xl border bg-card" aria-labelledby="example-title">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface-high px-6 py-3">
+        <h2 id="example-title" className="text-label-sm font-medium text-muted-foreground">
+          Example · HDFC Bank Swiggy ORNGE credit card MITC
+        </h2>
+        <span className="font-mono text-mono-sm text-faint">3 of 12 fees shown</span>
+      </div>
+      <div className="flex flex-col gap-5 p-6">
+        <AnimatedList
+          ariaLabel="Fees found in the example document"
+          items={EXAMPLE.map((row) => ({ id: row.label, title: row.label }))}
+          initialSelectedIndex={0}
+          onItemSelect={(_, index) => setSelected(index)}
+          selectOnHover={false}
+          showGradients={false}
+          displayScrollbar={false}
+          frame={false}
+          animation="slide"
+          animateOnce
+          width="100%"
+          maxHeight="none"
+          radius={8}
+          gap={6}
+          accentColor="var(--primary)"
+          style={
+            {
+              '--al-tile': 'var(--background)',
+              '--al-tile-edge': 'var(--border)',
+              '--al-tile-highlight': 'transparent',
+              '--al-tile-shadow': 'none',
+              '--al-ink': 'var(--foreground)',
+              '--al-muted': 'var(--muted-foreground)',
+              '--al-ring-fill': 'transparent',
+            } as React.CSSProperties
+          }
+          renderItem={(_, index, isSelected) => {
+            const row = EXAMPLE[index]!
+            return (
+              <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-0.5">
+                <span className={cn('text-label-md whitespace-nowrap', isSelected ? 'text-foreground' : 'text-muted-foreground')}>{row.label}</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-mono text-mono-md font-medium whitespace-nowrap">{row.value}</span>
+                  <VerifiedPill page={row.page} />
+                </span>
+              </span>
+            )
+          }}
+        />
+        <div className="flex flex-col gap-2 rounded-lg border bg-background p-4" aria-live="polite">
+          <span className="text-label-sm text-faint">Exact quote · page {fee.page}</span>
+          <p className="font-mono text-mono-sm leading-relaxed text-muted-foreground">“{fee.quote}”</p>
+          <p className="text-label-sm text-muted-foreground">{fee.note}</p>
+        </div>
+      </div>
+    </article>
+  )
 }
 
-function Stats() {
-  const accuracy = useRealAccuracy()
+function VerifiedPill({ page }: { page: number }) {
   return (
-    <section aria-label="The study in numbers" className="border-y bg-card/70">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-12 sm:px-8 lg:flex-row lg:items-start lg:justify-between">
-        <dl className="flex gap-12 sm:gap-16">
-          <Stat label="bank documents" value={30} />
-          <Stat label="Indian banks" value={10} />
-        </dl>
-        {accuracy && (
-          <div>
-            <dl className="grid grid-cols-3 gap-6 sm:gap-14">
-              {METHODS.map(({ key, name }) => {
-                const row = accuracy.find((item) => item.method === key)
-                return row && <Stat key={key} label={name} value={row.accuracy * 100} percent highlight={key === 'prompting'} />
-              })}
-            </dl>
-            <p className="mt-4 max-w-md text-sm text-muted-foreground">
-              Share of correct answers for each method, on {accuracy[0].config.docs} real documents checked by hand.
-            </p>
-          </div>
-        )}
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
+      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+      <span className="font-mono text-mono-sm whitespace-nowrap">Page {page} · Verified</span>
+    </span>
+  )
+}
+
+function StatsStrip() {
+  const state = useExperiments()
+  const real = state.status === 'ready' ? e1(state.rows, 'real') : null
+  return (
+    <section aria-label="Study in numbers" className="border-y bg-card">
+      <div className="mx-auto grid max-w-6xl gap-5 px-5 py-6 sm:px-8 md:grid-cols-3 md:gap-4 md:divide-x">
+        <Stat value={30} label="real bank documents collected" />
+        <Stat value={10} label="Indian banks" />
+        <div className="flex flex-col items-center justify-center gap-1 text-center">
+          {state.status === 'loading' && <Skeleton className="h-5 w-56" />}
+          {real ? (
+            <>
+              <p className="font-mono text-mono-md font-medium text-primary-text">
+                <CountUp to={real.prompting.accuracy * 100} decimals={1} suffix="%" duration={1.2} /> accuracy
+              </p>
+              <p className="text-label-sm text-faint">Prompting · {real.prompting.config.docs} real documents</p>
+            </>
+          ) : (
+            state.status !== 'loading' && (
+              <p className="text-label-sm text-faint">Accuracy results are offline right now</p>
+            )
+          )}
+        </div>
       </div>
     </section>
   )
 }
 
-function Stat({ label, value, percent, highlight }: { label: string; value: number; percent?: boolean; highlight?: boolean }) {
+function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex flex-col-reverse justify-end">
-      <dt className="mt-1 text-sm text-muted-foreground">{label}</dt>
-      <dd className={cn('text-3xl font-bold tracking-tight tabular-nums sm:text-5xl', highlight && 'text-primary')}>
-        <CountUp to={value} decimals={percent ? 1 : 0} suffix={percent ? '%' : ''} duration={1.4} />
-      </dd>
+    <div className="flex items-center justify-center gap-2 text-center">
+      <p className="font-mono text-mono-md font-medium">
+        <CountUp to={value} duration={1} />
+      </p>
+      <p className="font-mono text-mono-md text-muted-foreground">{label}</p>
     </div>
   )
 }
 
-function HowItWorks({ theme }: { theme: Theme }) {
+const STEPS = [
+  {
+    icon: FileUp,
+    title: '01. Upload PDF',
+    text: 'Drop an Indian credit card MITC, personal loan KFS or bank schedule of charges.',
+  },
+  {
+    icon: FileSearch,
+    title: '02. AI Reads & Extracts',
+    text: 'Gemini reads the whole document in one pass and returns all 12 fees, each with its page and an exact quote.',
+  },
+  {
+    icon: ShieldCheck,
+    title: '03. See Every Charge & Proof',
+    text: 'A value is marked Verified only when its quote is found word for word in your PDF. Unusually high fees get a red flag.',
+  },
+]
+
+function HowItWorks() {
   return (
-    <section aria-labelledby="how-title" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-      <h2 id="how-title" className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-        From fine print to a clear list in three steps
-      </h2>
-      <ol className="mt-14 grid gap-5 lg:grid-cols-12">
-        <Step
-          number={1}
-          title="Upload"
-          text="Choose a loan or credit card PDF, up to 10 MB. Use public or sample documents, not your personal ones."
-          theme={theme}
-          className="lg:col-span-5"
-        >
-          <div className="grid h-40 place-items-center rounded-xl border border-dashed border-input">
-            <span className="flex items-center gap-3 text-sm font-medium">
-              <FileText className="size-6 text-primary" aria-hidden="true" />
-              key_fact_statement.pdf
-            </span>
-          </div>
-        </Step>
-        <Step
-          number={2}
-          title="AI reads"
-          text="It goes through every page and looks for 12 kinds of charges, from the annual fee to the cheque bounce penalty."
-          theme={theme}
-          className="lg:col-span-7"
-        >
-          <div className="flex h-40 flex-col justify-center gap-3.5" aria-hidden="true">
-            <FinePrint widths={[96, 90, 93]} />
-            <p className="w-fit rounded bg-primary/15 px-2 py-1 text-sm font-medium">More than Rs. 50,000 Rs. 1,300</p>
-            <FinePrint widths={[94, 88, 61]} />
-          </div>
-        </Step>
-        <Step
-          number={3}
-          title="See hidden fees"
-          text="Each charge comes with its page and the exact words from the document, so you can check it yourself. This example is the Key Fact Statement of the HDFC Swiggy ORNGE credit card."
-          theme={theme}
-          className="lg:col-span-12"
-          wide
-        >
-          <ul className="divide-y border-y">
-            {REAL_EXAMPLE.map((row) => (
-              <li key={row.label} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
-                <div>
-                  <p className="font-medium">{row.label}</p>
-                  <q className="text-sm text-muted-foreground">{row.quote}</q>
+    <section id="how-it-works" aria-labelledby="how-title" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8">
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 id="how-title" className="text-headline-lg font-semibold">
+            How It Works
+          </h2>
+          <p className="max-w-prose text-body-md text-muted-foreground">
+            Three steps from bank fine print to a list of fees you can check yourself. Questions about the document are
+            answered in a chat that quotes the matching pages.
+          </p>
+        </div>
+        <ol className="grid gap-6 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <Spotlight className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <span
+                    className={cn(
+                      'inline-flex size-10 items-center justify-center rounded-lg border bg-background',
+                      index === 2 ? 'text-primary-text' : 'text-muted-foreground',
+                    )}
+                  >
+                    <step.icon className="size-5" aria-hidden="true" />
+                  </span>
+                  {index < 2 && <ArrowRight className="hidden size-4 text-faint md:block" aria-hidden="true" />}
                 </div>
-                <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
-                  <span className="font-semibold tabular-nums">{row.value}</span>
-                  <Badge variant="outline">Page {row.page}</Badge>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-headline-md font-semibold">{step.title}</h3>
+                  <p className="text-body-md text-muted-foreground">{step.text}</p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </Step>
-      </ol>
+              </Spotlight>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }
 
-const FinePrint = ({ widths }: { widths: number[] }) =>
-  widths.map((width) => <div key={width} className="h-1.5 rounded-full bg-ink-line" style={{ width: `${width}%` }} />)
+const BAR_ORDER: Method[] = ['regex', 'rag', 'prompting']
 
-interface StepProps {
-  number: number
-  title: string
-  text: string
-  theme: Theme
-  className: string
-  /** Text on the left, picture on the right (desktop only). */
-  wide?: boolean
-  children: React.ReactNode
-}
-
-function Step({ number, title, text, theme, className, wide, children }: StepProps) {
+function BuiltOnResearch() {
+  const state = useExperiments()
+  const real = state.status === 'ready' ? e1(state.rows, 'real') : null
   return (
-    <li className={className}>
-      <SpotlightCard
-        theme={theme}
-        spotlightColor={theme === 'dark' ? '#22D3EE' : '#2563EB'}
-        intensity={0.1}
-        className={cn('h-full rounded-2xl! p-6! sm:p-8!', wide && 'lg:grid lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10')}
-        style={
-          {
-            '--spotlight-card-surface': 'var(--card)',
-            '--spotlight-card-border': 'var(--border)',
-            '--spotlight-card-shadow': 'none',
-          } as React.CSSProperties
-        }
-      >
-        <div className={cn('mb-8', wide && 'lg:mb-0')}>
-          <h3 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-full bg-primary-solid text-base text-primary-foreground tabular-nums">
-              {number}
-            </span>
-            {title}
-          </h3>
-          <p className="mt-3 max-w-prose text-muted-foreground">{text}</p>
-        </div>
-        {children}
-      </SpotlightCard>
-    </li>
-  )
-}
-
-function ResearchSection() {
-  return (
-    <section aria-labelledby="research-title" className="border-t bg-card/70">
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <h2 id="research-title" className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Built on research
+    <section aria-labelledby="research-title" className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+      <div className="grid items-center gap-10 rounded-xl border bg-card p-6 sm:p-8 lg:grid-cols-12">
+        <div className="flex flex-col items-start gap-4 lg:col-span-6">
+          <h2 id="research-title" className="text-headline-lg font-semibold">
+            Built on Research
           </h2>
-          <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted-foreground">
-            We tested three ways to read bank documents and scored each one against answers checked by hand. We expected RAG to
-            win. On real documents plain prompting did better, so that is what this website uses.
+          <p className="max-w-prose text-body-md text-muted-foreground">
+            We compared three ways to pull the 12 fees out of real Indian bank documents: keyword rules (regex), plain
+            prompting (the whole document to the AI) and RAG (only the passages that match each fee). Prompting was the most
+            accurate, so the results page uses it. RAG quoted the document word for word every time, so the document chat
+            uses it.
           </p>
-          <Button asChild size="lg" variant="outline" className="mt-9">
-            <Link to="/research">
-              See the research <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <Link
+            to="/research"
+            className="inline-flex min-h-10 items-center gap-1 rounded-sm text-label-md font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Read the research <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-        <dl className="divide-y border-y">
-          {METHODS.map((method) => (
-            <div key={method.key} className="grid gap-1 py-6 sm:grid-cols-[11rem_1fr] sm:gap-6">
-              <dt className="text-lg font-semibold">{method.name}</dt>
-              <dd className="text-muted-foreground">{method.detail}</dd>
-            </div>
-          ))}
-        </dl>
+        <figure className="flex flex-col gap-4 rounded-xl border bg-background p-6 lg:col-span-6">
+          <figcaption className="flex items-center justify-between gap-3">
+            <span className="text-label-sm text-muted-foreground">Field accuracy, main comparison (E1)</span>
+            <span className="font-mono text-mono-sm text-faint">
+              {real ? `n = ${real.prompting.config.docs} real documents` : 'real documents'}
+            </span>
+          </figcaption>
+          <div className="flex flex-col gap-3">
+            {BAR_ORDER.map((method) => {
+              const value = real?.[method].accuracy
+              const best = method === 'prompting'
+              return (
+                <div key={method} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={cn('text-label-sm', best ? 'text-foreground' : 'text-muted-foreground')}>
+                      {METHOD_NAMES[method]}
+                    </span>
+                    {value == null ? (
+                      <Skeleton className="h-4 w-10" />
+                    ) : (
+                      <span className={cn('font-mono text-mono-sm', best ? 'text-primary-text' : 'text-faint')}>{pct(value)}</span>
+                    )}
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-high">
+                    {value != null && (
+                      <div
+                        className={cn('h-full rounded-full', best ? 'bg-primary' : 'bg-border-strong')}
+                        style={{ width: `${value * 100}%` }}
+                      />
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          {state.status === 'error' && (
+            <p className="text-label-sm text-faint">The results server is offline. Open the research page later.</p>
+          )}
+        </figure>
       </div>
     </section>
   )

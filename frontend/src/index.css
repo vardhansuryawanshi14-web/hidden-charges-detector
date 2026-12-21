@@ -2,19 +2,69 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * FeeLens AI theme. Colours and type scale come from the Google Stitch export
+ * (design/stitch/.../feelens_ai_design_system.md). Every colour lives here as a CSS variable;
+ * components never use hex values. One green accent; amber and red only for red flags and errors.
+ */
 @theme inline {
-    --color-primary-solid: var(--primary-solid);
-    --color-paper: var(--paper);
-    --color-ink-line: var(--ink-line);
-    --color-cyan-text: var(--cyan-text);
-    --color-risk: var(--risk);
-    --color-verified: var(--verified);
-    --color-verified-text: var(--verified-text);
+    --font-sans: 'Inter Variable', ui-sans-serif, sans-serif;
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+    /* Stitch type scale: text-display-lg, text-headline-md, text-mono-sm ... */
+    --text-display-lg: 3rem;
+    --text-display-lg--line-height: 3.5rem;
+    --text-display-lg--letter-spacing: -0.075rem;
+    --text-display-sm: 2rem;
+    --text-display-sm--line-height: 2.375rem;
+    --text-display-sm--letter-spacing: -0.047rem;
+    --text-headline-lg: 1.5rem;
+    --text-headline-lg--line-height: 2rem;
+    --text-headline-lg--letter-spacing: -0.031rem;
+    --text-headline-md: 1.125rem;
+    --text-headline-md--line-height: 1.625rem;
+    --text-headline-md--letter-spacing: -0.016rem;
+    --text-title-md: 0.9375rem;
+    --text-title-md--line-height: 1.375rem;
+    --text-title-md--letter-spacing: -0.006rem;
+    --text-body-lg: 1rem;
+    --text-body-lg--line-height: 1.5rem;
+    --text-body-md: 0.875rem;
+    --text-body-md--line-height: 1.25rem;
+    --text-label-lg: 0.875rem;
+    --text-label-lg--line-height: 1.25rem;
+    --text-label-md: 0.8125rem;
+    --text-label-md--line-height: 1.125rem;
+    --text-label-sm: 0.75rem;
+    --text-label-sm--line-height: 1rem;
+    --text-mono-md: 0.8125rem;
+    --text-mono-md--line-height: 1.125rem;
+    --text-mono-sm: 0.75rem;
+    --text-mono-sm--line-height: 1rem;
+
+    --color-surface-high: var(--surface-high);
+    --color-surface-highest: var(--surface-highest);
+    --color-border-strong: var(--border-strong);
+    --color-faint: var(--faint);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-text: var(--primary-text);
+    --color-primary-container: var(--primary-container);
+    --color-on-primary-container: var(--on-primary-container);
+    --color-warning: var(--warning);
+    --color-warning-container: var(--warning-container);
+    --color-on-warning-container: var(--on-warning-container);
+    --color-error-container: var(--error-container);
+    --color-on-error-container: var(--on-error-container);
+    --color-admin-sidebar: var(--admin-sidebar);
+    --color-method-regex: var(--method-regex);
+    --color-method-prompting: var(--method-prompting);
+    --color-method-rag: var(--method-rag);
+
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,102 +96,121 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+
+    /* Stitch radii: 8px buttons and inputs (lg), 12px cards (xl). */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-3xl: 20px;
+    --radius-4xl: 9999px;
 }
 
+/* Light: white ground, same green accent. Small green / amber / red text uses darker shades for 4.5:1. */
 :root {
-    --background: #F8FAFC;
-    --foreground: #0F172A;
-    --card: #FFFFFF;
-    --card-foreground: #0F172A;
+    --background: #FFFFFF;
+    --foreground: #09090B;
+    --card: #FAFAFA;
+    --card-foreground: #09090B;
     --popover: #FFFFFF;
-    --popover-foreground: #0F172A;
-    --primary: #2563EB;
-    --primary-foreground: #FFFFFF;
-    --primary-solid: #2563EB; /* filled buttons: white text needs 4.5:1 */
-    --secondary: #0891B2;
-    --secondary-foreground: #FFFFFF;
-    --cyan-text: #0E7490; /* #0891B2 is too pale for small text on white */
-    --muted: #F1F5F9;
-    --muted-foreground: #475569;
-    --accent: #EFF6FF;
-    --accent-foreground: #0F172A;
-    --destructive: #DC2626;
-    --risk: #DC2626; /* red = red flags and errors only */
-    --verified: #16A34A;
-    --verified-text: #15803D; /* green = verified only */
-    --border: #E2E8F0;
-    --input: #8391A7; /* field borders need 3:1 */
-    --ring: #2563EB;
-    --chart-1: #2563EB;
-    --chart-2: #0891B2;
+    --popover-foreground: #09090B;
+    --surface-high: #F4F4F5;
+    --surface-highest: #E4E4E7;
+    --primary: #10B981;
+    --primary-hover: #059669;
+    --primary-foreground: #09090B;
+    --primary-text: #047857;
+    --primary-container: #ECFDF5;
+    --on-primary-container: #047857;
+    --secondary: #F4F4F5;
+    --secondary-foreground: #09090B;
+    --muted: #F4F4F5;
+    --muted-foreground: #52525B;
+    --faint: #6B6B74;
+    --accent: #F4F4F5;
+    --accent-foreground: #09090B;
+    --destructive: #B91C1C;
+    --warning: #B45309;
+    --warning-container: #FFFBEB;
+    --on-warning-container: #92400E;
+    --error-container: #FEF2F2;
+    --on-error-container: #B91C1C;
+    --border: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --input: #8A8A94; /* field borders need 3:1 against white */
+    --ring: #059669;
+    --method-regex: #64748B;
+    --method-prompting: #059669;
+    --method-rag: #4F46E5;
+    --chart-1: #059669;
+    --chart-2: #4F46E5;
     --chart-3: #64748B;
-    --chart-4: #93C5FD;
-    --chart-5: #94A3B8;
-    --radius: 0.625rem;
-    --sidebar: #FFFFFF;
-    --sidebar-foreground: #334155;
-    --sidebar-primary: #2563EB;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #EFF6FF;
-    --sidebar-accent-foreground: #0F172A;
-    --sidebar-border: #E2E8F0;
-    --sidebar-ring: #2563EB;
-    --gradient-from: #2563EB;
-    --gradient-to: #0891B2;
-    --dot: rgb(15 23 42 / 0.09);
-    --paper: #FFFFFF;
-    --ink-line: #CBD5E1;
+    --chart-4: #B45309;
+    --chart-5: #A1A1AA;
+    --sidebar: #FAFAFA;
+    --admin-sidebar: #F4F4F5;
+    --sidebar-foreground: #52525B;
+    --sidebar-primary: #10B981;
+    --sidebar-primary-foreground: #09090B;
+    --sidebar-accent: #F4F4F5;
+    --sidebar-accent-foreground: #09090B;
+    --sidebar-border: #E4E4E7;
+    --sidebar-ring: #059669;
+    --dot: rgb(9 9 11 / 0.08);
 }
 
+/* Dark (default): deep obsidian ground, charcoal cards, 1px zinc borders. */
 .dark {
-    --background: #070D1A;
-    --foreground: #F1F5F9;
-    --card: #0F172A;
-    --card-foreground: #F1F5F9;
-    --popover: #0F172A;
-    --popover-foreground: #F1F5F9;
-    --primary: #3B82F6;
-    --primary-foreground: #FFFFFF;
-    --primary-solid: #2563EB; /* white on #3B82F6 is only 3.7:1 */
-    --secondary: #22D3EE;
-    --secondary-foreground: #070D1A;
-    --cyan-text: #22D3EE;
-    --muted: #1E293B;
-    --muted-foreground: #94A3B8;
-    --accent: #1E293B;
-    --accent-foreground: #F1F5F9;
+    --background: #09090B;
+    --foreground: #F4F4F5;
+    --card: #121215;
+    --card-foreground: #F4F4F5;
+    --popover: #121215;
+    --popover-foreground: #F4F4F5;
+    --surface-high: #18181B;
+    --surface-highest: #1F1F23;
+    --primary: #10B981;
+    --primary-hover: #059669;
+    --primary-foreground: #09090B;
+    --primary-text: #10B981;
+    --primary-container: #003824;
+    --on-primary-container: #6FFBBE;
+    --secondary: #18181B;
+    --secondary-foreground: #F4F4F5;
+    --muted: #18181B;
+    --muted-foreground: #A1A1AA;
+    --faint: #84848D;
+    --accent: #18181B;
+    --accent-foreground: #F4F4F5;
     --destructive: #F87171;
-    --risk: #F87171;
-    --verified: #4ADE80;
-    --verified-text: #4ADE80;
-    --border: #1E293B;
-    --input: #5B6B85;
-    --ring: #3B82F6;
-    --chart-1: #3B82F6;
-    --chart-2: #22D3EE;
+    --warning: #F59E0B;
+    --warning-container: #2A1700;
+    --on-warning-container: #FFB95F;
+    --error-container: #2A0A0A;
+    --on-error-container: #FCA5A5;
+    --border: #27272A;
+    --border-strong: #3F3F46;
+    --input: #5E5E68; /* Stitch uses #27272A; brighter so field edges reach 3:1 */
+    --ring: #10B981;
+    --method-regex: #64748B;
+    --method-prompting: #10B981;
+    --method-rag: #818CF8;
+    --chart-1: #10B981;
+    --chart-2: #818CF8;
     --chart-3: #64748B;
-    --chart-4: #1D4ED8;
-    --chart-5: #94A3B8;
-    --sidebar: #0B1222;
-    --sidebar-foreground: #CBD5E1;
-    --sidebar-primary: #2563EB;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #1E293B;
-    --sidebar-accent-foreground: #F1F5F9;
-    --sidebar-border: #1E293B;
-    --sidebar-ring: #3B82F6;
-    --gradient-from: #3B82F6;
-    --gradient-to: #22D3EE;
-    --dot: rgb(148 163 184 / 0.11);
-    --paper: #131D33;
-    --ink-line: #2A3A55;
+    --chart-4: #F59E0B;
+    --chart-5: #3F3F46;
+    --sidebar: #0C0C0F;
+    --admin-sidebar: #070709;
+    --sidebar-foreground: #A1A1AA;
+    --sidebar-primary: #10B981;
+    --sidebar-primary-foreground: #09090B;
+    --sidebar-accent: #18181B;
+    --sidebar-accent-foreground: #F4F4F5;
+    --sidebar-border: #27272A;
+    --sidebar-ring: #10B981;
+    --dot: rgb(244 244 245 / 0.07);
 }
 
 @layer base {
@@ -150,12 +219,10 @@
   }
   html {
     @apply font-sans antialiased;
-    scrollbar-color: var(--input) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 24px 24px;
   }
   h1, h2, h3 {
     text-wrap: balance;
@@ -164,39 +231,19 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: var(--primary-solid);
-    color: #ffffff;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
-  input {
+  input, textarea {
     caret-color: var(--primary);
   }
-}
-
-/* Blue to cyan: only for the logo, one headline phrase and soft glows. */
-@utility bg-brand {
-  background-image: linear-gradient(100deg, var(--gradient-from), var(--gradient-to));
-}
-
-@utility text-brand {
-  background-image: linear-gradient(100deg, var(--gradient-from), var(--gradient-to));
-  background-clip: text;
-  color: transparent;
-}
-
-@utility glow-brand {
-  box-shadow:
-    -24px 24px 90px -30px color-mix(in srgb, var(--gradient-from) 42%, transparent),
-    24px 32px 90px -30px color-mix(in srgb, var(--gradient-to) 34%, transparent);
-}
-
-@utility animate-float {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: float 7s ease-in-out infinite;
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-@keyframes float {
-  50% {
-    transform: translateY(-10px);
-  }
+/* Faint dot grid (Stitch sign-in panel and hero). */
+@utility dot-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
 }

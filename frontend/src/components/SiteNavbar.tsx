@@ -1,5 +1,5 @@
-// Credit: layout adapted from "Navbar 1" by shadcnblocks (https://www.shadcnblocks.com), also listed on 21st.dev.
-// Changed here: own links, no dropdowns, theme toggle, React Router links.
+// Layout from the Stitch "Landing" / "Research" screens (sticky 64px bar, max-w-6xl).
+// Mobile menu uses the shadcn Sheet.
 import { Menu } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
@@ -9,29 +9,27 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTi
 import { cn } from '@/lib/utils'
 
 const LINKS = [
-  { to: '/about', label: 'How it works' },
-  { to: '/demo', label: 'Demo' },
+  { to: '/#how-it-works', label: 'How it works' },
   { to: '/research', label: 'Research' },
+  { to: '/demo', label: 'Demo' },
 ]
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'inline-flex min-h-10 items-center rounded-md px-1 text-label-md font-medium text-muted-foreground transition-colors duration-[120ms] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+    isActive && 'text-foreground',
+  )
 
 export function SiteNavbar() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
         <Logo />
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex gap-1">
+        <nav aria-label="Primary" className="hidden md:block">
+          <ul className="flex items-center gap-6">
             {LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-                      isActive && 'text-foreground',
-                    )
-                  }
-                >
+                <NavLink to={link.to} className={link.to.includes('#') ? linkClass({ isActive: false }) : linkClass}>
                   {link.label}
                 </NavLink>
               </li>
@@ -39,22 +37,22 @@ export function SiteNavbar() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
-          <Button asChild variant="ghost" className="hidden md:inline-flex">
-            <Link to="/login">Sign in</Link>
+          <Button asChild variant="outline" className="hidden h-9 md:inline-flex">
+            <Link to="/login">Sign In</Link>
           </Button>
-          <Button asChild className="hidden md:inline-flex">
-            <Link to="/register">Sign up</Link>
+          <Button asChild className="hidden h-9 md:inline-flex">
+            <Link to="/upload">Analyze a document</Link>
           </Button>
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-11 md:hidden" aria-label="Open menu">
-                <Menu className="size-5" aria-hidden="true" />
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+                <Menu aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent>
+            <SheetContent className="bg-background">
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>
                 <SheetDescription className="sr-only">Pages on this website</SheetDescription>
@@ -62,7 +60,7 @@ export function SiteNavbar() {
               <nav aria-label="Mobile" className="flex flex-col px-4">
                 {LINKS.map((link) => (
                   <SheetClose asChild key={link.to}>
-                    <Link to={link.to} className="flex h-12 items-center rounded-lg px-2 text-lg font-medium hover:bg-accent">
+                    <Link to={link.to} className="flex h-12 items-center rounded-lg px-2 text-body-lg hover:bg-surface-high">
                       {link.label}
                     </Link>
                   </SheetClose>
@@ -71,12 +69,12 @@ export function SiteNavbar() {
               <div className="mt-auto flex flex-col gap-3 p-4">
                 <SheetClose asChild>
                   <Button asChild variant="outline" size="lg">
-                    <Link to="/login">Sign in</Link>
+                    <Link to="/login">Sign In</Link>
                   </Button>
                 </SheetClose>
                 <SheetClose asChild>
                   <Button asChild size="lg">
-                    <Link to="/register">Sign up</Link>
+                    <Link to="/upload">Analyze a document</Link>
                   </Button>
                 </SheetClose>
               </div>

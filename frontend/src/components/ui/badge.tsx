@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
@@ -8,19 +8,22 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-solid text-primary-foreground",
+        default: "bg-primary text-primary-foreground",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-        risk: "border-risk/40 text-risk dark:bg-risk/12",
-        verified:
-          "border-verified/30 bg-verified/8 text-verified-text dark:bg-verified/12",
+          "bg-error-container text-on-error-container",
+        /* Red flag: a charge higher than most documents in the study. */
+        risk: "bg-error-container text-on-error-container",
+        /* Amber: a caution, e.g. a value whose quote was not found. */
+        warning: "bg-warning-container text-on-warning-container",
+        /* Green: the quote was found in the document. */
+        verified: "bg-primary-container text-on-primary-container",
         outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+          "border-border bg-background text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-text underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {

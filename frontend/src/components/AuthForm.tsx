@@ -1,3 +1,4 @@
+// Sign-in / sign-up form in the Stitch "feelens_ai_sign_in" style. UI only: Supabase calls come in the next step.
 import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -5,13 +6,13 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 
 const MIN_PASSWORD = 8
 
-// UI only for now: the real Supabase calls are added in the next step.
 const notConnected = () => toast.info('Accounts are not open yet', { description: 'You can try a demo without an account.' })
 
-/** Sign in or sign up form: Google button, then email and password. */
+/** Google button, divider, then email and password. Checks the input before anything is sent. */
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const signUp = mode === 'sign-up'
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -33,23 +34,31 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   }
 
   return (
-    <div className="space-y-6">
-      <Button type="button" variant="outline" size="lg" className="w-full" onClick={notConnected}>
-        <GoogleMark /> Continue with Google
+    <div className="flex flex-col gap-6">
+      <Button type="button" variant="outline" size="lg" className="w-full bg-surface-high" onClick={notConnected}>
+        <img src="/google-g.svg" alt="" width={18} height={18} /> Continue with Google
       </Button>
 
-      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+      <div className="flex items-center gap-3 text-label-sm text-faint">
         <span className="h-px flex-1 bg-border" />
-        or
+        or continue with email
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <form onSubmit={submit} noValidate className="space-y-5">
-        {signUp && <Field name="name" label="Full name" autoComplete="name" error={errors.name} />}
-        <Field name="email" label="Email" type="email" autoComplete="email" error={errors.email} />
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        {signUp && <Field name="name" label="Full name" autoComplete="name" placeholder="Your name" error={errors.name} />}
+        <Field
+          name="email"
+          label="Email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="name@example.com"
+          error={errors.email}
+        />
         <PasswordField signUp={signUp} error={errors.password} />
-        <Button type="submit" size="lg" className="w-full">
-          {signUp ? 'Create account' : 'Sign in'}
+        <Button type="submit" size="lg" className="mt-1 w-full">
+          {signUp ? 'Create Account' : 'Sign In'}
         </Button>
       </form>
     </div>
@@ -61,18 +70,17 @@ interface FieldProps extends React.ComponentProps<'input'> {
   label: string
   error?: string
   hint?: string
-  /** Shown on the right of the label. */
-  aside?: React.ReactNode
   /** Shown inside the right end of the input. */
   inside?: React.ReactNode
 }
 
-function Field({ name, label, error, hint, aside, inside, ...input }: FieldProps) {
+function Field({ name, label, error, hint, inside, ...input }: FieldProps) {
   const note = error ?? hint
   return (
-    // The link in `aside` comes after the input in the HTML, so Tab goes email, password, then the link.
-    <div className="relative space-y-2">
-      <Label htmlFor={name}>{label}</Label>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={name} className="text-label-md text-muted-foreground">
+        {label}
+      </Label>
       <div className="relative">
         <Input
           id={name}
@@ -80,17 +88,20 @@ function Field({ name, label, error, hint, aside, inside, ...input }: FieldProps
           required
           aria-invalid={!!error}
           aria-describedby={note ? `${name}-note` : undefined}
-          className={inside ? 'pr-12' : undefined}
+          className={cn('bg-background', inside && 'pr-12')}
           {...input}
         />
         {inside}
       </div>
       {note && (
-        <p id={`${name}-note`} role={error ? 'alert' : undefined} className={error ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
+        <p
+          id={`${name}-note`}
+          role={error ? 'alert' : undefined}
+          className={cn('text-label-sm', error ? 'text-destructive' : 'text-faint')}
+        >
           {note}
         </p>
       )}
-      {aside}
     </div>
   )
 }
@@ -99,42 +110,36 @@ function PasswordField({ signUp, error }: { signUp: boolean; error?: string }) {
   const [visible, setVisible] = useState(false)
   const Icon = visible ? EyeOff : Eye
   return (
-    <Field
-      name="password"
-      label="Password"
-      type={visible ? 'text' : 'password'}
-      autoComplete={signUp ? 'new-password' : 'current-password'}
-      error={error}
-      hint={signUp ? `At least ${MIN_PASSWORD} characters.` : undefined}
-      aside={
-        !signUp && (
-          <Link
-            to="/forgot-password"
-            className="absolute -top-2 right-0 rounded py-2 text-sm leading-none font-medium text-cyan-text underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    <div className="flex flex-col gap-1">
+      <Field
+        name="password"
+        label="Password"
+        type={visible ? 'text' : 'password'}
+        autoComplete={signUp ? 'new-password' : 'current-password'}
+        placeholder={signUp ? 'Choose a password' : 'Enter your password'}
+        error={error}
+        hint={signUp ? `At least ${MIN_PASSWORD} characters.` : undefined}
+        inside={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute inset-y-0 right-0 my-auto size-11 text-faint hover:text-foreground"
+            aria-label={visible ? 'Hide password' : 'Show password'}
+            onClick={() => setVisible(!visible)}
           >
-            Forgot password?
-          </Link>
-        )
-      }
-      inside={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="absolute inset-y-0 right-0 size-11 text-muted-foreground"
-          aria-label={visible ? 'Hide password' : 'Show password'}
-          onClick={() => setVisible(!visible)}
+            <Icon aria-hidden="true" />
+          </Button>
+        }
+      />
+      {!signUp && (
+        <Link
+          to="/forgot-password"
+          className="inline-flex min-h-8 items-center self-end rounded-sm text-label-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Icon aria-hidden="true" />
-        </Button>
-      }
-    />
+          Forgot password?
+        </Link>
+      )}
+    </div>
   )
 }
-
-// One colour on purpose: the theme allows no other green, red or yellow.
-const GoogleMark = () => (
-  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
-    <path d="M12.24 10.29v3.63h5.14c-.22 1.35-1.57 3.96-5.14 3.96-3.1 0-5.62-2.56-5.62-5.72s2.53-5.72 5.62-5.72c1.76 0 2.94.75 3.61 1.4l2.46-2.37C16.73 3.99 14.69 3.1 12.24 3.1 7.2 3.1 3.12 7.17 3.12 12.16s4.08 9.06 9.12 9.06c5.26 0 8.75-3.7 8.75-8.91 0-.6-.06-1.06-.14-1.51z" />
-  </svg>
-)

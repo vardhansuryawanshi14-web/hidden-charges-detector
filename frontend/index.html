@@ -4,24 +4,33 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070D1A" />
+    <meta name="theme-color" content="#09090B" />
+    <title>FeeLens AI | Spot every hidden bank charge before you sign</title>
     <meta
       name="description"
-      content="Upload a loan or credit card PDF and see every charge, the page it is on and the exact words."
+      content="FeeLens AI reads Indian credit card MITC and loan KFS PDFs and lists every fee with its page number and the exact words from the document."
     />
-    <title>Hidden Charges Detector</title>
+    <meta name="application-name" content="FeeLens AI" />
+    <meta property="og:site_name" content="FeeLens AI" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FeeLens AI | Spot every hidden bank charge before you sign" />
+    <meta
+      property="og:description"
+      content="Upload a credit card MITC or loan KFS PDF and see every fee, the page it is on and the exact quote."
+    />
+    <meta name="twitter:card" content="summary" />
     <!-- Runs before the first paint, so the wrong theme never flashes. Dark is the default. -->
     <script>
       try {
         if (localStorage.getItem('theme') === 'light') {
           document.documentElement.classList.remove('dark')
-          document.querySelector('meta[name="theme-color"]').content = '#F8FAFC'
+          document.querySelector('meta[name="theme-color"]').content = '#FFFFFF'
         }
       } catch {}
     </script>
     <style>
-      html { background: #f8fafc; color-scheme: light; }
-      html.dark { background: #070d1a; color-scheme: dark; }
+      html { background: #ffffff; color-scheme: light; }
+      html.dark { background: #09090b; color-scheme: dark; }
     </style>
   </head>
   <body>

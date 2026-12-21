@@ -1,14 +1,16 @@
-import { ChartColumn, FileSearch, FlaskConical, Library, PencilLine, Settings, Users } from 'lucide-react'
-import { SidebarShell } from '@/components/SidebarShell'
+import { ClipboardCheck, FlaskConical, FolderOpen, LayoutDashboard, ListChecks, ScrollText, Settings, Users } from 'lucide-react'
+import { AppShell } from '@/components/AppSidebar'
 
+// Stitch admin navigation (darker sidebar, "Admin" tag). The review count badge is added when the page is connected.
 const ITEMS = [
-  { to: '/admin', label: 'Admin dashboard', icon: ChartColumn },
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/analyses', label: 'All analyses', icon: FileSearch },
-  { to: '/admin/review', label: 'Review and correct', icon: PencilLine },
-  { to: '/admin/demo-documents', label: 'Demo library', icon: Library },
-  { to: '/admin/research', label: 'Research results', icon: FlaskConical },
-  { to: '/admin/settings', label: 'System settings', icon: Settings },
+  { to: '/admin/analyses', label: 'Analyses', icon: ListChecks },
+  { to: '/admin/review', label: 'Review & Correct', icon: ClipboardCheck },
+  { to: '/admin/demo-documents', label: 'Demo Library', icon: FolderOpen },
+  { to: '/admin/research', label: 'Research', icon: FlaskConical },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
+  { to: '/admin/audit-log', label: 'Audit Log', icon: ScrollText },
 ]
 
-export const AdminLayout = () => <SidebarShell items={ITEMS} admin />
+export const AdminLayout = () => <AppShell items={ITEMS} admin />
