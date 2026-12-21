@@ -423,6 +423,7 @@ function FeeList({
       maxHeight="none"
       radius={8}
       gap={6}
+      itemClassName="glow-card"
       accentColor="var(--primary)"
       style={
         {

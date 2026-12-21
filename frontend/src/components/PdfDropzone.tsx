@@ -60,7 +60,7 @@ export function PdfDropzone({
       onDragLeave={() => setOver(false)}
       onDrop={drop}
       className={cn(
-        "rounded-xl border border-dashed border-border-strong bg-card transition-colors duration-[120ms]",
+        "glow-card rounded-xl border border-dashed border-border-strong bg-card transition-colors duration-[120ms]",
         over && "border-primary bg-surface-high",
         compact
           ? "flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center"

@@ -20,7 +20,7 @@ export default function Login() {
     <AuthShell>
       <title>{`${signIn ? "Sign In" : "Sign Up"} | FeeLens AI`}</title>
       <main>
-        <Card className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
+        <Card glow={false} className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
           <section aria-labelledby="auth-title">
             <CardContent className="flex flex-col gap-6 p-0">
               <h1 id="auth-title" className="sr-only">

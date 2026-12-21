@@ -77,7 +77,7 @@ export default function DemoLibrary() {
         title="Demo Document Library"
         description="Sample bank PDFs that visitors can try without signing up."
       />
-      <Panel className="overflow-hidden">
+      <Panel glow={false} className="overflow-hidden">
         {docs === null ? (
           <div className="flex flex-col gap-2 p-4">
             {[0, 1, 2].map((i) => (

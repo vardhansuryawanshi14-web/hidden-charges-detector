@@ -22,6 +22,7 @@ import {
 import { Link, useLocation } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { CtaButton } from "@/components/CtaButton";
+import { GlowCard } from "@/components/GlowCard";
 import { Spotlight } from "@/components/Spotlight";
 import AnimatedList from "@/components/reactbits/AnimatedList";
 import CountUp from "@/components/reactbits/CountUp";
@@ -148,8 +149,9 @@ function ExampleCard() {
   const [selected, setSelected] = useState(0);
   const fee = EXAMPLE[selected]!;
   return (
-    <article
-      className="overflow-hidden rounded-xl border bg-card"
+    <GlowCard
+      as="article"
+      className="overflow-hidden"
       aria-labelledby="example-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface-high px-6 py-3">
@@ -226,7 +228,7 @@ function ExampleCard() {
           <p className="text-label-sm text-muted-foreground">{fee.note}</p>
         </div>
       </div>
-    </article>
+    </GlowCard>
   );
 }
 
@@ -518,7 +520,7 @@ function StaticFeatures({ features }: { features: Feature[] }) {
         <li
           key={item.id}
           className={cn(
-            "flex flex-col gap-3 rounded-xl border bg-card p-5",
+            "glow-card flex flex-col gap-3 rounded-xl border bg-card p-5",
             item.colSpan === 2 && "lg:col-span-2",
             item.rowSpan === 2 && "lg:row-span-2",
           )}

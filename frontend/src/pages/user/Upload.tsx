@@ -140,7 +140,7 @@ export default function Upload() {
         </p>
       )}
 
-      <aside className="flex items-start gap-3 rounded-xl border bg-card px-5 py-4">
+      <aside className="glow-card flex items-start gap-3 rounded-xl border bg-card px-5 py-4">
         <Lock
           className="mt-0.5 size-4 shrink-0 text-muted-foreground"
           aria-hidden="true"

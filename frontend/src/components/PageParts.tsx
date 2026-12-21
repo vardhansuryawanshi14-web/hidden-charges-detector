@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { GlowCard } from "@/components/GlowCard";
 import { cn } from "@/lib/utils";
 
 /** Page width and padding used by every signed-in page (Stitch: max-w-5xl, 32/48px padding). */
@@ -52,17 +53,28 @@ export function PageHeader({
 export function Panel({
   children,
   className,
-  as: Tag = "section",
+  as = "section",
+  glow = true,
   ...rest
 }: {
   children: ReactNode;
   className?: string;
   as?: "section" | "article" | "div" | "aside";
+  /** false for panels that hold a dense table: there only the rows highlight. */
+  glow?: boolean;
 } & Record<string, unknown>) {
+  if (!glow) {
+    const Tag = as;
+    return (
+      <Tag className={cn("rounded-xl border bg-card", className)} {...rest}>
+        {children}
+      </Tag>
+    );
+  }
   return (
-    <Tag className={cn("rounded-xl border bg-card", className)} {...rest}>
+    <GlowCard as={as} className={className} {...rest}>
       {children}
-    </Tag>
+    </GlowCard>
   );
 }
 

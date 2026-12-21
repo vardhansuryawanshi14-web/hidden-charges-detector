@@ -109,7 +109,7 @@ export default function ReviewCorrect() {
         </Panel>
       </section>
 
-      <Panel as="article" className="overflow-hidden">
+      <Panel glow={false} as="article" className="overflow-hidden">
         <div className="flex flex-col gap-1 border-b p-6">
           <h2 className="text-headline-md font-semibold">Correction history</h2>
           <p className="text-label-sm text-faint">From the admin audit log</p>

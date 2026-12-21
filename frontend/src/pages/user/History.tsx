@@ -469,7 +469,7 @@ function PhoneList({
       </div>
     );
   if (items.length === 0)
-    return <div className="rounded-xl border bg-card">{empty}</div>;
+    return <div className="glow-card rounded-xl border bg-card">{empty}</div>;
   return (
     <AnimatedList
       ariaLabel="Your analyses"

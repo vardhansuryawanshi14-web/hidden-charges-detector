@@ -27,7 +27,7 @@ export default function AskDocument() {
       </Link>
       <section
         aria-labelledby="chat-title"
-        className="flex h-[75svh] flex-col rounded-xl border bg-card"
+        className="glow-card flex h-[75svh] flex-col rounded-xl border bg-card"
       >
         <header className="border-b px-6 py-4">
           <h1 id="chat-title" className="text-headline-md font-semibold">

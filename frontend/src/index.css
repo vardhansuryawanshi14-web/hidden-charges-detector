@@ -113,6 +113,7 @@
     --foreground: #09090B;
     --card: #FAFAFA;
     --card-foreground: #09090B;
+    --glow-fill: 6%;
     --popover: #FFFFFF;
     --popover-foreground: #09090B;
     --surface-high: #F4F4F5;
@@ -166,6 +167,7 @@
     --foreground: #F4F4F5;
     --card: #121215;
     --card-foreground: #F4F4F5;
+    --glow-fill: 9%;
     --popover: #121215;
     --popover-foreground: #F4F4F5;
     --surface-high: #18181B;
@@ -242,3 +244,57 @@
   }
 }
 
+
+/* Card hover glow (React Bits Border Glow / Magic Bento edge light), used by <GlowCard>, <Card> and <Panel>.
+   ::before = green light on the 1px border, brightest where the pointer is (GlowCard.tsx sets --glow-x/y).
+   ::after  = soft green spotlight inside the card. Both fade in on hover; only on devices that can hover. */
+@layer components {
+  .glow-card {
+    position: relative;
+  }
+  .glow-card::before,
+  .glow-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+  .glow-card::before {
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      var(--primary),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+  .glow-card::after {
+    background: radial-gradient(
+      380px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      color-mix(in oklab, var(--primary) var(--glow-fill), transparent),
+      transparent 70%
+    );
+  }
+  @media (hover: hover) {
+    .glow-card:hover::before,
+    .glow-card:hover::after {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow-card::before,
+    .glow-card::after {
+      transition: none;
+    }
+  }
+}

@@ -44,7 +44,7 @@ export default function ForgotPassword() {
   return (
     <AuthShell>
       <title>{`${STEPS[step]} | Reset password | FeeLens AI`}</title>
-      <Card className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
+      <Card glow={false} className="gap-6 border-0 bg-transparent p-6 shadow-none ring-0 sm:p-8">
         <main className="flex flex-col">
           <Stepper step={step} />
           {step === 0 && (

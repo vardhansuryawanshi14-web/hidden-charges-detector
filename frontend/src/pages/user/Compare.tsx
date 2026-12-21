@@ -140,7 +140,7 @@ export default function Compare() {
       </Panel>
 
       {result ? (
-        <Panel className="overflow-hidden">
+        <Panel glow={false} className="overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 border-b px-6 py-4">
             <span className="text-label-md font-medium">
               Cheaper fee by fee:
