@@ -20,3 +20,6 @@ MEMORY.md
 # Local folders (Claude Code settings, paper drafts kept local for now)
 .claude/
 docs/
+
+# Google Stitch design exports (kept local)
+design/
