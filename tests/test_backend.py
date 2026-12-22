@@ -504,8 +504,10 @@ def test_admin_analyses_correction_stats() -> None:
         def listed(query: str = "") -> dict:
             return client.get(f"/api/admin/analyses?user_id={owner}{query}", headers=bearer(admin)).json()
 
-        open_fields = sum(f["value_raw"] != "NOT_PRESENT" and not f["verified"] for f in analysis["fields"])
-        assert listed()["total"] == 1 and listed()["items"][0]["unverified_fields"] == open_fields > 0
+        # every value of this document passes the quote check now, so mark one unverified for the filters
+        sql("update public.extracted_fields set verified = false where analysis_id = :id and field_key = 'annual_fee'",
+            id=analysis["id"])
+        assert listed()["total"] == 1 and listed()["items"][0]["unverified_fields"] == 1
         assert listed("&has_unverified=true")["total"] == 1 and listed("&has_unverified=false")["total"] == 0
         assert listed("&status=failed")["total"] == 0 and listed("&status=done")["total"] == 1
         assert listed("&date_from=2000-01-01&date_to=2000-01-02")["total"] == 0
@@ -681,6 +683,78 @@ def test_delete_account() -> None:
         assert entry.admin_id is None and entry.details["files"] == 3 and entry.details["analyses"] == 1, entry
         assert client.delete("/api/me", headers=bearer(user_id)).status_code == 403   # profile gone
         sql("delete from public.admin_audit_log where action = 'account.delete' and target_id = :id", id=user_id)
+
+
+def two_column_pdf() -> bytes:
+    """A 1-page PDF with two text columns whose lines sit at the same heights (like a bank MITC)."""
+    left = ("A transaction fee of 2.5% or Rs. 500 whichever is higher would be levied on the amount "
+            "withdrawn and would be billed to the cardmember in the next statement.")
+    right = ("Payment Return Charges: 2% of Payment amount subject to a minimum of Rs. 450 for every "
+             "cheque or auto debit that is returned unpaid by the bank.")
+    with pymupdf.open() as pdf:
+        page = pdf.new_page(width=595, height=842)
+        page.insert_textbox(pymupdf.Rect(40, 60, 285, 400), left, fontsize=10)
+        page.insert_textbox(pymupdf.Rect(310, 60, 555, 400), right, fontsize=10)
+        return pdf.tobytes()
+
+
+def test_two_column_quote_check() -> None:
+    from backend.routes_analyze import page_texts, quote_found, read_pdf
+    pages = page_texts(read_pdf(two_column_pdf()))
+    full = " ".join(pages.values())
+    left = "would be levied on the amount withdrawn and would be billed to the cardmember in the next statement"
+    right = "subject to a minimum of Rs. 450 for every cheque or auto debit that is returned unpaid"
+    assert not quote_matches(left, full) and not quote_matches(right, full), "columns were not interleaved"
+    assert quote_found(left, 1, full, pages.columns) and quote_found(right, 1, full, pages.columns)
+    assert not quote_found(left, 2, full, pages.columns), "only the cited page may be read by columns"
+    assert not quote_found(left, None, full, pages.columns)
+    assert not quote_found("levied on the amount for every cheque", 1, full, pages.columns)  # mixed columns
+    assert not quote_found(left.replace("withdrawn", "withdrawal"), 1, full, pages.columns)       # still exact
+
+
+def test_excluded_card() -> None:
+    from backend.routes_analyze import excluded_for
+    from src.costs import calculate
+    from src.red_flags import NOT_APPLICABLE, red_flags, summary
+    quote = "A transaction fee of 2.5% (Excluding Infinia, Infinia Metal Edition) or ₹500 whichever is higher"
+    for card in ("Infinia (Metal Edition)", "Infinia Metal Edition", "INFINIA", "HDFC Bank Infinia Credit Card"):
+        assert excluded_for(quote, card), card
+    for card in ("Regalia", "Diners Black Metal Edition", "Infinia Plus", "", None):
+        assert not excluded_for(quote, card), card
+    assert not excluded_for("2.5% (minimum Rs. 500)", "Infinia") and not excluded_for(None, "Infinia")
+    assert excluded_for("Rs. 500 (except for Millennia and Regalia)", "Regalia")
+    fields = {"cash_advance_fee": NOT_APPLICABLE, "annual_fee": "Rs. 500"}
+    assert all(f["field"] != "cash_advance_fee" for f in red_flags(fields, "card"))
+    assert "Not applicable to this card: Cash advance fee." in summary(fields, {}, [], "card")
+    line = calculate(fields, cash_withdrawal=10000)["lines"][0]
+    assert line["cost"] is None and line["reason"] == "cash advance fee does not apply to this card", line
+
+    # End to end with the real HDFC MITC (Method 2 answer already in cache/: no LLM call)
+    file_name, variant = "cc_hdfc_kfs_mitc.pdf", "Infinia (Metal Edition)"
+    data = (config.RAW_REAL_DIR / file_name).read_bytes()
+    cache_files = len(list(config.CACHE_DIR.glob("*.json")))
+    with temp_user() as owner:
+        response = upload(owner, data, file_name, variant)
+        assert response.status_code == 200, response.text
+        assert len(list(config.CACHE_DIR.glob("*.json"))) == cache_files, "expected a cache hit, made an LLM call"
+        body = response.json()
+        fields = {f["field_key"]: f for f in body["fields"]}
+        cash = fields["cash_advance_fee"]
+        assert cash["not_applicable"] and cash["value"] == NOT_APPLICABLE and "Excluding Infinia" in cash["quote"]
+        assert cash["value_raw"] != NOT_APPLICABLE, "the AI value stays stored as it was"
+        assert sum(f["not_applicable"] for f in body["fields"]) == 1
+        assert sum(f["verified"] for f in body["fields"]) == 4, [f["field_key"] for f in body["fields"] if f["verified"]]
+        assert all(f["field"] != "cash_advance_fee" for f in body["red_flags"])
+        assert "Not applicable to this card: Cash advance fee." in body["summary_text"]
+        headers = bearer(owner)
+        calc = client.post(f"/api/analyses/{body['id']}/calculate", headers=headers,
+                           json={"cash_withdrawal": 10000}).json()
+        assert calc["lines"][0]["reason"] == "cash advance fee does not apply to this card", calc
+        report = client.get(f"/api/analyses/{body['id']}/report", headers=headers)
+        assert report.status_code == 200
+        report_text = " ".join(" ".join(page.get_text().split()) for page in pymupdf.open(stream=report.content,
+                                                                                         filetype="pdf"))
+        assert "NOT FOR THIS CARD" in report_text and NOT_APPLICABLE in report_text, "report"
 
 
 def test_list_variants() -> None:

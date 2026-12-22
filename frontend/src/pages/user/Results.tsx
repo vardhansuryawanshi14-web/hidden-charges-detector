@@ -433,7 +433,7 @@ function FeeList({
                       missing && "text-faint",
                     )}
                   >
-                    {missing ? "Not stated" : rupees(f.value)}
+                    {missing ? "Not stated" : f.not_applicable ? f.value : rupees(f.value)}
                   </span>
                   {!missing && f.page && (
                     <Badge variant="outline" className="font-mono">
@@ -441,7 +441,9 @@ function FeeList({
                     </Badge>
                   )}
                   {!missing &&
-                    (f.verified ? (
+                    (f.not_applicable ? (
+                      <Badge variant="outline">Not applicable</Badge>
+                    ) : f.verified ? (
                       <Badge variant="verified">
                         <ShieldCheck aria-hidden="true" /> Verified
                       </Badge>
@@ -496,7 +498,7 @@ function Evidence({
       <div className="flex flex-col gap-1">
         <h2 className="text-headline-md font-semibold">{field.label}</h2>
         <p className={cn("font-mono text-mono-lg", missing && "text-faint")}>
-          {missing ? "Not stated in this document" : rupees(field.value)}
+          {missing ? "Not stated in this document" : field.not_applicable ? field.value : rupees(field.value)}
         </p>
       </div>
       {!missing && (
@@ -505,6 +507,9 @@ function Evidence({
             <Badge variant="outline" className="font-mono">
               Page {field.page}
             </Badge>
+          )}
+          {field.not_applicable && (
+            <Badge variant="outline">The quote excludes this card</Badge>
           )}
           {field.verified ? (
             <Badge variant="verified">

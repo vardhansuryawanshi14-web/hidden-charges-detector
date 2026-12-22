@@ -112,13 +112,18 @@ def _document_box(analysis: dict, full_width: float) -> Table:
     return box
 
 
+def _value(field: dict) -> str:
+    """The value the website shows (an admin's correction, "Not applicable to this card", or the AI value)."""
+    return field.get("value") or field.get("corrected_value") or field["value_raw"]
+
+
 def _summary_bullets(analysis: dict) -> list[str]:
     """Three short lines from the same fields the summary text uses: found/confirmed, key charges, not stated."""
     fields = analysis["fields"]
-    found = [f for f in fields if (f.get("corrected_value") or f["value_raw"]) != "NOT_PRESENT"]
+    found = [f for f in fields if _value(f) != "NOT_PRESENT"]
     confirmed = sum(1 for f in found if f["verified"])
-    key = [f"{f['label']}: {f.get('corrected_value') or f['value_raw']}" for f in found
-           if f["field_key"] in KEY_CHARGES]
+    key = [f"{f['label']}: {_value(f)}" for f in found
+           if f["field_key"] in KEY_CHARGES and not f.get("not_applicable")]
     missing = [f["label"] for f in fields if f not in found]
     return [f"Found {len(found)} of 12 common charges; {confirmed} confirmed by an exact quote from the document.",
             ("Key charges: " + "; ".join(_short(k, 70) for k in key) + ".") if key
@@ -133,13 +138,15 @@ def _charges_table(analysis: dict, full_width: float) -> Table:
     rows = [[Paragraph(h, head) for h in ("Charge", "Value", "Page", "Quote from the document", "Check")]]
     badges = []
     for i, field in enumerate(analysis["fields"], start=1):
-        value = field.get("corrected_value") or field["value_raw"]
+        value = _value(field)
         if value == "NOT_PRESENT":
             rows.append([Paragraph(_clean(field["label"]), muted), Paragraph("Not stated", muted),
                          Paragraph("-", muted), Paragraph("", muted), Paragraph("-", muted)])
             continue
         if field.get("corrected_by_admin"):
             check, fill = "CORRECTED", LINE
+        elif field.get("not_applicable"):
+            check, fill = "NOT FOR THIS CARD", LINE
         elif field["verified"]:
             check, fill = "VERIFIED", LIME
         else:

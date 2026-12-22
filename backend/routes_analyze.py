@@ -3,10 +3,23 @@
 Design (CLAUDE.md section 5): extraction = Method 2 (plain prompting, src/llm_prompting.py) and a quote check:
 a value is "verified" only when its quote is found in the document text. Chunks/embeddings for the chat
 are NOT made here; the chat will create them the first time it is used.
+
+Website-only additions (2026-12-22; the research pipeline and its results are unchanged):
+- Second quote check for two-column pages. The page text (`sort=True`) reads left to right across both columns,
+  so a sentence in one column is cut by lines of the other. If the quote is not in that text, it is looked for in
+  the cited page read block by block (PyMuPDF blocks), once in the PDF's own block order and once left column then
+  right column. Same exact matcher (quote_matches); only the cited page; nothing fuzzier.
+- Excluded cards: a quote such as "2.5% (Excluding Infinia, Infinia Metal Edition)" does not apply when the
+  selected card is one of the excluded ones. The value is then shown as NOT_APPLICABLE, with its quote, and
+  is left out of red flags, the summary's key charges and the calculator. Decided when the analysis is loaded
+  (no database change); an admin's correction still wins.
 """
 import json
 import logging
+import re
 import uuid
+
+import pymupdf
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import text
@@ -20,7 +33,7 @@ from src.extract_text import extract_pdf
 from src.fields import FIELD_BY_KEY, FIELD_KEYS, NOT_PRESENT
 from src.llm_prompting import extract, list_variants
 from src.normalize import numbers, quote_matches
-from src.red_flags import DOC_NAMES, doc_kind, red_flags, summary
+from src.red_flags import DOC_NAMES, NOT_APPLICABLE, doc_kind, red_flags, summary
 from src.verify_ground_truth import norm
 
 log = logging.getLogger("backend.analyze")
@@ -47,28 +60,86 @@ def read_pdf(data: bytes, max_pages: int | None = None) -> dict:
     if len(doc["low_text_pages"]) == doc["page_count"]:
         raise HTTPException(422, "No readable text was found. This may be a scanned PDF (a picture of the pages); "
                                  "please upload a PDF whose text can be selected.")
+    doc["columns"] = column_readings(data)
     return doc
 
 
-def page_texts(doc: dict) -> dict[int, str]:
+def column_readings(data: bytes) -> dict[int, tuple[str, str]]:
+    """Page -> two block-by-block readings of the page: (the PDF's own block order, left column then right column).
+    In both, each text block stays in one piece, so a sentence inside one column is not cut by the other column."""
+    readings = {}
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for number, page in enumerate(pdf, start=1):
+            blocks = [b for b in page.get_text("blocks") if b[6] == 0]   # b = (x0, y0, x1, y1, text, no, type)
+            middle = page.rect.width / 2
+            by_column = sorted(blocks, key=lambda b: (b[0] >= middle, b[1], b[0]))
+            readings[number] = tuple(norm(" ".join(b[4] for b in order)) for order in (blocks, by_column))
+    return readings
+
+
+class Pages(dict):
+    """Page number -> page text (exactly what the LLM sees), plus `columns` for the second quote check."""
+    columns: dict[int, tuple[str, str]] = {}
+
+
+def page_texts(doc: dict) -> Pages:
     """Page number -> text, normalised exactly like the research pipeline (so cached answers are reused)."""
-    return {p["page"]: norm(p["text"]) for p in doc["pages"]}
+    pages = Pages({p["page"]: norm(p["text"]) for p in doc["pages"]})
+    pages.columns = doc.get("columns", {})
+    return pages
 
 
-def field_rows(preds: dict, full_text: str) -> list[dict]:
+def quote_found(quote: str, page: int | None, full_text: str, columns: dict[int, tuple[str, str]]) -> bool:
+    """The quote check: word for word in the document text, or else word for word in the cited page read
+    column by column (two-column layouts). Same matcher both times."""
+    if quote_matches(quote, full_text):
+        return True
+    return page in columns and any(quote_matches(quote, reading) for reading in columns[page])
+
+
+_EXCLUDING = re.compile(r"\(\s*(?:excluding|except(?:\s+for)?|not\s+applicable\s+(?:for|to|on))\s+([^)]*)\)", re.I)
+_NAME_WORDS = re.compile(r"\b(?:hdfc|bank|credit|cards?)\b")
+
+
+def _card_name(text: str) -> str:
+    """'Infinia (Metal Edition)' and 'Infinia Metal Edition' -> 'infinia metal edition'."""
+    words = re.sub(r"[^a-z0-9]+", " ", text.lower())
+    return " ".join(_NAME_WORDS.sub(" ", words).split())
+
+
+def excluded_for(quote: str | None, variant: str | None) -> bool:
+    """True when the quote says the charge does not apply to the selected card, e.g. "(Excluding Infinia,
+    Infinia Metal Edition)" for "Infinia (Metal Edition)". The whole card name must match one listed name."""
+    target = _card_name(variant or "")
+    if not quote or not target:
+        return False
+    return any(_card_name(name) == target
+               for listed in _EXCLUDING.findall(quote)
+               for name in re.split(r",|&|/|\band\b", listed, flags=re.I))
+
+
+def field_rows(preds: dict, full_text: str, columns: dict[int, tuple[str, str]] | None = None) -> list[dict]:
     """12 rows for extracted_fields, each with the quote check."""
     rows = []
     for key in FIELD_KEYS:
         value, page, quote = preds.get(key, (NOT_PRESENT, "", ""))
         present = value != NOT_PRESENT
+        page = int(page) if present and str(page).isdigit() else None
         rows.append({
             "field_key": key, "value_raw": value,
             "value_normalized": " ".join(f"{n:g}" for n in numbers(value)) if present else None,
-            "page": int(page) if present and str(page).isdigit() else None,
+            "page": page,
             "quote": quote if present and quote else None,
-            "verified": present and quote_matches(quote, full_text),
+            "verified": present and quote_found(quote, page, full_text, columns or {}),
         })
     return rows
+
+
+def shown_values(rows: list[dict], variant: str | None) -> dict[str, str]:
+    """Field -> value used for red flags, summary, report and calculator: NOT_APPLICABLE when the quote
+    excludes the selected card."""
+    return {r["field_key"]: NOT_APPLICABLE if r["value_raw"] != NOT_PRESENT and excluded_for(r["quote"], variant)
+            else r["value_raw"] for r in rows}
 
 
 def load_analysis(analysis_id: uuid.UUID) -> dict | None:
@@ -86,11 +157,17 @@ def load_analysis(analysis_id: uuid.UUID) -> dict | None:
     order = {key: i for i, key in enumerate(FIELD_KEYS)}
     result = dict(row._mapping)
     result["user_id"] = str(result["user_id"]) if result["user_id"] else None
-    # value = what the website shows: the admin's correction if there is one, else the AI's value (value_raw)
-    result["fields"] = sorted(({**f, "label": FIELD_BY_KEY[f["field_key"]].label,
-                                "value": f["corrected_value"] or f["value_raw"],
-                                "corrected_by_admin": f["corrected_value"] is not None} for f in fields),
-                              key=lambda f: order.get(f["field_key"], 99))
+    # value = what the website shows: the admin's correction if there is one, else NOT_APPLICABLE when the quote
+    # excludes the selected card, else the AI's value (value_raw)
+    variant = result.get("target_variant")
+
+    def shown(f) -> dict:
+        not_applicable = (f["corrected_value"] is None and f["value_raw"] != NOT_PRESENT
+                          and excluded_for(f["quote"], variant))
+        return {**f, "label": FIELD_BY_KEY[f["field_key"]].label,
+                "value": f["corrected_value"] or (NOT_APPLICABLE if not_applicable else f["value_raw"]),
+                "not_applicable": not_applicable, "corrected_by_admin": f["corrected_value"] is not None}
+    result["fields"] = sorted((shown(f) for f in fields), key=lambda f: order.get(f["field_key"], 99))
     return result
 
 
@@ -126,8 +203,8 @@ def run_analysis(document_id: uuid.UUID, owner_id: str | None, pages: dict[int, 
         preds, _latency = extract(pages, variant, provider)
         if not preds:
             raise ValueError("the model did not return valid JSON")
-        rows = field_rows(preds, " ".join(pages.values()))
-        values = {r["field_key"]: r["value_raw"] for r in rows}
+        rows = field_rows(preds, " ".join(pages.values()), getattr(pages, "columns", {}))
+        values = shown_values(rows, variant)
         flags = red_flags(values, kind)
         with engine.begin() as conn:
             conn.execute(text(

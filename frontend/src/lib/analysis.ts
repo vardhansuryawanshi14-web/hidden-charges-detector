@@ -11,6 +11,8 @@ export interface ExtractedField {
   page: number | null;
   quote: string | null;
   verified: boolean;
+  /** The quote excludes the selected card; `value` is then "Not applicable to this card". */
+  not_applicable: boolean;
   corrected_by_admin: boolean;
 }
 

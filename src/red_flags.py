@@ -33,6 +33,10 @@ GROUP_NAMES = {"card": "credit cards", "loan": "loans"}
 DOC_NAMES = {"card": "credit card", "loan": "loan"}
 
 
+# Website only: shown instead of a fee whose quote excludes the selected card, e.g. "2.5% (Excluding Infinia,
+# Infinia Metal Edition)" for Infinia Metal (backend/routes_analyze.py excluded_for). No flag, no cost.
+NOT_APPLICABLE = "Not applicable to this card"
+
 def rupee_amounts(value: str) -> list[float]:
     """Every rupee amount written in a value, in order."""
     return [float(n) for n in _RUPEES.findall(str(value).replace(",", ""))]
@@ -79,7 +83,7 @@ def yearly_rate(text: str) -> float | None:
 def fee_number(value: str, field_key: str) -> float | None:
     """One comparable number for a fee value, or None if it cannot be compared."""
     kind = FIELD_BY_KEY[field_key].type
-    if value in ("", NOT_PRESENT, "UNSURE") or kind in ("days", "text"):
+    if value in ("", NOT_PRESENT, "UNSURE", NOT_APPLICABLE) or kind in ("days", "text"):
         return None
     if _ZERO.search(value):
         return 0.0
@@ -127,11 +131,14 @@ def red_flags(fields: dict[str, str], kind: str) -> list[dict]:
 def summary(fields: dict[str, str], verified: dict[str, bool], flags: list[dict], kind: str) -> str:
     """Short plain-English summary of what was found."""
     found = [k for k in FIELD_KEYS if fields.get(k, NOT_PRESENT) != NOT_PRESENT]
+    excluded = [k for k in found if fields[k] == NOT_APPLICABLE]
     parts = [f"We found {len(found)} of 12 common charges in this document; "
              f"{sum(verified.get(k, False) for k in found)} of them are confirmed by an exact quote from the document."]
     for key in ("interest_rate", "annual_fee", "late_payment_fee"):
-        if key in found:
+        if key in found and key not in excluded:
             parts.append(f"{FIELD_BY_KEY[key].label}: {fields[key]}.")
+    if excluded:
+        parts.append("Not applicable to this card: " + ", ".join(FIELD_BY_KEY[k].label for k in excluded) + ".")
     if flags:
         parts.append(f"{len(flags)} charge(s) are higher than most {GROUP_NAMES[kind]} in our study: "
                      + ", ".join(FIELD_BY_KEY[f['field']].label for f in flags) + ".")
@@ -151,6 +158,7 @@ if __name__ == "__main__":  # quick self-check
     assert fee_number("10.5% p.a.", "interest_rate") == 10.5
     assert fee_number("Nil", "annual_fee") == 0 and fee_number("20 to 50 days", "interest_free_period") is None
     assert fee_number(NOT_PRESENT, "forex_markup") is None
+    assert fee_number(NOT_APPLICABLE, "cash_advance_fee") is None
     assert fee_number("1.67% per month i.e., 20% per annum", "interest_rate") == 20
     assert fee_number("3.83% 46%", "interest_rate") == 46
     assert fee_number("1.99% (Annualized @ 23.88 %)", "interest_rate") == 23.88

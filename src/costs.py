@@ -5,7 +5,16 @@ missing, or written in a way we cannot turn into one clear number, gives "not co
 "cannot calculate" instead of an estimate.
 """
 from src.fields import FIELD_BY_KEY, FIELD_KEYS, NOT_PRESENT
-from src.red_flags import fee_number, is_zero, percentages, rupee_amounts
+from src.red_flags import NOT_APPLICABLE, fee_number, is_zero, percentages, rupee_amounts
+
+def _why(label: str, value: str, problem: str = "unclear: ") -> str:
+    """Why a cost could not be worked out from this value."""
+    if value == NOT_PRESENT:
+        return f"{label} is not in the document"
+    if value == NOT_APPLICABLE:
+        return f"{label} does not apply to this card"
+    return f"{label} is {problem}{value}"
+
 
 GST_NOTE = ("Estimates use only the fees found in this document, exclude GST and other taxes, "
             "and use simple interest (no compounding). Check the original document.")
@@ -34,8 +43,8 @@ def _line(item: str, cost: float | None = None, formula: str = "", reason: str =
 
 
 def _flat_fee(value: str) -> float | None:
-    """A fixed rupee fee (highest slab); None if missing or it depends on a percentage."""
-    if value == NOT_PRESENT:
+    """A fixed rupee fee (highest slab); None if missing, not for this card, or it depends on a percentage."""
+    if value in (NOT_PRESENT, NOT_APPLICABLE):
         return None
     if is_zero(value):
         return 0.0
@@ -47,7 +56,7 @@ def _flat_fee(value: str) -> float | None:
 
 def _percent_or_minimum(value: str, base: float) -> tuple[float, str] | None:
     """Fee on `base` for values like '2.5%', 'Rs. 500', '2.5% or Rs. 500 whichever is higher'."""
-    if value == NOT_PRESENT:
+    if value in (NOT_PRESENT, NOT_APPLICABLE):
         return None
     if is_zero(value):
         return 0.0, "fee is nil"
@@ -71,7 +80,7 @@ def calculate(fields: dict[str, str], amount: float | None = None, months_late: 
         fee = _flat_fee(value)
         lines.append(_line("Late payment fee", None if fee is None else fee * months_late,
                            f"Rs. {fee:g} late fee × {months_late} month(s)" if fee is not None else "",
-                           f"late payment fee is {'not in the document' if value == NOT_PRESENT else 'not a fixed amount: ' + value}"))
+                           _why("late payment fee", value, "not a fixed amount: ")))
         for key, item in (("interest_rate", "Interest on the unpaid amount"),
                           ("penal_charges", "Penal charges on the overdue amount")):
             value = fields.get(key, NOT_PRESENT)
@@ -79,8 +88,7 @@ def calculate(fields: dict[str, str], amount: float | None = None, months_late: 
             if amount is None:
                 lines.append(_line(item, reason="enter the amount"))
             elif rate is None:
-                lines.append(_line(item, reason=f"{FIELD_BY_KEY[key].label} is "
-                                   + ("not in the document" if value == NOT_PRESENT else f"unclear: {value}")))
+                lines.append(_line(item, reason=_why(FIELD_BY_KEY[key].label, value)))
             else:
                 lines.append(_line(item, amount * rate / 100 / 12 * months_late,
                                    f"{amount:g} × {rate:g}% per year ÷ 12 × {months_late} month(s)"))
@@ -88,12 +96,12 @@ def calculate(fields: dict[str, str], amount: float | None = None, months_late: 
         value = fields.get("cash_advance_fee", NOT_PRESENT)
         result = _percent_or_minimum(value, cash_withdrawal)
         lines.append(_line("Cash withdrawal fee", *(result or (None, "")),
-                           reason=f"cash advance fee is {'not in the document' if value == NOT_PRESENT else 'unclear: ' + value}"))
+                           reason=_why("cash advance fee", value)))
     if early_closure:
         value = fields.get("foreclosure_charge", NOT_PRESENT)
         result = _percent_or_minimum(value, amount) if amount is not None else None
         reason = ("enter the amount" if amount is None else
-                  f"foreclosure charge is {'not in the document' if value == NOT_PRESENT else 'unclear: ' + value}")
+                  _why("foreclosure charge", value))
         lines.append(_line("Early closure (foreclosure) charge", *(result or (None, "")), reason=reason))
     total = round(sum(line["cost"] for line in lines if line["cost"] is not None), 2)
     return {"lines": lines, "total_known": total, "note": GST_NOTE}
@@ -108,6 +116,8 @@ if __name__ == "__main__":  # quick self-check
     assert by_item["Late payment fee"]["cost"] == 2600
     assert by_item["Interest on the unpaid amount"]["cost"] == 750       # 10000 × 45% / 12 × 2
     assert by_item["Cash withdrawal fee"]["cost"] == 500                 # 2.5% of 10000 = 250 < 500
+    excluded = calculate({**fields, "cash_advance_fee": NOT_APPLICABLE}, cash_withdrawal=10000)["lines"][0]
+    assert excluded["cost"] is None and excluded["reason"] == "cash advance fee does not apply to this card"
     assert by_item["Penal charges on the overdue amount"]["status"] == "cannot calculate"
     assert by_item["Early closure (foreclosure) charge"]["status"] == "cannot calculate"
     assert out["total_known"] == 3850
