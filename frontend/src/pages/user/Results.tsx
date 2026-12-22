@@ -1,6 +1,6 @@
 // Rebuilt from the Stitch "feelens_ai_analysis_results" screen, wired to GET /api/analyses/{id}.
-// React Bits: Animated List (the 12 fees), Dock (quick actions, incl. Ask the document,
-// desktop). shadcn: Context Menu (right-click a fee), Sheet (chat), Dialog + Combobox (re-run for another variant),
+// React Bits: Animated List (the 12 fees), Dock (quick actions; questions go to the FeeLens Assistant widget,
+// desktop). shadcn: Context Menu (right-click a fee), Dialog + Combobox (re-run for another variant),
 // Alert Dialog (delete), Dropdown Menu (quick actions on phones), Badge, Skeleton, Spinner.
 import {
   Copy,
@@ -8,7 +8,6 @@ import {
   Ellipsis,
   FileText,
   Flag,
-  MessageSquare,
   Quote,
   RefreshCw,
   Scale,
@@ -19,7 +18,6 @@ import {
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { ChatPanel } from "@/components/ChatPanel";
 import { Combobox } from "@/components/Combobox";
 import { EmptyState, Panel } from "@/components/PageParts";
 import AnimatedList from "@/components/reactbits/AnimatedList";
@@ -59,13 +57,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -91,7 +82,6 @@ type Load =
 type Actions = {
   report: () => void;
   compare: () => void;
-  ask: () => void;
   rerun: () => void;
   remove: () => void;
 };
@@ -106,7 +96,6 @@ export default function Results() {
   const navigate = useNavigate();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [selected, setSelected] = useState(0);
-  const [chatOpen, setChatOpen] = useState(false);
   // History's "Re-run" opens this page with the variant picker already open.
   const [rerunOpen, setRerunOpen] = useState(
     Boolean((useLocation().state as { rerun?: boolean } | null)?.rerun),
@@ -202,7 +191,6 @@ export default function Results() {
   const actions: Actions = {
     report,
     compare: () => navigate(`/compare?first=${analysis.id}`),
-    ask: () => setChatOpen(true),
     rerun: () => setRerunOpen(true),
     remove: () => setDeleteOpen(true),
   };
@@ -300,18 +288,6 @@ export default function Results() {
       </div>
 
       <QuickDock actions={actions} busy={busy} hasVariants={hasVariants} />
-
-      <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
-          <SheetHeader className="border-b">
-            <SheetTitle>Ask the Document</SheetTitle>
-            <SheetDescription>
-              Answers quote {analysis.file_name} and cite its pages.
-            </SheetDescription>
-          </SheetHeader>
-          {chatOpen && <ChatPanel analysisId={analysis.id} />}
-        </SheetContent>
-      </Sheet>
 
       <RerunDialog
         open={rerunOpen}
@@ -619,11 +595,6 @@ function QuickDock({
               onClick: actions.report,
             },
             { icon: icon(Scale), label: "Compare", onClick: actions.compare },
-            {
-              icon: icon(MessageSquare),
-              label: "Ask the document",
-              onClick: actions.ask,
-            },
             ...(hasVariants
               ? [
                   {
@@ -669,9 +640,6 @@ function MobileActions({
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={actions.compare}>
           <Scale aria-hidden="true" /> Compare
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={actions.ask}>
-          <MessageSquare aria-hidden="true" /> Ask the document
         </DropdownMenuItem>
         {hasVariants && (
           <DropdownMenuItem onSelect={actions.rerun}>

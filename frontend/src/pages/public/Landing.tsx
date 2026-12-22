@@ -363,8 +363,8 @@ function WhatYouGet() {
         </Tile>
         <Tile
           index={3}
-          title="Ask the document"
-          text="Chat with your PDF. Every answer cites its page."
+          title="FeeLens Assistant"
+          text="Ask about your PDF or any fee term. Document answers cite their page."
         >
           <p className="self-end rounded-lg rounded-br-sm bg-surface-high px-3 py-2 text-label-sm">
             Late fee if I owe ₹30,000?

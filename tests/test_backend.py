@@ -381,6 +381,44 @@ def test_chat() -> None:
         assert sql("select count(*) from public.chat_messages where analysis_id = :id", id=analysis["id"])[0] == 0
 
 
+def test_general_chat() -> None:
+    """POST /api/chat/general: login needed, prompt keeps the rules and the history, busy -> 503, and it shares the
+    hourly limit with the document chat. The LLM is replaced by a stub, so no API calls and no cache files."""
+    url = "/api/chat/general"
+    assert client.post(url, json={"question": "What is APR?"}).status_code == 401
+    with temp_user() as user:
+        assert client.post(url, headers=bearer(user), json={"question": "   "}).status_code == 422
+        prompts = []
+
+        def stub(prompt, **_kwargs):
+            prompts.append(prompt)
+            return "  APR is the yearly cost of the loan.  "
+        history = [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}]
+        with patch.object(routes_chat, "generate", stub):
+            ok = client.post(url, headers=bearer(user), json={"question": "What is APR?", "history": history})
+        assert ok.status_code == 200, ok.text
+        assert ok.json() == {"answer": "APR is the yearly cost of the loan.", "citations": []}
+        assert "What is APR?" in prompts[0] and '"Hello"' in prompts[0]
+        assert "Never state the fee, rate or amount of any real bank" in prompts[0]
+        assert "No financial advice" in prompts[0]
+
+        def no_quota(*_args, **_kwargs):
+            raise gemini_errors.ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED", "message": "quota"}})
+        with patch.object(routes_chat, "generate", no_quota):
+            busy = client.post(url, headers=bearer(user), json={"question": "What is a penal charge?"})
+        assert busy.status_code == 503 and busy.json()["detail"] == routes_chat.BUSY, busy.text
+        with patch.object(routes_chat, "generate", lambda *_a, **_k: "   "):
+            assert client.post(url, headers=bearer(user), json={"question": "Hi"}).status_code == 502
+
+        # one shared limit: earlier questions (document or general) count, then the next one is refused
+        routes_chat._asked[user] = [time.time()] * (config.CHAT_QUESTIONS_PER_HOUR - 1)
+        with patch.object(routes_chat, "generate", stub):
+            assert client.post(url, headers=bearer(user), json={"question": "What is APR?"}).status_code == 200
+            limited = client.post(url, headers=bearer(user), json={"question": "What is APR?"})
+        assert limited.status_code == 429 and "limit" in limited.json()["detail"], limited.text
+        routes_chat._asked.pop(user, None)
+
+
 # ---------- admin, demo library, research results ----------
 
 def make_admin(user_id: str) -> None:

@@ -46,6 +46,8 @@ interface Props {
   admin?: boolean;
   /** Paths that start with the slim icon rail (Results, Ask the document) to give the page more room. */
   railPaths?: RegExp;
+  /** Room at the bottom of every page, so the chat button never covers its last buttons. */
+  spaceForWidget?: boolean;
 }
 
 /** The open / collapsed choice the shadcn sidebar saved last time (cookie "sidebar_state"). */
@@ -54,7 +56,7 @@ function rememberedOpen(): boolean {
   return saved !== "false";
 }
 
-export function AppShell({ items, admin = false, railPaths }: Props) {
+export function AppShell({ items, admin = false, railPaths, spaceForWidget = false }: Props) {
   const { pathname } = useLocation();
   const rail = railPaths?.test(pathname) ?? false;
   const style = {
@@ -108,7 +110,7 @@ export function AppShell({ items, admin = false, railPaths }: Props) {
           Skip to content
         </a>
         {/* SidebarInset is already the page's <main> landmark; this is only the skip-link target. */}
-        <div id="main" tabIndex={-1} className="flex-1 outline-none">
+        <div id="main" tabIndex={-1} className={cn("flex-1 outline-none", spaceForWidget && "pb-24")}>
           <Outlet />
         </div>
       </SidebarInset>
@@ -274,7 +276,6 @@ function SidebarBottom({ admin }: { admin: boolean }) {
 
 // Titles for pages that are not sidebar items.
 const EXTRA_TITLES: [RegExp, string][] = [
-  [/^\/analyses\/[^/]+\/ask$/, "Ask the document"],
   [/^\/analyses\/[^/]+$/, "Results"],
   [/^\/calculator/, "Cost calculator"],
 ];

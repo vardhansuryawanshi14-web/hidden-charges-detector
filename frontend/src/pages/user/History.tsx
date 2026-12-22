@@ -16,6 +16,7 @@ import {
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
+import { openAssistant } from "@/components/AssistantWidget";
 import { columnHelper, DataTable, type Columns } from "@/components/DataTable";
 import { EmptyState, PageBody, PageHeader } from "@/components/PageParts";
 import AnimatedList from "@/components/reactbits/AnimatedList";
@@ -195,7 +196,7 @@ export default function History() {
   // Stable for the table's columns (TanStack needs stable column definitions).
   const [actions] = useState<RowActions>(() => ({
     open: (item) => navigate(`/analyses/${item.id}`),
-    ask: (item) => navigate(`/analyses/${item.id}/ask`),
+    ask: (item) => openAssistant(item.id),
     rerun: (item) =>
       navigate(`/analyses/${item.id}`, { state: { rerun: true } }),
     report: (item) =>
@@ -393,7 +394,7 @@ function RowMenu({
           onSelect={() => actions.ask(item)}
           disabled={item.status !== "done"}
         >
-          <MessageSquare aria-hidden="true" /> Ask the document
+          <MessageSquare aria-hidden="true" /> Ask FeeLens Assistant
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => actions.report(item)}

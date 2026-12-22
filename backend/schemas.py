@@ -30,8 +30,22 @@ class SettingsRequest(BaseModel):
     maintenance_mode: bool | None = None
 
 
+Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
 class ChatRequest(BaseModel):
-    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    question: Question
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(max_length=4000)]
+
+
+class GeneralChatRequest(BaseModel):
+    """A general question for the FeeLens Assistant. history = the conversation so far (kept by the browser)."""
+    question: Question
+    history: list[ChatTurn] = Field(default_factory=list, max_length=40)
 
 
 class RerunRequest(BaseModel):

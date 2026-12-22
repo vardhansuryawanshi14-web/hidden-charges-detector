@@ -1,10 +1,12 @@
 import { History, LayoutDashboard, Scale, Upload, UserRound } from 'lucide-react'
 import { Navigate, useLocation } from 'react-router'
 import { AppShell } from '@/components/AppSidebar'
+import { AssistantWidget } from '@/components/AssistantWidget'
 import { useAuth } from '@/context/AuthContext'
 import { ADMIN_ITEMS } from '@/layouts/AdminLayout'
 
-// Stitch user navigation. Results, Ask the document and the cost calculator open from an analysis.
+// Stitch user navigation. Results and the cost calculator open from an analysis; the FeeLens Assistant chat
+// widget (bottom right) is on every user page and stays open between pages.
 const ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/upload', label: 'Upload', icon: Upload },
@@ -25,5 +27,10 @@ export function UserLayout() {
     if (USER_ONLY.has(pathname.replace(/\/$/, ''))) return <Navigate to="/admin" replace />
     return <AppShell items={ADMIN_ITEMS} admin railPaths={RAIL} />
   }
-  return <AppShell items={ITEMS} railPaths={RAIL} />
+  return (
+    <>
+      <AppShell items={ITEMS} railPaths={RAIL} spaceForWidget />
+      <AssistantWidget />
+    </>
+  )
 }
