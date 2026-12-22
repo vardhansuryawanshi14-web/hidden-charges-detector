@@ -5,10 +5,12 @@ import { Navigate } from 'react-router'
 import { toast } from 'sonner'
 import { FullPageLoader } from '@/components/RouteGuards'
 import { useAuth } from '@/context/AuthContext'
-import { callbackParams, RETURN_KEY } from '@/lib/supabase'
+import { landingPage, takeReturnPage } from '@/lib/landing'
+import { callbackParams } from '@/lib/supabase'
 
 const urlError = callbackParams.get('error_description')
 const kind = callbackParams.get('type')
+const remembered = takeReturnPage() // read once, when the page loads (React dev mode renders twice)
 const once = { id: 'auth-callback' } // React dev mode runs effects twice; one toast is enough.
 
 export default function AuthCallback() {
@@ -23,12 +25,5 @@ export default function AuthCallback() {
 
   if (urlError || auth.status === 'signed-out') return <Navigate to="/login" replace />
   if (auth.status === 'loading') return <FullPageLoader />
-  let to = '/dashboard'
-  try {
-    to = sessionStorage.getItem(RETURN_KEY) || to
-    sessionStorage.removeItem(RETURN_KEY)
-  } catch {
-    // Private mode without storage: the dashboard is fine.
-  }
-  return <Navigate to={to} replace />
+  return <Navigate to={landingPage(auth.profile.role, remembered)} replace />
 }

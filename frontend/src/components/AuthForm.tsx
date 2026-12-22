@@ -3,14 +3,14 @@ import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { toast } from "sonner";
-import { returnPath } from "@/components/RouteGuards";
 import { CtaButton } from "@/components/CtaButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authMessage } from "@/context/AuthContext";
+import { keepReturnPage, rememberedPage } from "@/lib/landing";
 import { MIN_PASSWORD, STRENGTH_LABELS, strength } from "@/lib/password";
-import { RETURN_KEY, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
@@ -43,11 +43,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   const google = async () => {
     setBusy("google");
-    try {
-      sessionStorage.setItem(RETURN_KEY, returnPath(state));
-    } catch {
-      // No storage: the callback page falls back to the dashboard.
-    }
+    keepReturnPage(rememberedPage(state));
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl() },
@@ -264,6 +260,7 @@ interface PasswordFieldProps {
 
 function PasswordField({ signUp, error, value, onChange }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const { state } = useLocation(); // keeps the remembered page through a password reset
   const Icon = visible ? EyeOff : Eye;
   return (
     <div className="flex flex-col gap-1">
@@ -294,6 +291,7 @@ function PasswordField({ signUp, error, value, onChange }: PasswordFieldProps) {
       {!signUp && (
         <Link
           to="/forgot-password"
+          state={{ from: rememberedPage(state) }}
           className="inline-flex min-h-8 items-center self-end rounded-sm text-label-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           Forgot password?

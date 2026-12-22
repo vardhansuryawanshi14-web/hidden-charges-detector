@@ -1,6 +1,6 @@
 // The signed-in person's avatar and name, with a menu: name + email, Profile, Sign out.
 import { LogOut, UserRound } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { initials, signOut, type Profile } from "@/context/AuthContext";
+import { initials, useSignOut, type Profile } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 export function UserAvatar({
@@ -53,7 +53,7 @@ export function UserMenu({
   side = "bottom",
   className,
 }: Props) {
-  const navigate = useNavigate();
+  const signOut = useSignOut();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -94,10 +94,7 @@ export function UserMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={async () => {
-            await signOut();
-            navigate("/", { replace: true });
-          }}
+          onSelect={() => void signOut()}
         >
           <LogOut aria-hidden="true" /> Sign out
         </DropdownMenuItem>

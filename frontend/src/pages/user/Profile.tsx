@@ -45,11 +45,10 @@ import { UserAvatar } from "@/components/UserMenu";
 import {
   authMessage,
   reloadProfile,
-  signOut,
+  useSignOut,
   useAuth,
   type Profile as ProfileData,
 } from "@/context/AuthContext";
-import { useNavigate } from "react-router";
 import { api } from "@/lib/api";
 import { listAnalyses, shortDate, type HistoryItem } from "@/lib/history";
 import { MIN_PASSWORD, strength } from "@/lib/password";
@@ -601,7 +600,7 @@ function DataCard() {
 // ---------- Danger zone ----------
 
 function DangerCard() {
-  const navigate = useNavigate();
+  const signOut = useSignOut();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -614,7 +613,6 @@ function DangerCard() {
       setOpen(false);
       // The login no longer exists, so signing out may report an error; the local session is cleared anyway.
       await signOut().catch(() => undefined);
-      navigate("/", { replace: true });
       toast.success("Your account was deleted", {
         description: "Your files, analyses and chats were removed.",
       });

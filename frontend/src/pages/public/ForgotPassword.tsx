@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { authMessage, useAuth } from "@/context/AuthContext";
+import { landingPage, rememberedPage } from "@/lib/landing";
 import { MIN_PASSWORD } from "@/lib/password";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -32,8 +33,9 @@ export default function ForgotPassword() {
   const navigate = useNavigate();
   const step = Math.max(0, PATHS.indexOf(pathname));
   const email = (state as { email?: string } | null)?.email ?? "";
+  const from = rememberedPage(state); // carried through the steps, used after the new password is saved
   const go = (next: number, nextEmail = email) =>
-    navigate(PATHS[next]!, { state: { email: nextEmail } });
+    navigate(PATHS[next]!, { state: { email: nextEmail, from } });
   const auth = useAuth();
 
   // A reload loses the email (step 2) and the new-password step needs the session the code created.
@@ -51,9 +53,19 @@ export default function ForgotPassword() {
             <EmailStep defaultEmail={email} onDone={(value) => go(1, value)} />
           )}
           {step === 1 && <CodeStep email={email} onDone={() => go(2)} />}
-          {step === 2 && <PasswordStep ready={auth.status === "signed-in"} />}
+          {step === 2 && (
+            <PasswordStep
+              // null until the role is loaded, so the right page opens afterwards
+              next={
+                auth.status === "signed-in"
+                  ? landingPage(auth.profile.role, from)
+                  : null
+              }
+            />
+          )}
           <Link
             to="/login"
+            state={{ from }}
             className="inline-flex min-h-10 items-center gap-1.5 self-center rounded-sm text-label-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="size-4" aria-hidden="true" /> Back to Login
@@ -305,7 +317,8 @@ function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   );
 }
 
-function PasswordStep({ ready }: { ready: boolean }) {
+function PasswordStep({ next }: { next: string | null }) {
+  const ready = next !== null;
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -328,7 +341,7 @@ function PasswordStep({ ready }: { ready: boolean }) {
       return toast.error(authMessage(updateError));
     }
     toast.success("Password updated. You are signed in.");
-    navigate("/dashboard", { replace: true });
+    navigate(next ?? "/", { replace: true });
   };
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">

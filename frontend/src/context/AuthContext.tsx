@@ -2,19 +2,22 @@
 // RLS lets each user read only their own profile row, so no backend call is needed here.
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { keepReturnPage, type Role } from '@/lib/landing'
 import { supabase } from '@/lib/supabase'
 
 export interface Profile {
   name: string
   email: string
-  role: 'user' | 'admin'
+  role: Role
   avatarUrl: string | null
 }
 
 export type AuthState =
   | { status: 'loading' }
-  | { status: 'signed-out'; blocked?: boolean } // blocked: signed out because the account is blocked
+  // blocked: signed out because the account is blocked. afterSession: someone was signed in since the page loaded.
+  | { status: 'signed-out'; blocked?: boolean; afterSession?: boolean }
   | { status: 'signed-in'; session: Session; profile: Profile }
 
 /** One id for every "account is blocked" toast, so the profile check and the API never show it twice. */
@@ -28,10 +31,17 @@ export const useAuth = () => useContext(AuthContext)
 const reloaders = new Set<() => void>()
 export const reloadProfile = () => reloaders.forEach((reload) => reload())
 
-export async function signOut() {
-  const { error } = await supabase.auth.signOut()
-  if (error) toast.error('Could not sign out', { description: authMessage(error) })
-  else toast.success('Signed out')
+/** Sign out: first leave for the landing page, so no route guard sees a protected page without a session. The
+ *  signed-in pages (and the user data they hold in memory) are gone by then; Supabase clears the saved login. */
+export function useSignOut() {
+  const navigate = useNavigate()
+  return async () => {
+    keepReturnPage(null)
+    await navigate('/', { replace: true })
+    const { error } = await supabase.auth.signOut()
+    if (error) toast.error('Could not sign out', { description: authMessage(error) })
+    else toast.success('Signed out')
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -41,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState(0)
   // True from the moment a blocked profile is found until the next sign-in, so /auth/callback knows why.
   const blocked = useRef(false)
+  const hadSession = useRef(false)
 
   useEffect(() => {
     const reload = () => setVersion((v) => v + 1)
@@ -60,18 +71,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id
   useEffect(() => {
     if (session === undefined) return
-    if (!session) return setState({ status: 'signed-out', blocked: blocked.current })
+    if (!session) return setState({ status: 'signed-out', blocked: blocked.current, afterSession: hadSession.current })
     blocked.current = false
+    hadSession.current = true
     // A new person: "loading" until their profile is read, so guards never see a stale "signed-out".
     // A reload for the same person keeps the page as it is while the new row loads.
     setState((prev) => (prev.status === 'signed-in' && prev.session.user.id === session.user.id ? prev : { status: 'loading' }))
     let active = true
     ;(async () => {
-      const { data: row, error } = await supabase
-        .from('profiles')
-        .select('full_name, avatar_url, role, is_blocked')
-        .eq('id', session.user.id)
-        .maybeSingle()
+      const load = () =>
+        supabase
+          .from('profiles')
+          .select('full_name, avatar_url, role, is_blocked')
+          .eq('id', session.user.id)
+          .maybeSingle()
+      let { data: row, error } = await load()
+      // The role decides which page opens, so a failed read gets a second try before falling back to "user".
+      if (error && active) ({ data: row, error } = await load())
       if (!active) return
       if (row?.is_blocked) {
         blocked.current = true

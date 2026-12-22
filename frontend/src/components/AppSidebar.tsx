@@ -9,7 +9,7 @@
 import { LogOut, type LucideIcon } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { useRef, type CSSProperties, type PointerEvent } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { WakingNotice } from "@/components/WakingNotice";
 import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -30,7 +30,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { UserAvatar, UserMenu } from "@/components/UserMenu";
-import { signOut, useAuth } from "@/context/AuthContext";
+import { useAuth, useSignOut } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -226,7 +226,7 @@ function NavList({ items, admin }: { items: NavItem[]; admin: boolean }) {
 
 /** The signed-in person (avatar, name, role; opens Profile), theme toggle and Log out. Collapsed: stacked icons. */
 function SidebarBottom({ admin }: { admin: boolean }) {
-  const navigate = useNavigate();
+  const signOut = useSignOut();
   const auth = useAuth();
   const { setOpenMobile } = useSidebar();
   return (
@@ -264,10 +264,7 @@ function SidebarBottom({ admin }: { admin: boolean }) {
           className="text-muted-foreground hover:text-foreground"
           aria-label="Log out"
           title="Log out"
-          onClick={async () => {
-            await signOut();
-            navigate("/", { replace: true });
-          }}
+          onClick={() => void signOut()}
         >
           <LogOut aria-hidden="true" />
         </Button>

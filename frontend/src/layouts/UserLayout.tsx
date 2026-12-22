@@ -4,6 +4,7 @@ import { AppShell } from '@/components/AppSidebar'
 import { AssistantWidget } from '@/components/AssistantWidget'
 import { useAuth } from '@/context/AuthContext'
 import { ADMIN_ITEMS } from '@/layouts/AdminLayout'
+import { USER_ONLY } from '@/lib/landing'
 
 // Stitch user navigation. Results and the cost calculator open from an analysis; the FeeLens Assistant chat
 // widget (bottom right) is on every user page and stays open between pages.
@@ -16,10 +17,8 @@ const ITEMS = [
 ]
 const RAIL = /^\/analyses\/[^/]+(\/ask)?$/
 
-// Admins never see the user pages: those addresses send them to the admin Overview (so every "go to the
-// dashboard" link and the login redirect land there). Shared pages (Profile, an analysis) get the admin sidebar.
-const USER_ONLY = new Set(['/dashboard', '/upload', '/history', '/compare'])
-
+// Admins never see the user pages (USER_ONLY): those addresses send them to the admin Overview, so every "go to the
+// dashboard" link lands there. Shared pages (Profile, an analysis) get the admin sidebar.
 export function UserLayout() {
   const auth = useAuth()
   const { pathname } = useLocation()

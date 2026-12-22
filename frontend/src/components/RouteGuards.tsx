@@ -5,15 +5,8 @@ import { Link, Navigate, Outlet, useLocation } from "react-router";
 import { LogoMark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { landingPage, rememberedPage } from "@/lib/landing";
 import { wakeServer } from "@/lib/wake";
-
-/** Where to go after logging in: the page the user first asked for, else the dashboard. */
-export const returnPath = (state: unknown) => {
-  const from = (state as { from?: string } | null)?.from;
-  return from && from.startsWith("/") && !from.startsWith("//")
-    ? from
-    : "/dashboard";
-};
 
 export function FullPageLoader() {
   return (
@@ -38,7 +31,13 @@ export function RequireUser() {
       <Navigate
         to="/login"
         replace
-        state={{ from: location.pathname + location.search + location.hash }}
+        // Remembered only when a logged-out visitor opened this page. After a sign-out the next person to log in
+        // may be someone else, so nothing is saved.
+        state={
+          auth.afterSession
+            ? null
+            : { from: location.pathname + location.search + location.hash }
+        }
       />
     );
   }
@@ -52,7 +51,7 @@ export function RequireAdmin() {
   return <RequireUser />;
 }
 
-/** For /login and /register: a signed-in user goes straight on. */
+/** For /login and /register: a signed-in user goes straight on. "signed-in" means the role is loaded too. */
 export function RedirectIfSignedIn() {
   const auth = useAuth();
   const { state } = useLocation();
@@ -61,7 +60,12 @@ export function RedirectIfSignedIn() {
     void wakeServer({ quiet: true });
   }, []);
   if (auth.status === "signed-in")
-    return <Navigate to={returnPath(state)} replace />;
+    return (
+      <Navigate
+        to={landingPage(auth.profile.role, rememberedPage(state))}
+        replace
+      />
+    );
   return <Outlet />;
 }
 

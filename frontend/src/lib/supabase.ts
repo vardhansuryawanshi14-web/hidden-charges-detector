@@ -9,9 +9,6 @@ if (!url || !publishableKey) {
   );
 }
 
-/** Set before leaving for Google, so the user comes back to the page they wanted. */
-export const RETURN_KEY = "feelens:return-to";
-
 /** The /auth/callback address as it arrived (supabase-js clears it once it has read the tokens). */
 export const callbackParams = new URLSearchParams(
   window.location.pathname === "/auth/callback"
