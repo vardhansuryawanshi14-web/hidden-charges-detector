@@ -17,7 +17,8 @@ export default function AuthCallback() {
   useEffect(() => {
     if (urlError) toast.error('Sign-in did not finish', { ...once, description: urlError.replaceAll('+', ' ') })
     else if (auth.status === 'signed-in') toast.success(kind === 'signup' ? 'Email confirmed. Welcome to FeeLens AI.' : 'Signed in', once)
-    else if (auth.status === 'signed-out') toast.error('Sign-in did not finish', { ...once, description: 'The link may have expired. Try again.' })
+    // A blocked account was signed out on purpose; AuthContext already said so.
+    else if (auth.status === 'signed-out' && !auth.blocked) toast.error('Sign-in did not finish', { ...once, description: 'The link may have expired. Try again.' })
   }, [auth.status])
 
   if (urlError || auth.status === 'signed-out') return <Navigate to="/login" replace />

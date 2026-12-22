@@ -1,7 +1,7 @@
 // Who is logged in: the Supabase session plus the user's own `profiles` row (name, avatar, role, blocked).
 // RLS lets each user read only their own profile row, so no backend call is needed here.
 import type { Session } from '@supabase/supabase-js'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 
@@ -14,8 +14,11 @@ export interface Profile {
 
 export type AuthState =
   | { status: 'loading' }
-  | { status: 'signed-out' }
+  | { status: 'signed-out'; blocked?: boolean } // blocked: signed out because the account is blocked
   | { status: 'signed-in'; session: Session; profile: Profile }
+
+/** One id for every "account is blocked" toast, so the profile check and the API never show it twice. */
+export const BLOCKED_TOAST = { id: 'account-blocked' }
 
 const AuthContext = createContext<AuthState>({ status: 'loading' })
 
@@ -36,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [state, setState] = useState<AuthState>({ status: 'loading' })
   const [version, setVersion] = useState(0)
+  // True from the moment a blocked profile is found until the next sign-in, so /auth/callback knows why.
+  const blocked = useRef(false)
 
   useEffect(() => {
     const reload = () => setVersion((v) => v + 1)
@@ -55,7 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id
   useEffect(() => {
     if (session === undefined) return
-    if (!session) return setState({ status: 'signed-out' })
+    if (!session) return setState({ status: 'signed-out', blocked: blocked.current })
+    blocked.current = false
     // A new person: "loading" until their profile is read, so guards never see a stale "signed-out".
     // A reload for the same person keeps the page as it is while the new row loads.
     setState((prev) => (prev.status === 'signed-in' && prev.session.user.id === session.user.id ? prev : { status: 'loading' }))
@@ -68,8 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle()
       if (!active) return
       if (row?.is_blocked) {
+        blocked.current = true
+        toast.error('This account is blocked', { ...BLOCKED_TOAST, description: 'Contact the site admin if you think this is a mistake.' })
         await supabase.auth.signOut()
-        toast.error('This account is blocked', { description: 'Contact the site admin if you think this is a mistake.' })
         return
       }
       if (error) toast.error('Could not load your profile', { description: error.message })

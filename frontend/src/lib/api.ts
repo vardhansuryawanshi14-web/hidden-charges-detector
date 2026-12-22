@@ -55,6 +55,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       const { toast } = await import("sonner");
       await supabase.auth.signOut();
       toast.error("This account is blocked", {
+        id: "account-blocked", // same id as BLOCKED_TOAST in AuthContext: shown once
         description: "You have been signed out.",
       });
     }
