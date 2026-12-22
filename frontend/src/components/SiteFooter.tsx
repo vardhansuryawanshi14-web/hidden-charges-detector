@@ -1,10 +1,12 @@
-// Minimal public footer (CivicPulse style): logo left, Sign in · Sign up right, one line of fine print.
+// Minimal public footer (CivicPulse style): logo left, page links right, one line of fine print.
 import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
 
 const LINKS = [
   { to: "/login", label: "Sign in" },
   { to: "/register", label: "Sign up" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/terms", label: "Terms" },
 ];
 
 export function SiteFooter() {
@@ -13,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Logo />
-          <nav aria-label="Footer" className="flex items-center gap-1">
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-1">
             {LINKS.map((link, index) => (
               <span key={link.to} className="flex items-center gap-1">
                 {index > 0 && (
