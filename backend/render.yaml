@@ -8,8 +8,9 @@ services:
     # Closest Render region to the Supabase database (ap-south-1 = Mumbai; Render has no Mumbai region).
     # Render's default (Oregon) would add a long round trip to every database query.
     region: singapore
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.3

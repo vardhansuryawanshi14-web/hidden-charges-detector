@@ -1,5 +1,5 @@
 // Types and calls for one analysis (backend/routes_analyze.py, routes_analyses.py, routes_chat.py).
-import { api, ApiError } from "./api";
+import { api, ApiError, serverAwake } from "./api";
 
 export interface ExtractedField {
   id: number;
@@ -68,6 +68,7 @@ export const rerunAnalysis = (id: string, target_variant: string) =>
 export async function downloadReport(id: string, fileName: string) {
   const { supabase } = await import("./supabase");
   const { data } = await supabase.auth.getSession();
+  await serverAwake();
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}/api/analyses/${id}/report`,
     {
@@ -102,6 +103,8 @@ export async function uploadForAnalysis(
   onProgress: (percent: number) => void,
   signal?: AbortSignal,
 ) {
+  await serverAwake();
+  signal?.throwIfAborted(); // cancelled while the server was waking up
   const { supabase } = await import("./supabase");
   const { data } = await supabase.auth.getSession();
   const form = new FormData();

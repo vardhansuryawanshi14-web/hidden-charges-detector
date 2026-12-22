@@ -30,8 +30,10 @@ app.include_router(admin_router)
 app.include_router(public_router)
 app.include_router(account_router)
 
-# Only our own frontend may call the API from a browser.
-allowed_origins = ["http://localhost:5173"] + ([config.FRONTEND_URL] if config.FRONTEND_URL else [])
+# Only our own frontend may call the API from a browser: local development plus the address(es) in the
+# FRONTEND_URL environment variable (several are separated by commas; a "/" at the end is ignored).
+allowed_origins = ["http://localhost:5173"] + [
+    origin.strip().rstrip("/") for origin in config.FRONTEND_URL.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -52,9 +54,15 @@ def database_reachable() -> bool:
         return False
 
 
+@app.get("/healthz")
+def healthz() -> dict:
+    """Light check for Render and for the website's "waking up" message: the server runs. No database query."""
+    return {"status": "ok"}
+
+
 @app.get("/health")
 def health() -> dict:
-    """Health check. Also wakes the Render server. Never returns secret values."""
+    """Fuller check for the admin dashboard, with a database query. Never returns secret values."""
     return {
         "status": "ok",
         "database": database_reachable(),

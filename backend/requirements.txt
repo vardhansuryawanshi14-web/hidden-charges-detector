@@ -1,0 +1,14 @@
+# Website backend only (Render). No torch, sentence-transformers or pandas: the free plan has 512 MB RAM.
+# The research pipeline uses requirements.txt in the repo root. Versions = the ones the tests ran with.
+fastapi==0.168.3
+uvicorn==0.58.0
+python-multipart==0.0.36     # PDF uploads
+PyJWT[crypto]==2.15.1        # checks Supabase login tokens
+httpx==0.29.0                # Supabase Storage and Auth admin calls
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+PyMuPDF==2.2                 # PDF text extraction
+google-genai==3.9.0          # Gemini (extraction, chat, embeddings)
+groq==1.7.0                  # second LLM, chosen in the admin settings
+reportlab==5.1.3             # PDF report

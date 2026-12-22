@@ -1,6 +1,6 @@
 // Admin list endpoints (backend/routes_admin.py). Lists come back as { items, page, page_size, total }.
 import { useEffect, useState } from "react";
-import { api, ApiError } from "./api";
+import { api, ApiError, serverAwake } from "./api";
 import type { Page } from "./history";
 
 export interface AdminUser {
@@ -44,7 +44,7 @@ export const errorText = (caught: unknown) =>
   caught instanceof ApiError
     ? caught.message
     : caught instanceof DOMException && caught.name === "TimeoutError"
-      ? `The server did not answer within ${LOAD_TIMEOUT_S} seconds. It may be waking up (free hosting sleeps when idle): try again.`
+      ? `The server did not answer within ${LOAD_TIMEOUT_S} seconds. Please try again.`
       : caught instanceof TypeError
         ? "The server could not be reached. Check that the backend is running, then try again."
         : "Something went wrong. Please try again.";
@@ -77,7 +77,11 @@ export function useAdminData<T>(path: string | null): Loaded<T> {
       return;
     }
     setLoading(true);
-    api<T>(path, { signal: AbortSignal.timeout(LOAD_TIMEOUT_S * 1000) })
+    // The 15 s start once the server is awake; waking it can take a minute.
+    serverAwake()
+      .then(() =>
+        api<T>(path, { signal: AbortSignal.timeout(LOAD_TIMEOUT_S * 1000) }),
+      )
       .then((result) => live && setData(result))
       .catch((caught) => live && setError(errorText(caught)))
       .finally(() => live && setLoading(false));
