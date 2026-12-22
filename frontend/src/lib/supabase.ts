@@ -18,3 +18,14 @@ export const callbackParams = new URLSearchParams(
 
 /** Browser client for login. It uses the publishable key only; the secret key never leaves the backend. */
 export const supabase = createClient(url, publishableKey);
+
+/** A second client that keeps its session in memory only and ignores the page address (see ConfirmEmail). */
+export const createMemoryClient = () =>
+  createClient(url, publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: "feelens-confirm-check",
+    },
+  });

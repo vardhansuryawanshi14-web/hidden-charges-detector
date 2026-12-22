@@ -1,8 +1,9 @@
 // Sign-in / sign-up form in the Stitch "feelens_ai_sign_in" style, connected to Supabase Auth.
-import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { toast } from "@/lib/toast";
+import { ConfirmEmail } from "@/components/ConfirmEmail";
 import { CtaButton } from "@/components/CtaButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,12 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const [password, setPassword] = useState("");
   /** Set after sign-up when Supabase wants the email confirmed first. */
-  const [confirmEmail, setConfirmEmail] = useState("");
+  const [waiting, setWaiting] = useState<{
+    email: string;
+    password: string;
+  } | null>(null);
+  /** Sign-up with an email that already has an account. */
+  const [existing, setExisting] = useState(false);
 
   const google = async () => {
     setBusy("google");
@@ -72,6 +78,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     else if (signUp && password.length < MIN_PASSWORD)
       found.password = `Use at least ${MIN_PASSWORD} characters.`;
     setErrors(found);
+    setExisting(false);
     const firstWrong = Object.keys(found)[0];
     if (firstWrong) return field(firstWrong)?.focus();
 
@@ -83,10 +90,19 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         options: { data: { full_name: name }, emailRedirectTo: callbackUrl() },
       });
       setBusy(null);
+      // For a registered email Supabase gives no error, only a user without identities (and sends no email).
+      if (
+        data.user?.identities?.length === 0 ||
+        error?.code === "user_already_exists" ||
+        error?.code === "email_exists"
+      )
+        return setExisting(true);
       if (error) return fail(error);
       if (data.session)
-        toast.success("Account created. Welcome to FeeLens AI.");
-      else setConfirmEmail(email); // the route guard moves a signed-in user on by itself
+        // the route guard moves a signed-in user on by itself
+        return toast.success("Account created. Welcome to FeeLens AI.");
+      setWaiting({ email, password });
+      setPassword("");
       return;
     }
     const { error } = await supabase.auth.signInWithPassword({
@@ -112,32 +128,19 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     if (error.code !== "email_not_confirmed") toast.error(message);
   };
 
-  if (confirmEmail) {
+  if (waiting)
     return (
-      <div
-        role="status"
-        className="flex flex-col items-center gap-4 py-4 text-center"
-      >
-        <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
-          <MailCheck className="size-6" aria-hidden="true" />
-        </span>
-        <h2 className="text-headline-md font-semibold">
-          Check your email to confirm
-        </h2>
-        <p className="text-body-md text-muted-foreground">
-          We sent a link to{" "}
-          <span className="font-medium text-foreground">{confirmEmail}</span>.
-          Open it to finish creating your account, then you are signed in.
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => resendConfirmation(confirmEmail)}
-        >
-          Resend email
-        </Button>
-      </div>
+      <ConfirmEmail
+        {...waiting}
+        forget={(what) =>
+          setWaiting(
+            (now) =>
+              now && { email: what === "both" ? "" : now.email, password: "" },
+          )
+        }
+        resend={resendConfirmation}
+      />
     );
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -196,6 +199,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             {errors.form}
           </p>
         )}
+        {existing && <AlreadyRegistered />}
         <CtaButton type="submit" className="mt-1 h-11 w-full" disabled={!!busy}>
           {busy === "email" && (
             <Loader2 className="animate-spin" aria-hidden="true" />
@@ -203,6 +207,35 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           {signUp ? "Create account" : "Sign in"}
         </CtaButton>
       </form>
+    </div>
+  );
+}
+
+function AlreadyRegistered() {
+  const { state } = useLocation();
+  const link =
+    "inline-flex min-h-8 items-center rounded-sm font-medium text-primary-text underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <div
+      role="alert"
+      className="flex flex-col gap-1 rounded-lg border bg-surface-high px-3 py-2 text-label-md"
+    >
+      <p>This email already has an account. Please log in.</p>
+      <p className="text-muted-foreground">
+        Signed up with Google? Use the Continue with Google button above.
+      </p>
+      <p className="flex gap-4">
+        <Link to="/login" replace state={state} className={link}>
+          Log in
+        </Link>
+        <Link
+          to="/forgot-password"
+          state={{ from: rememberedPage(state) }}
+          className={link}
+        >
+          Forgot password?
+        </Link>
+      </p>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 // Supabase: resetPasswordForEmail sends the code (Brevo SMTP, "Reset password" template shows {{ .Token }}),
 // verifyOtp({ type: 'recovery' }) checks it and signs the user in, updateUser sets the new password.
 import { ArrowLeft, Check, Eye, EyeOff, Loader2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { toast } from "@/lib/toast";
 import { PasswordStrength } from "@/components/AuthForm";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { authMessage, useAuth } from "@/context/AuthContext";
+import { useCountdown } from "@/lib/countdown";
 import { landingPage, rememberedPage } from "@/lib/landing";
 import { MIN_PASSWORD } from "@/lib/password";
 import { supabase } from "@/lib/supabase";
@@ -205,13 +206,8 @@ function EmailStep({
 function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [wait, setWait] = useState(RESEND_SECONDS);
+  const [wait, restartWait] = useCountdown(RESEND_SECONDS);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (wait <= 0) return;
-    const timer = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -237,7 +233,7 @@ function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   };
 
   const resend = async () => {
-    setWait(RESEND_SECONDS);
+    restartWait();
     const { error: sendError } =
       await supabase.auth.resetPasswordForEmail(email);
     if (sendError && sendError.status !== 400 && sendError.status !== 404)
