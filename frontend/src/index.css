@@ -419,3 +419,45 @@
     }
   }
 }
+
+/* Toasts (components/ui/sonner.tsx): glass card, monospace, as wide as the text. Outside any layer and with one
+   class more than Sonner's own rules, so these win. Sonner itself slides toasts up from the bottom with a fade,
+   and drops all movement for prefers-reduced-motion. */
+.feelens-toaster[data-sonner-toaster] {
+  --width: 360px !important;
+  font-family: inherit;
+}
+.feelens-toaster [data-sonner-toast][data-styled='true'] {
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--popover) 78%, transparent);
+  backdrop-filter: blur(16px);
+  color: var(--popover-foreground);
+  font-size: 12px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 601px) {
+  .feelens-toaster [data-sonner-toast][data-styled='true'] {
+    width: fit-content;
+    max-width: 360px;
+  }
+}
+.feelens-toaster [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--muted-foreground);
+}
+.feelens-toaster [data-sonner-toast][data-styled='true'] [data-icon] {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+.feelens-toaster [data-sonner-toast][data-type='success'] [data-icon] { color: var(--primary-icon); }
+.feelens-toaster [data-sonner-toast][data-type='error'] [data-icon] { color: var(--destructive); }
+.feelens-toaster [data-sonner-toast][data-type='warning'] [data-icon] { color: var(--warning); }
+@media (prefers-reduced-motion: reduce) {
+  .feelens-toaster [data-icon] svg { animation: none; }
+}
+/* The open assistant panel (380 px, right) reaches down to the same corner: toasts move to its left. */
+@media (min-width: 900px) {
+  body:has([role='dialog'][aria-label='FeeLens Assistant']) .feelens-toaster[data-sonner-toaster] { right: 416px; }
+}

@@ -1,7 +1,7 @@
 // Admin: System Settings (GET / PATCH /api/admin/settings): active LLM, upload limits, maintenance mode.
 // Changes apply from the next request and are written to the audit log by the backend.
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { LoadError, PageBody, PageHeader, Panel } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

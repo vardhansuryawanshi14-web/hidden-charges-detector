@@ -3,7 +3,7 @@
 import { FileText, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CtaButton } from "@/components/CtaButton";
 import { PageBody, PageHeader, Panel } from "@/components/PageParts";
 import { checkPdf, PdfDropzone } from "@/components/PdfDropzone";

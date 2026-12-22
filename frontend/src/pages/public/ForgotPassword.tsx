@@ -5,7 +5,7 @@
 import { ArrowLeft, Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { PasswordStrength } from "@/components/AuthForm";
 import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";

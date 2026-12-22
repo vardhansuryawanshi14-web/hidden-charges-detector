@@ -16,7 +16,7 @@ const Root = () => (
     <TooltipProvider>
       <Outlet />
       <ScrollRestoration />
-      <Toaster position="top-center" />
+      <Toaster />
     </TooltipProvider>
   </AuthProvider>
 )

@@ -10,7 +10,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { columnHelper, DataTable } from "@/components/DataTable";
 import { EmptyState, PageBody, PageHeader } from "@/components/PageParts";
 import {

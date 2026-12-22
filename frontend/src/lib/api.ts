@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { serverAnswered, wakeServer } from "./wake";
 
 const API_URL = import.meta.env.VITE_API_URL;

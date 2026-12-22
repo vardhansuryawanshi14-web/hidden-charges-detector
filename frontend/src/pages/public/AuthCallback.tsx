@@ -2,7 +2,7 @@
 // address by itself (detectSessionInUrl); this page waits for that, then moves the user on.
 import { useEffect } from 'react'
 import { Navigate } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { FullPageLoader } from '@/components/RouteGuards'
 import { useAuth } from '@/context/AuthContext'
 import { landingPage, takeReturnPage } from '@/lib/landing'

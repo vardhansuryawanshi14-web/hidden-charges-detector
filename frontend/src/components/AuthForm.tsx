@@ -2,7 +2,7 @@
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CtaButton } from "@/components/CtaButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

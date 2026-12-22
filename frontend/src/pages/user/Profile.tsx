@@ -21,7 +21,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { PasswordStrength } from "@/components/AuthForm";
 import { GlowCard } from "@/components/GlowCard";
 import { PageBody, PageHeader } from "@/components/PageParts";

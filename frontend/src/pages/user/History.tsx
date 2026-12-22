@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { openAssistant } from "@/components/AssistantWidget";
 import { columnHelper, DataTable, type Columns } from "@/components/DataTable";
 import { EmptyState, PageBody, PageHeader } from "@/components/PageParts";

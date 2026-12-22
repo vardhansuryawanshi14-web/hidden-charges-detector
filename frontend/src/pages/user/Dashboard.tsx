@@ -3,7 +3,7 @@
 import { FileSearch, Flag, ListChecks, ScanSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   EmptyState,
   PageBody,

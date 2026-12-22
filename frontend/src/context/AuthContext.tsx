@@ -3,7 +3,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { keepReturnPage, type Role } from '@/lib/landing'
 import { supabase } from '@/lib/supabase'
 

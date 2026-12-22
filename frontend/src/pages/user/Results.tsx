@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Combobox } from "@/components/Combobox";
 import { EmptyState, Panel } from "@/components/PageParts";
 import AnimatedList from "@/components/reactbits/AnimatedList";

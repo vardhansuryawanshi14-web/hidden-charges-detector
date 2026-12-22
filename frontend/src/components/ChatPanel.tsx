@@ -2,7 +2,7 @@
 // Used in the Results page Sheet and on /analyses/:id/ask.
 import { ArrowUp, MessageSquare, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { EmptyState } from "@/components/PageParts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

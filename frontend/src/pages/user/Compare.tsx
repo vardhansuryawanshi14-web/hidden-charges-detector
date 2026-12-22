@@ -3,7 +3,7 @@
 import { ArrowLeftRight, Scale } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Combobox } from "@/components/Combobox";
 import {
   EmptyState,
