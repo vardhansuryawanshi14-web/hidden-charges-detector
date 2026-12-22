@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { serverAnswered, wakeServer } from "./wake";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -12,72 +13,27 @@ export class ApiError extends Error {
   }
 }
 
-// Free hosting puts the backend to sleep after 15 idle minutes; the next request then waits up to a minute.
-const AWAKE_MS = 14 * 60_000; // answered this recently = still awake
-const WAKE_LIMIT_MS = 120_000;
-const WAKING_TOAST = "waking-server";
-let lastAnswer = 0;
-let waking: Promise<void> | null = null;
-
-/** Resolves once the backend answers. Shows a "waking up" message while it does not, and gives up after 2 minutes.
- *  Every backend call waits for this first, so a sleeping server never looks like an error. */
-export function serverAwake(): Promise<void> {
-  if (Date.now() - lastAnswer < AWAKE_MS) return Promise.resolve();
-  waking ??= wakeServer().finally(() => {
-    waking = null;
-  });
-  return waking;
-}
-
-async function wakeServer() {
-  const deadline = Date.now() + WAKE_LIMIT_MS;
-  // An awake server answers well before this, so the message does not flash on a normal visit.
-  const notice = setTimeout(
-    () =>
-      toast.loading("Waking up the server, this can take a minute", {
-        id: WAKING_TOAST,
-        duration: Infinity,
-      }),
-    2500,
-  );
-  try {
-    for (;;) {
-      try {
-        const response = await fetch(`${API_URL}/healthz`, {
-          cache: "no-store",
-          signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
-        });
-        if (response.ok) {
-          lastAnswer = Date.now();
-          return;
-        }
-      } catch {
-        // Not up yet (or no internet): decided below.
-      }
-      if (!navigator.onLine || Date.now() >= deadline)
-        throw new ApiError(
-          0,
-          "Could not reach the server. Check your connection and try again.",
-        );
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-    }
-  } finally {
-    clearTimeout(notice);
-    toast.dismiss(WAKING_TOAST);
-  }
+/** Every backend call waits here first, so a sleeping server never looks like an error. */
+export async function serverAwake(quiet = false) {
+  if (!(await wakeServer({ quiet })))
+    throw new ApiError(
+      0,
+      "Could not reach the server. Check your connection and try again.",
+    );
 }
 
 async function request<T>(
   path: string,
   init: RequestInit,
   headers: Headers,
+  quiet = false,
 ): Promise<T> {
   // A JSON string body needs this header; FormData (file upload) sets its own.
   if (typeof init.body === "string")
     headers.set("Content-Type", "application/json");
-  await serverAwake();
+  await serverAwake(quiet);
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
-  lastAnswer = Date.now();
+  serverAnswered();
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new ApiError(
@@ -90,9 +46,9 @@ async function request<T>(
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-/** Call a public endpoint (no login, no token). */
+/** Call a public endpoint (no login, no token). Extra information only, so it wakes the server quietly. */
 export const publicApi = <T>(path: string, init: RequestInit = {}) =>
-  request<T>(path, init, new Headers(init.headers));
+  request<T>(path, init, new Headers(init.headers), true);
 
 /** Call a protected endpoint: sends the logged-in user's Supabase token. */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {

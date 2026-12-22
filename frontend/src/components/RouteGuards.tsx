@@ -1,9 +1,11 @@
 // Route guards: user pages need a login, admin pages need role = admin, /login sends signed-in users on.
 import { ShieldAlert } from "lucide-react";
+import { useEffect } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router";
 import { LogoMark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { wakeServer } from "@/lib/wake";
 
 /** Where to go after logging in: the page the user first asked for, else the dashboard. */
 export const returnPath = (state: unknown) => {
@@ -54,6 +56,10 @@ export function RequireAdmin() {
 export function RedirectIfSignedIn() {
   const auth = useAuth();
   const { state } = useLocation();
+  // Quietly, so the server is awake by the time the visitor has signed in.
+  useEffect(() => {
+    void wakeServer({ quiet: true });
+  }, []);
   if (auth.status === "signed-in")
     return <Navigate to={returnPath(state)} replace />;
   return <Outlet />;

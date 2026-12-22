@@ -1,8 +1,14 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteNavbar } from '@/components/SiteNavbar'
+import { wakeServer } from '@/lib/wake'
 
 export function PublicLayout() {
+  // Quietly, so the server is awake by the time the visitor signs in.
+  useEffect(() => {
+    void wakeServer({ quiet: true })
+  }, [])
   return (
     <div className="flex min-h-svh flex-col">
       <a

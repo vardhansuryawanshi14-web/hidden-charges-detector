@@ -10,6 +10,7 @@ import { LogOut, type LucideIcon } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { useRef, type CSSProperties, type PointerEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { WakingNotice } from "@/components/WakingNotice";
 import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -114,6 +115,7 @@ export function AppShell({ items, admin = false, railPaths, spaceForWidget = fal
           <Outlet />
         </div>
       </SidebarInset>
+      <WakingNotice />
     </SidebarProvider>
   );
 }
