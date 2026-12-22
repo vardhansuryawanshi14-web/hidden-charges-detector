@@ -22,6 +22,8 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 NOTE = "Unverified values were not found word for word in the document; check them in the original."
 FOOTER = "FeeLens AI · AI-extracted, check the original document"
+# Same wording as the quote box on the Results page.
+QUOTE_LABELS = {True: "Exact quote from the PDF", False: "Text returned by the AI (not found word for word)"}
 MAX_VALUE_CHARS = 90
 MAX_QUOTE_CHARS = 120
 KEY_CHARGES = ("interest_rate", "annual_fee", "late_payment_fee")
@@ -135,7 +137,7 @@ def _charges_table(analysis: dict, full_width: float) -> Table:
     head, cell = _style("head", 7, BOLD, WHITE), _style("cell", 7)
     quote, muted = _style("quote", 6.6, ITALIC, GREY), _style("muted", 7, color=GREY)
     strong, badge = _style("value", 7, BOLD), _style("badge", 6.2, BOLD, alignment=TA_CENTER)
-    rows = [[Paragraph(h, head) for h in ("Charge", "Value", "Page", "Quote from the document", "Check")]]
+    rows = [[Paragraph(h, head) for h in ("Charge", "Value", "Page", "Source text", "Check")]]
     badges = []
     for i, field in enumerate(analysis["fields"], start=1):
         value = _value(field)
@@ -155,7 +157,8 @@ def _charges_table(analysis: dict, full_width: float) -> Table:
         rows.append([Paragraph(_clean(field["label"]), cell),
                      Paragraph(_clean(_short(value, MAX_VALUE_CHARS)), strong),
                      Paragraph(str(field["page"] or "-"), cell),
-                     Paragraph(f"“{said}”" if said else "", quote),
+                     Paragraph(f'<font name="{FONT}" size="5.8">{QUOTE_LABELS[bool(field["verified"])]}</font><br/>“{said}”'
+                               if said else "", quote),
                      Paragraph(check, badge)])
         badges.append(("BACKGROUND", (4, i), (4, i), fill))
     widths = [0.19, 0.24, 0.06, 0.39, 0.12]
@@ -165,7 +168,7 @@ def _charges_table(analysis: dict, full_width: float) -> Table:
         ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("VALIGN", (4, 1), (4, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
         ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
         *badges,
     ]))
@@ -218,4 +221,11 @@ if __name__ == "__main__":  # quick self-check
     assert rupees("Rs. 1,300") == "₹1,300" and rupees("Rs.500") == "₹500" and rupees("INR 750") == "₹750"
     assert rupees("`300 & Maximum ₹ 1250") == "₹300 & Maximum ₹1250" and rupees("3.75% p.m.") == "3.75% p.m."
     assert _short("a " * 100, 20).endswith("…") and len(_short("a " * 100, 20)) <= 21
+    row = {"value_raw": "Rs. 500", "page": 1, "quote": "word " * 40}   # the longest case must stay on one page
+    sample = {"file_name": "sample.pdf", "created_at": "2026-01-01", "red_flags": [{"text": "word " * 25}] * 3,
+              "fields": [{**row, "field_key": str(n), "label": "Charge", "verified": n % 2 == 0} for n in range(12)]}
+    import pymupdf
+    pages = pymupdf.open(stream=build_report(sample), filetype="pdf")
+    shown = " ".join(pages[0].get_text().split())
+    assert len(pages) == 1 and all(shown.count(label) == 6 for label in QUOTE_LABELS.values()), (len(pages), shown)
     print("report.py self-check ok")

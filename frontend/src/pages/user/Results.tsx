@@ -1,7 +1,7 @@
 // Rebuilt from the Stitch "feelens_ai_analysis_results" screen, wired to GET /api/analyses/{id}.
-// React Bits: Animated List (the 12 fees), Dock (quick actions; questions go to the FeeLens Assistant widget,
-// desktop). shadcn: Context Menu (right-click a fee), Dialog + Combobox (re-run for another variant),
-// Alert Dialog (delete), Dropdown Menu (quick actions on phones), Badge, Skeleton, Spinner.
+// React Bits: Animated List (the 12 fees). Questions go to the FeeLens Assistant widget.
+// shadcn: Tooltip (header actions), Context Menu (right-click a fee), Dialog + Combobox (re-run for another variant),
+// Alert Dialog (delete), Dropdown Menu (the same actions on phones), Badge, Skeleton, Spinner.
 import {
   Copy,
   Download,
@@ -21,7 +21,6 @@ import { toast } from "@/lib/toast";
 import { Combobox } from "@/components/Combobox";
 import { EmptyState, Panel } from "@/components/PageParts";
 import AnimatedList from "@/components/reactbits/AnimatedList";
-import Dock from "@/components/reactbits/Dock";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,6 +59,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   deleteAnalysis,
   downloadReport,
   getAnalysis,
@@ -71,7 +75,6 @@ import {
 } from "@/lib/analysis";
 import { ApiError } from "@/lib/api";
 import { useReducedMotion } from "@/lib/effects";
-import { useTheme } from "@/lib/theme";
 import { rupees } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -196,13 +199,13 @@ export default function Results() {
   };
 
   return (
-    <div className="flex min-h-full flex-col pb-28">
+    <div className="flex min-h-full flex-col">
       <title>{`${analysis.file_name} | FeeLens AI`}</title>
       <header className="border-b bg-background px-5 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             <FileText
-              className="size-4 shrink-0 text-muted-foreground"
+              className="size-4 shrink-0 text-muted-foreground max-sm:hidden"
               aria-hidden="true"
             />
             <h1 className="min-w-0 truncate text-title-md font-semibold">
@@ -220,6 +223,11 @@ export default function Results() {
               })}
             </span>
           </div>
+          <HeaderActions
+            actions={actions}
+            busy={busy}
+            hasVariants={hasVariants}
+          />
           <MobileActions actions={actions} hasVariants={hasVariants} />
         </div>
       </header>
@@ -286,8 +294,6 @@ export default function Results() {
           </aside>
         </div>
       </div>
-
-      <QuickDock actions={actions} busy={busy} hasVariants={hasVariants} />
 
       <RerunDialog
         open={rerunOpen}
@@ -517,7 +523,7 @@ function Evidence({
             </Badge>
           ) : (
             <Badge variant="warning">
-              Quote not found word for word: check the PDF
+              Not verified: check the PDF
             </Badge>
           )}
           {field.corrected_by_admin && (
@@ -528,7 +534,9 @@ function Evidence({
       {field.quote ? (
         <figure className="flex flex-col gap-2 rounded-lg border bg-background p-4">
           <figcaption className="text-label-sm text-faint">
-            Exact quote from the PDF
+            {field.verified
+              ? "Exact quote from the PDF"
+              : "Text returned by the AI (not found word for word)"}
           </figcaption>
           <blockquote className="font-mono text-mono-sm leading-relaxed text-muted-foreground">
             “{field.quote}”
@@ -565,8 +573,8 @@ function Evidence({
   );
 }
 
-/** React Bits Dock: desktop quick actions along the bottom of the screen. */
-function QuickDock({
+/** Tablet and desktop: icon buttons next to the document name, each named by a tooltip. */
+function HeaderActions({
   actions,
   busy,
   hasVariants,
@@ -575,56 +583,53 @@ function QuickDock({
   busy: "report" | "delete" | null;
   hasVariants: boolean;
 }) {
-  const theme = useTheme();
-  const reduced = useReducedMotion();
-  const icon = (Icon: typeof Download) => (
-    <Icon className="size-5" aria-hidden="true" />
-  );
+  const items = [
+    { label: "Download report", icon: Download, run: actions.report },
+    { label: "Compare", icon: Scale, run: actions.compare },
+    ...(hasVariants
+      ? [
+          {
+            label: "Re-run for another variant",
+            icon: RefreshCw,
+            run: actions.rerun,
+          },
+        ]
+      : []),
+    { label: "Delete analysis", icon: Trash2, run: actions.remove },
+  ];
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 hidden justify-center md:flex">
-      <div className="pointer-events-auto">
-        <Dock
-          theme={theme}
-          baseItemSize={44}
-          magnification={reduced ? 44 : 58}
-          accentColor={theme === "dark" ? "#C6F432" : "#65A30D"}
-          items={[
-            {
-              icon:
-                busy === "report" ? (
-                  <Spinner className="size-5" />
-                ) : (
-                  icon(Download)
-                ),
-              label: "Download report",
-              onClick: actions.report,
-            },
-            { icon: icon(Scale), label: "Compare", onClick: actions.compare },
-            ...(hasVariants
-              ? [
-                  {
-                    icon: icon(RefreshCw),
-                    label: "Re-run for another variant",
-                    onClick: actions.rerun,
-                  },
-                ]
-              : []),
-            { separator: true },
-            {
-              icon: icon(Trash2),
-              label: "Delete analysis",
-              onClick: actions.remove,
-              // Delete lights up red on hover, the others lime.
-              className: "[--dock-hover:var(--destructive)]",
-            },
-          ]}
-        />
-      </div>
+    <div className="hidden shrink-0 items-center gap-2 md:flex">
+      {items.map(({ label, icon: Icon, run }) => {
+        const downloading = run === actions.report && busy === "report";
+        return (
+          <Tooltip key={label}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className={cn(
+                  "size-9",
+                  run === actions.remove &&
+                    "hover:border-destructive hover:text-destructive",
+                )}
+                aria-label={label}
+                aria-busy={downloading}
+                onClick={() => !downloading && run()}
+              >
+                {downloading ? <Spinner /> : <Icon aria-hidden="true" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              {label}
+            </TooltipContent>
+          </Tooltip>
+        );
+      })}
     </div>
   );
 }
 
-/** Phones: the same actions in a shadcn dropdown (the Dock needs a pointer to magnify). */
+/** Phones: the same actions in a shadcn dropdown. */
 function MobileActions({
   actions,
   hasVariants,
