@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { GlowCard } from "@/components/GlowCard";
 import { Button } from "@/components/ui/button";
 import CountUp from "@/components/reactbits/CountUp";
+import { delay } from "@/lib/effects";
 import { cn } from "@/lib/utils";
 
 /** Page width and padding used by every signed-in page (Stitch: max-w-5xl, 32/48px padding). */
@@ -48,6 +49,40 @@ export function PageHeader({
       </div>
       {actions}
     </header>
+  );
+}
+
+/** Public page section heading (Landing, How it works; needs useReveal on the page): small uppercase eyebrow + title (+ optional line of text). */
+export function SectionHead({
+  id,
+  eyebrow,
+  title,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex max-w-2xl flex-col gap-3">
+      <p className="eyebrow reveal">{eyebrow}</p>
+      <h2
+        id={id}
+        className="reveal text-headline-lg font-semibold sm:text-display-sm"
+        style={delay(1)}
+      >
+        {title}
+      </h2>
+      {children && (
+        <p
+          className="reveal text-body-md text-muted-foreground"
+          style={delay(2)}
+        >
+          {children}
+        </p>
+      )}
+    </div>
   );
 }
 

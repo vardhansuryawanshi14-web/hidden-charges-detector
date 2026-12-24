@@ -1,4 +1,9 @@
-import { useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 
 // Heavy WebGL effects (Liquid Ether, Magic Bento motion) run only on capable screens:
 // not with "reduce motion", not on phones / touch-first devices, not with Data Saver or little memory.
@@ -70,3 +75,37 @@ export function useScrolled(offset = 8): boolean {
     () => false,
   );
 }
+
+/** Scroll reveal: every `.reveal` element inside the returned ref gets `.is-in` while it is in view
+ *  (CSS in index.css does the blur-in + slide up; reduced motion shows it at once). Elements added later,
+ *  such as the accuracy strip after its data loads, are picked up too. */
+export function useReveal() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        // In view: show; out of view: hide again, so it replays on the way back (like the hero).
+        for (const entry of entries)
+          entry.target.classList.toggle("is-in", entry.isIntersecting);
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    );
+    const watch = () =>
+      node
+        .querySelectorAll(".reveal")
+        .forEach((el) => seen.observe(el));
+    watch();
+    const added = new MutationObserver(watch);
+    added.observe(node, { childList: true, subtree: true });
+    return () => {
+      seen.disconnect();
+      added.disconnect();
+    };
+  }, []);
+  return root;
+}
+
+/** Stagger for the nth revealed item. */
+export const delay = (i: number) => ({ "--reveal-delay": `${i * 150}ms` }) as CSSProperties;

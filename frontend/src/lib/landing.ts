@@ -2,7 +2,13 @@
 export type Role = "user" | "admin";
 
 /** Pages admins never see: UserLayout sends them to the Overview instead. */
-export const USER_ONLY = new Set(["/dashboard", "/upload", "/history", "/compare"]);
+export const USER_ONLY = new Set([
+  "/dashboard",
+  "/upload",
+  "/history",
+  "/compare",
+  "/calculator",
+]);
 
 const homePage = (role: Role) => (role === "admin" ? "/admin" : "/dashboard");
 

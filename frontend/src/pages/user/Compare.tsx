@@ -1,7 +1,7 @@
 // Rebuilt from the Stitch "feelens_ai_compare" screen. Two shadcn Combobox pickers over your analyses
 // (GET /api/analyses), then POST /api/compare: both values per fee and which one is cheaper.
 import { ArrowLeftRight, Scale } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "@/lib/toast";
 import { Combobox } from "@/components/Combobox";
@@ -26,7 +26,7 @@ import {
 import { errorText } from "@/lib/admin";
 import { NOT_PRESENT } from "@/lib/analysis";
 import { api } from "@/lib/api";
-import { listAnalyses, shortDate, type HistoryItem } from "@/lib/history";
+import { useFinishedAnalyses } from "@/lib/history";
 import { rupees } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -44,31 +44,11 @@ interface CompareResult {
 
 export default function Compare() {
   const [params] = useSearchParams();
-  const [options, setOptions] = useState<HistoryItem[] | null>(null);
+  const { choices, failed } = useFinishedAnalyses();
   const [first, setFirst] = useState(params.get("first") ?? "");
   const [second, setSecond] = useState("");
   const [result, setResult] = useState<CompareResult | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    listAnalyses(0, 50, "").then(
-      (page) => setOptions(page.items.filter((item) => item.status === "done")),
-      (caught) => {
-        setOptions([]);
-        toast.error("Your analyses could not load", {
-          description: errorText(caught),
-        });
-      },
-    );
-  }, []);
-
-  const choices = (options ?? []).map((item) => ({
-    value: item.id,
-    label: item.file_name,
-    hint: [item.target_variant, shortDate(item.created_at)]
-      .filter(Boolean)
-      .join(" · "),
-  }));
 
   const run = async () => {
     setBusy(true);
@@ -100,11 +80,11 @@ export default function Compare() {
           <Label htmlFor="first">First analysis</Label>
           <Combobox
             id="first"
-            options={choices.filter((c) => c.value !== second)}
+            options={(choices ?? []).filter((c) => c.value !== second)}
             value={first}
             onChange={setFirst}
-            placeholder={options ? "Choose an analysis" : "Loading…"}
-            disabled={!options}
+            placeholder={choices ? "Choose an analysis" : "Loading…"}
+            disabled={!choices}
           />
         </div>
         <Button
@@ -123,11 +103,11 @@ export default function Compare() {
           <Label htmlFor="second">Second analysis</Label>
           <Combobox
             id="second"
-            options={choices.filter((c) => c.value !== first)}
+            options={(choices ?? []).filter((c) => c.value !== first)}
             value={second}
             onChange={setSecond}
-            placeholder={options ? "Choose an analysis" : "Loading…"}
-            disabled={!options}
+            placeholder={choices ? "Choose an analysis" : "Loading…"}
+            disabled={!choices}
           />
         </div>
         <Button
@@ -223,12 +203,12 @@ export default function Compare() {
           <EmptyState
             icon={Scale}
             title={
-              options?.length === 0
+              choices?.length === 0 && !failed
                 ? "Analyze two documents first"
                 : "Pick two analyses"
             }
           >
-            {options?.length === 0
+            {choices?.length === 0 && !failed
               ? "Finished analyses appear in the pickers."
               : "Fees that cannot be compared as numbers are shown side by side without a winner."}
           </EmptyState>

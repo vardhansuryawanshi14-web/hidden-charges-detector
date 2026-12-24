@@ -1,4 +1,7 @@
 // GET /api/analyses: the signed-in user's own analyses, newest first (search + pages on the server).
+import { useEffect, useState } from "react";
+import { toast } from "@/lib/toast";
+import { errorText } from "./admin";
 import { api } from "./api";
 
 export interface HistoryItem {
@@ -36,3 +39,30 @@ export const shortDate = (iso: string) =>
     month: "short",
     year: "numeric",
   });
+
+/** Finished analyses (of the newest 50) for a Combobox. `choices` is null while loading; `failed`: could not load. */
+export function useFinishedAnalyses() {
+  const [items, setItems] = useState<HistoryItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    listAnalyses(0, 50, "").then(
+      (page) => setItems(page.items.filter((item) => item.status === "done")),
+      (caught) => {
+        setItems([]);
+        setFailed(true);
+        toast.error("Your analyses could not load", {
+          description: errorText(caught),
+        });
+      },
+    );
+  }, []);
+  const choices =
+    items?.map((item) => ({
+      value: item.id,
+      label: item.file_name,
+      hint: [item.target_variant, shortDate(item.created_at)]
+        .filter(Boolean)
+        .join(" · "),
+    })) ?? null;
+  return { choices, failed };
+}

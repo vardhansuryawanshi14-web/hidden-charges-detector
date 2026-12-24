@@ -12,20 +12,16 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { EtherBackground } from "@/components/EtherBackground";
 import { GlowCard } from "@/components/GlowCard";
+import { SectionHead } from "@/components/PageParts";
 import BlurText from "@/components/reactbits/BlurText";
 import CountUp from "@/components/reactbits/CountUp";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { delay, useReveal } from "@/lib/effects";
 import { e1, useExperiments } from "@/lib/experiments";
 import { cn } from "@/lib/utils";
 
@@ -42,74 +38,6 @@ export default function Landing() {
       <WhoFor />
       <AccuracyStrip />
       <FinalCta />
-    </div>
-  );
-}
-
-/** Scroll reveal: every `.reveal` element inside the returned ref gets `.is-in` while it is in view
- *  (CSS in index.css does the blur-in + slide up; reduced motion shows it at once). Elements added later,
- *  such as the accuracy strip after its data loads, are picked up too. */
-function useReveal() {
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = root.current;
-    if (!node) return;
-    const seen = new IntersectionObserver(
-      (entries) => {
-        // In view: show; out of view: hide again, so it replays on the way back (like the hero).
-        for (const entry of entries)
-          entry.target.classList.toggle("is-in", entry.isIntersecting);
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
-    );
-    const watch = () =>
-      node
-        .querySelectorAll(".reveal")
-        .forEach((el) => seen.observe(el));
-    watch();
-    const added = new MutationObserver(watch);
-    added.observe(node, { childList: true, subtree: true });
-    return () => {
-      seen.disconnect();
-      added.disconnect();
-    };
-  }, []);
-  return root;
-}
-
-/** Stagger for the nth revealed item. */
-const delay = (i: number) => ({ "--reveal-delay": `${i * 150}ms` }) as CSSProperties;
-
-/** Section heading: small uppercase eyebrow + title (+ optional line of text). */
-function SectionHead({
-  id,
-  eyebrow,
-  title,
-  children,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <p className="eyebrow reveal">{eyebrow}</p>
-      <h2
-        id={id}
-        className="reveal text-headline-lg font-semibold sm:text-display-sm"
-        style={delay(1)}
-      >
-        {title}
-      </h2>
-      {children && (
-        <p
-          className="reveal text-body-md text-muted-foreground"
-          style={delay(2)}
-        >
-          {children}
-        </p>
-      )}
     </div>
   );
 }

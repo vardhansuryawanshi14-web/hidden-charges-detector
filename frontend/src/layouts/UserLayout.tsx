@@ -1,4 +1,4 @@
-import { History, LayoutDashboard, Scale, Upload, UserRound } from 'lucide-react'
+import { Calculator, History, LayoutDashboard, Scale, Upload, UserRound } from 'lucide-react'
 import { Navigate, useLocation } from 'react-router'
 import { AppShell } from '@/components/AppSidebar'
 import { AssistantWidget } from '@/components/AssistantWidget'
@@ -6,13 +6,14 @@ import { useAuth } from '@/context/AuthContext'
 import { ADMIN_ITEMS } from '@/layouts/AdminLayout'
 import { USER_ONLY } from '@/lib/landing'
 
-// Stitch user navigation. Results and the cost calculator open from an analysis; the FeeLens Assistant chat
+// Stitch user navigation. Results opens from an analysis; the FeeLens Assistant chat
 // widget (bottom right) is on every user page and stays open between pages.
 const ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/upload', label: 'Upload', icon: Upload },
   { to: '/history', label: 'History', icon: History, match: ['/analyses/'] },
   { to: '/compare', label: 'Compare', icon: Scale },
+  { to: '/calculator', label: 'Calculator', icon: Calculator },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]
 const RAIL = /^\/analyses\/[^/]+(\/ask)?$/

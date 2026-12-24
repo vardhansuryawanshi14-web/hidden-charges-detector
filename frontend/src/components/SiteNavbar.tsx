@@ -1,8 +1,16 @@
 // Public top bar, CivicPulse style: a small centred floating glass bar (max 640px) with the logo left and
-// "Sign in" (ghost) + "Sign up" (lime) right. Signed in: the account menu + "Dashboard". Same bar on phones.
+// "How it works", "Sign in" (ghost) + "Sign up" (lime) right. Signed in: the account menu + "Dashboard".
+// Phones: "How it works" and "Sign in" move into a menu button; signed in, the footer has the link.
+import { Menu } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { UserMenu } from "@/components/UserMenu";
 import { useAuth } from "@/context/AuthContext";
 import { useScrolled } from "@/lib/effects";
@@ -25,7 +33,15 @@ export function SiteNavbar() {
             )}
           >
             <Logo />
-            <nav aria-label="Account" className="flex items-center gap-1.5">
+            <nav aria-label="Main" className="flex items-center gap-1.5">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-9 max-sm:hidden"
+              >
+                <Link to="/about">How it works</Link>
+              </Button>
               {auth.status === "signed-in" ? (
                 <>
                   <UserMenu profile={auth.profile} />
@@ -39,9 +55,34 @@ export function SiteNavbar() {
                 </>
               ) : (
                 <>
-                  <Button asChild variant="ghost" size="sm" className="h-9">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 max-sm:hidden"
+                  >
                     <Link to="/login">Sign in</Link>
                   </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-10 sm:hidden"
+                        aria-label="Open menu"
+                      >
+                        <Menu aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem asChild className="min-h-10">
+                        <Link to="/about">How it works</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild className="min-h-10">
+                        <Link to="/login">Sign in</Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button asChild size="sm" className="h-9">
                     <Link to="/register">Sign up</Link>
                   </Button>

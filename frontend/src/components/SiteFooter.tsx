@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
 
 const LINKS = [
+  { to: "/about", label: "How it works" },
   { to: "/login", label: "Sign in" },
   { to: "/register", label: "Sign up" },
   { to: "/privacy", label: "Privacy" },

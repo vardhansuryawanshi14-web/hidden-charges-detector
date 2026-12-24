@@ -276,7 +276,6 @@ function SidebarBottom({ admin }: { admin: boolean }) {
 // Titles for pages that are not sidebar items.
 const EXTRA_TITLES: [RegExp, string][] = [
   [/^\/analyses\/[^/]+$/, "Results"],
-  [/^\/calculator/, "Cost calculator"],
 ];
 
 function pageTitle(items: NavItem[], pathname: string) {

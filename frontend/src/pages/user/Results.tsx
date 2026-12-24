@@ -3,6 +3,7 @@
 // shadcn: Tooltip (header actions), Context Menu (right-click a fee), Dialog + Combobox (re-run for another variant),
 // Alert Dialog (delete), Dropdown Menu (the same actions on phones), Badge, Skeleton, Spinner.
 import {
+  Calculator,
   Copy,
   Download,
   Ellipsis,
@@ -73,6 +74,7 @@ import {
   type ExtractedField,
   type RedFlag,
 } from "@/lib/analysis";
+import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 import { useReducedMotion } from "@/lib/effects";
 import { rupees } from "@/lib/money";
@@ -85,6 +87,8 @@ type Load =
 type Actions = {
   report: () => void;
   compare: () => void;
+  /** Left out for admins (no calculator page) and unfinished analyses. */
+  calculate?: () => void;
   rerun: () => void;
   remove: () => void;
 };
@@ -97,6 +101,7 @@ const message = (caught: unknown) =>
 export default function Results() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  const auth = useAuth();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [selected, setSelected] = useState(0);
   // History's "Re-run" opens this page with the variant picker already open.
@@ -194,6 +199,11 @@ export default function Results() {
   const actions: Actions = {
     report,
     compare: () => navigate(`/compare?first=${analysis.id}`),
+    ...(analysis.status === "done" &&
+      auth.status === "signed-in" &&
+      auth.profile.role === "user" && {
+        calculate: () => navigate(`/calculator?analysis=${analysis.id}`),
+      }),
     rerun: () => setRerunOpen(true),
     remove: () => setDeleteOpen(true),
   };
@@ -586,6 +596,15 @@ function HeaderActions({
   const items = [
     { label: "Download report", icon: Download, run: actions.report },
     { label: "Compare", icon: Scale, run: actions.compare },
+    ...(actions.calculate
+      ? [
+          {
+            label: "Calculate extra costs",
+            icon: Calculator,
+            run: actions.calculate,
+          },
+        ]
+      : []),
     ...(hasVariants
       ? [
           {
@@ -651,6 +670,11 @@ function MobileActions({
         <DropdownMenuItem onSelect={actions.compare}>
           <Scale aria-hidden="true" /> Compare
         </DropdownMenuItem>
+        {actions.calculate && (
+          <DropdownMenuItem onSelect={actions.calculate}>
+            <Calculator aria-hidden="true" /> Calculate extra costs
+          </DropdownMenuItem>
+        )}
         {hasVariants && (
           <DropdownMenuItem onSelect={actions.rerun}>
             <RefreshCw aria-hidden="true" /> Re-run for another variant
