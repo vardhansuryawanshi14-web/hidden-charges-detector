@@ -288,7 +288,7 @@ const BOOK_PEEK = [
 const FLAP_REST = [
   { x: 0.16, rise: 0, r: 3 },
   { x: -0.17, rise: 0.05, r: -3.5 },
-  { x: 0, rise: 0.1, r: 0.5 },
+  { x: 0, rise: 0.22, r: 0.5 }, // FeeLens: higher than the original (0.1), so the third name shows
   { x: 0.25, rise: 0.08, r: 5 },
   { x: -0.25, rise: 0.09, r: -5.5 },
   { x: 0.08, rise: 0.12, r: 1.5 }

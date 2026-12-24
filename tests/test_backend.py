@@ -537,6 +537,10 @@ def test_admin_analyses_correction_stats() -> None:
         assert stats["analyses_per_day"][-1]["count"] >= 1
         assert "late_payment_fee" in [f["field"] for f in stats["top_red_flags"]]
         assert stats["usage_today"]["llm_calls"] >= 1 and stats["usage_today"]["embedding_daily_limit"] == 1000
+        for limit in (None, 500):  # the "limit is not known" hint shows only while the limit is unknown
+            with patch.object(config, "GEMINI_LLM_DAILY_LIMIT", limit):
+                usage = client.get("/api/admin/stats", headers=bearer(admin)).json()["usage_today"]
+            assert usage["llm_daily_limit"] == limit and ("limit of null" in usage["note"]) == (limit is None)
 
         # an admin deleting someone else's analysis is logged too
         assert client.delete(f"/api/analyses/{analysis['id']}", headers=bearer(admin)).status_code == 204

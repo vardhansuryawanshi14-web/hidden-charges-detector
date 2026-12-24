@@ -70,15 +70,17 @@ def usage_today(conn) -> dict:
         f"(select count(*) from public.chunks where document_id in (select a.document_id from public.chat_messages m "
         f"join public.analyses a on a.id = m.analysis_id group by a.document_id having {today('min(m.created_at)')}))"
     )).scalar_one()
+    llm_limit = config.GEMINI_LLM_DAILY_LIMIT if active == "gemini" else None
+    unknown = " A limit of null means it is not known: look it up in Google AI Studio."
     return {
         "active_llm": active,
         "llm_calls": llm_calls,
-        "llm_daily_limit": config.GEMINI_LLM_DAILY_LIMIT if active == "gemini" else None,
+        "llm_daily_limit": llm_limit,
         "embeddings": embeddings,
         "embedding_daily_limit": config.GEMINI_EMBED_DAILY_LIMIT,
         "note": "Estimate from saved rows since midnight Pacific time (Gemini's reset). Retries, failed questions, "
-                "deleted rows and research runs are not counted; answers reused from the cache are counted. "
-                "A limit of null means it is not known: look it up in Google AI Studio.",
+                "deleted rows and research runs are not counted; answers reused from the cache are counted."
+                + (unknown if llm_limit is None else ""),
     }
 
 

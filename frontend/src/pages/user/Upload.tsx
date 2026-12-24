@@ -37,6 +37,9 @@ const size = (bytes: number) =>
     ? `${Math.ceil(bytes / 1024)} KB`
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
+/** Names on the papers in the empty folder: the kinds of document people upload. */
+const PAPERS = [{ title: "MITC" }, { title: "KFS" }, { title: "Charges" }];
+
 export default function Upload() {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -106,7 +109,7 @@ export default function Upload() {
     >
       <Folder
         key={file ? file.name + file.size : "empty"}
-        items={file ? [{ title: file.name, description: size(file.size) }] : []}
+        items={file ? [{ title: file.name, description: size(file.size) }] : PAPERS}
         color={theme === "dark" ? "#C6F432" : "#84CC16"}
         paperColor="#FFFFFF"
         theme={theme}
